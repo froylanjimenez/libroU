@@ -684,5 +684,261 @@ ggsave("figures/fig04_regresion_bandas.png", p_bands, width = 8, height = 5, dpi
 cat("  OK\n")
 
 # =============================================================================
+# CAP03 — Figuras TCL: Demostración del Teorema Central del Límite
+# Población: tiempos de espera en centros de salud de Sucre ~ Gamma(α=1.5, β=20)
+# g₁ ≈ 1.63 (asimetría positiva moderada-alta)
+# =============================================================================
+cat("Generando figuras del TCL...\n")
+suppressPackageStartupMessages({
+  library(patchwork)
+  library(moments)
+})
+
+set.seed(2024)
+N_pob     <- 10000
+alpha_g   <- 1.5
+beta_g    <- 20
+poblacion <- rgamma(N_pob, shape = alpha_g, scale = beta_g)
+mu_pob    <- mean(poblacion)
+sig_pob   <- sd(poblacion)
+
+# ── Figura TCL-0: Distribución de la población (Gamma) ──────────────────────
+cat("fig03_tcl_poblacion.png\n")
+x_seq0 <- seq(0, quantile(poblacion, 0.995), length.out = 500)
+
+g_tcl0 <- ggplot(data.frame(x = poblacion), aes(x = x)) +
+  geom_histogram(aes(y = after_stat(density)),
+                 bins = 60, fill = "#3A7DC9", color = "white", alpha = 0.85) +
+  geom_line(data = data.frame(x = x_seq0,
+                               y = dnorm(x_seq0, mu_pob, sig_pob)),
+            aes(x = x, y = y),
+            color = "red", linewidth = 1.1, linetype = "dashed") +
+  geom_line(data = data.frame(x = x_seq0,
+                               y = dgamma(x_seq0, shape = alpha_g, scale = beta_g)),
+            aes(x = x, y = y),
+            color = "darkorange", linewidth = 1.1) +
+  geom_vline(xintercept = mu_pob,
+             color = "darkgreen", linetype = "dashed", linewidth = 1) +
+  coord_cartesian(xlim = c(0, 150)) +
+  annotate("text", x = mu_pob + 2, y = 0.028,
+           label = paste0("\u00b5 = ", round(mu_pob, 1), " min"),
+           color = "darkgreen", size = 3.5, hjust = 0) +
+  annotate("text", x = 100, y = 0.024,
+           label = paste0("g\u2081 = ", round(skewness(poblacion), 2),
+                          "\ng\u2082 = ", round(kurtosis(poblacion), 1)),
+           color = "#3A7DC9", size = 3.2, hjust = 0) +
+  annotate("text", x = 100, y = 0.012,
+           label = "Normal te\u00f3rica\n(misma \u00b5 y \u03c3)",
+           color = "red", size = 3, hjust = 0) +
+  labs(title    = paste0("POBLACI\u00d3N: tiempo de espera en centros de salud de Sucre (N = 10 000)"),
+       subtitle = paste0("Azul: histograma | Naranja: Gamma(1.5, 20) te\u00f3rica",
+                         " | Rojo discontinuo: normal misma \u00b5 y \u03c3"),
+       x = "Tiempo de espera (minutos)", y = "Densidad") +
+  theme_minimal(base_size = 11) +
+  theme(plot.title    = element_text(face = "bold"),
+        plot.subtitle = element_text(color = "gray40"))
+
+ggsave("figures/fig03_tcl_poblacion.png", g_tcl0,
+       width = 8, height = 4.5, dpi = 150)
+cat("  OK\n")
+
+# ── Figura TCL-1: Construcción progresiva del histograma (B iteraciones) ─────
+cat("fig03_tcl_iteraciones.png\n")
+set.seed(2024)
+n_fijo    <- 40
+B_total   <- 5000
+todas_med <- replicate(B_total,
+               mean(sample(poblacion, n_fijo, replace = TRUE)))
+Bs <- c(20, 100, 500, 2000, 5000)
+se_t_fijo <- sig_pob / sqrt(n_fijo)
+
+paneles_b <- lapply(seq_along(Bs), function(i) {
+  B_i    <- Bs[i]
+  med_i  <- todas_med[1:B_i]
+  xlim_r <- range(todas_med) + c(-0.5, 0.5)
+  x_seq  <- seq(xlim_r[1], xlim_r[2], length.out = 300)
+  ggplot(data.frame(x = med_i), aes(x = x)) +
+    geom_histogram(aes(y = after_stat(density)),
+                   bins = 28, fill = "#3A7DC9",
+                   color = "white", alpha = 0.85) +
+    geom_line(data = data.frame(x = x_seq,
+                                 y = dnorm(x_seq, mu_pob, se_t_fijo)),
+              aes(x = x, y = y), color = "red", linewidth = 1) +
+    geom_vline(xintercept = mu_pob,
+               color = "darkgreen", linetype = "dashed") +
+    xlim(xlim_r) +
+    labs(title    = paste0("B = ", format(B_i, big.mark = ".")),
+         subtitle = paste0("x\u0305 = ", round(mean(med_i), 2),
+                           " min | SE = ", round(sd(med_i), 3)),
+         x = "Media muestral (min)", y = "Densidad") +
+    theme_minimal(base_size = 9) +
+    theme(plot.title    = element_text(size = 9, face = "bold"),
+          plot.subtitle = element_text(size = 7.5, color = "gray40"))
+})
+
+fig_iter <- wrap_plots(paneles_b, ncol = 3) +
+  plot_annotation(
+    title    = paste0("Construcci\u00f3n progresiva del histograma de medias",
+                      " (n = ", n_fijo, " fijo, B iteraciones crecientes — pob. Gamma)"),
+    subtitle = paste0("Rojo: N(\u00b5, \u03c3\u00b2/", n_fijo, ") te\u00f3rica | Verde: \u00b5 = ",
+                      round(mu_pob, 1), " min | SE te\u00f3rico = ", round(se_t_fijo, 3), " min"),
+    theme    = theme(plot.title    = element_text(face = "bold"),
+                     plot.subtitle = element_text(color = "gray40", size = 9))
+  )
+ggsave("figures/fig03_tcl_iteraciones.png", fig_iter,
+       width = 11, height = 7, dpi = 150)
+cat("  OK\n")
+
+# ── Figura TCL-2: Panel 3×3 — convergencia para n = 1..500 ──────────────────
+cat("fig03_tcl_convergencia.png\n")
+set.seed(2024)
+valores_n <- c(1, 2, 5, 10, 20, 30, 50, 100, 500)
+
+datos_tcl <- do.call(rbind, lapply(valores_n, function(n) {
+  meds <- replicate(5000, mean(sample(poblacion, n, replace = TRUE)))
+  data.frame(n      = factor(paste0("n = ", n),
+                              levels = paste0("n = ", valores_n)),
+             media  = meds,
+             g1_lab = paste0("g\u2081 = ", round(skewness(meds), 3)))
+}))
+
+curvas_tcl <- do.call(rbind, lapply(valores_n, function(n) {
+  se   <- sig_pob / sqrt(n)
+  sub  <- datos_tcl$media[datos_tcl$n == paste0("n = ", n)]
+  rng  <- quantile(sub, c(0.001, 0.999))
+  x    <- seq(rng[1], rng[2], length.out = 300)
+  data.frame(n = factor(paste0("n = ", n),
+                         levels = paste0("n = ", valores_n)),
+             x = x, y = dnorm(x, mu_pob, se))
+}))
+
+etiq_g1 <- unique(datos_tcl[, c("n", "g1_lab")])
+
+fig_conv <- ggplot(datos_tcl, aes(x = media)) +
+  geom_histogram(aes(y = after_stat(density)),
+                 bins = 35, fill = "#3A7DC9",
+                 color = "white", alpha = 0.82) +
+  geom_line(data = curvas_tcl, aes(x = x, y = y),
+            color = "red", linewidth = 0.9) +
+  geom_vline(data = data.frame(n = factor(paste0("n = ", valores_n),
+                                           levels = paste0("n = ", valores_n))),
+             aes(xintercept = mu_pob),
+             color = "darkgreen", linetype = "dashed", linewidth = 0.5) +
+  geom_text(data = etiq_g1, aes(label = g1_lab),
+            x = -Inf, y = Inf, hjust = -0.08, vjust = 1.4,
+            size = 2.6, color = "gray30") +
+  facet_wrap(~ n, scales = "free", ncol = 3) +
+  labs(title    = "Convergencia al TCL \u2014 Poblaci\u00f3n Gamma (g\u2081 \u2248 1.63)",
+       subtitle = paste0("Azul: 5 000 medias emp\u00edricas | Rojo: N(\u00b5, \u03c3\u00b2/n) te\u00f3rica",
+                         " | Verde: \u00b5 = 30 min | g\u2081 en cada panel"),
+       x = "Media muestral del tiempo de espera (minutos)", y = "Densidad") +
+  theme_minimal(base_size = 9) +
+  theme(strip.text    = element_text(face = "bold"),
+        plot.title    = element_text(face = "bold"),
+        plot.subtitle = element_text(color = "gray40", size = 8))
+
+ggsave("figures/fig03_tcl_convergencia.png", fig_conv,
+       width = 11, height = 10, dpi = 150)
+cat("  OK\n")
+
+# ── Figura TCL-3: n = 1 000 — convergencia casi perfecta ────────────────────
+cat("fig03_tcl_n1000.png\n")
+set.seed(2024)
+medias_n1000 <- replicate(5000, mean(sample(poblacion, 1000, replace = TRUE)))
+se_1000 <- sig_pob / sqrt(1000)
+x_seq   <- seq(mu_pob - 5 * se_1000, mu_pob + 5 * se_1000, length.out = 400)
+
+g_tcl3 <- ggplot(data.frame(x = medias_n1000), aes(x = x)) +
+  geom_histogram(aes(y = after_stat(density)),
+                 bins = 55, fill = "#3A7DC9",
+                 color = "white", alpha = 0.85) +
+  geom_line(data = data.frame(x = x_seq,
+                               y = dnorm(x_seq, mu_pob, se_1000)),
+            aes(x = x, y = y), color = "red", linewidth = 1.4) +
+  geom_vline(xintercept = mu_pob,
+             color = "darkgreen", linetype = "dashed", linewidth = 1) +
+  annotate("text", x = mu_pob + 0.1, y = max(dnorm(x_seq, mu_pob, se_1000)) * 0.82,
+           label = paste0("\u00b5 = ", round(mu_pob, 1), " min"),
+           hjust = 0, color = "darkgreen", size = 3.5) +
+  annotate("text", x = mu_pob + 3.5 * se_1000,
+           y = max(dnorm(x_seq, mu_pob, se_1000)) * 0.55,
+           label = paste0("SE = \u03c3/\u221a1000\n= ",
+                          round(se_1000, 4), " min\n\ng\u2081 = ",
+                          round(skewness(medias_n1000), 4), "\ng\u2082 = ",
+                          round(kurtosis(medias_n1000), 4)),
+           color = "red", size = 3, hjust = 0) +
+  labs(title    = "n = 1 000: convergencia casi perfecta (pob. Gamma g\u2081 \u2248 1.63)",
+       subtitle = paste0("g\u2081 \u2248 0 | g\u2082 \u2248 3  \u2192 medias indistinguibles de una distribuci\u00f3n normal"),
+       x = "Media muestral del tiempo de espera (minutos)", y = "Densidad") +
+  theme_minimal(base_size = 11) +
+  theme(plot.title    = element_text(face = "bold"),
+        plot.subtitle = element_text(color = "gray40"))
+
+ggsave("figures/fig03_tcl_n1000.png", g_tcl3,
+       width = 8, height = 4.5, dpi = 150)
+cat("  OK\n")
+
+# ── Figura TCL-4: g₁ y SE vs n (dos paneles) ────────────────────────────────
+cat("fig03_tcl_metricas.png\n")
+set.seed(2024)
+ns_seq <- c(1, 2, 3, 5, 8, 10, 15, 20, 30, 50, 75, 100, 200, 500, 1000)
+
+metricas_tcl <- do.call(rbind, lapply(ns_seq, function(n) {
+  m <- replicate(3000, mean(sample(poblacion, n, replace = TRUE)))
+  data.frame(n       = n,
+             g1_abs  = abs(skewness(m)),
+             se_emp  = sd(m),
+             se_teor = sig_pob / sqrt(n))
+}))
+
+p_g1t <- ggplot(metricas_tcl, aes(x = n, y = g1_abs)) +
+  geom_line(color = "#3A7DC9", linewidth = 1.1) +
+  geom_point(color = "#3A7DC9", size = 2.5) +
+  geom_hline(yintercept = 0, linetype = "dashed",
+             color = "darkgreen", linewidth = 0.8) +
+  geom_vline(xintercept = 30, linetype = "dotted",
+             color = "red", linewidth = 0.8) +
+  annotate("text", x = 33, y = max(metricas_tcl$g1_abs) * 0.88,
+           label = "n = 30", color = "red", size = 3.2, hjust = 0) +
+  scale_x_log10(breaks = c(1, 2, 5, 10, 30, 100, 1000),
+                labels = as.character(c(1, 2, 5, 10, 30, 100, 1000))) +
+  labs(title    = "Asimetr\u00eda |g\u2081| vs n",
+       subtitle = "Converge a 0 (simetr\u00eda normal)",
+       x = "Tama\u00f1o de muestra n (escala log)",
+       y = "|g\u2081| de las medias muestrales") +
+  theme_minimal(base_size = 10) +
+  theme(plot.title    = element_text(face = "bold"),
+        plot.subtitle = element_text(color = "gray40"))
+
+p_set <- ggplot(metricas_tcl, aes(x = n)) +
+  geom_line(aes(y = se_emp,  color = "Emp\u00edrico"),  linewidth = 1.1) +
+  geom_point(aes(y = se_emp, color = "Emp\u00edrico"),  size = 2.5) +
+  geom_line(aes(y = se_teor,
+                color = "Te\u00f3rico \u03c3/\u221an"),
+            linewidth = 1, linetype = "dashed") +
+  scale_color_manual(values = c("Emp\u00edrico"             = "#3A7DC9",
+                                "Te\u00f3rico \u03c3/\u221an" = "red")) +
+  scale_x_log10(breaks = c(1, 2, 5, 10, 30, 100, 1000),
+                labels = as.character(c(1, 2, 5, 10, 30, 100, 1000))) +
+  labs(title    = "Error Est\u00e1ndar emp\u00edrico vs \u03c3/\u221an",
+       subtitle = "Las curvas se superponen \u2192 el TCL es exacto",
+       x = "Tama\u00f1o de muestra n (escala log)",
+       y = "Error Est\u00e1ndar (min)", color = NULL) +
+  theme_minimal(base_size = 10) +
+  theme(plot.title      = element_text(face = "bold"),
+        plot.subtitle   = element_text(color = "gray40"),
+        legend.position = "bottom")
+
+fig_met <- p_g1t + p_set +
+  plot_annotation(
+    title = "Cuantificando la convergencia al TCL",
+    theme = theme(plot.title = element_text(face = "bold"))
+  )
+ggsave("figures/fig03_tcl_metricas.png", fig_met,
+       width = 11, height = 5, dpi = 150)
+cat("  OK\n")
+
+
+# =============================================================================
 cat("\n=== Todas las figuras generadas exitosamente. ===\n")
 cat("Figuras en: figures/\n")

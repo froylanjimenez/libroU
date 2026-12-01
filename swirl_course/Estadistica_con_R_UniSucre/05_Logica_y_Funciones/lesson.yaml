@@ -1,0 +1,102 @@
+- Class: meta
+  Course: Estadistica_con_R_UniSucre
+  Lesson: Logica y Funciones
+  Author: Liliana Vitola Garrido
+  Type: Standard
+  Organization: Universidad de Sucre
+  Version: 1.0.0
+
+- Class: text
+  Output: "Última lección del Capítulo 1. Aprenderás operadores lógicos, estructuras condicionales (if/else), bucles (for/while), la familia apply y cómo escribir tus propias funciones. Objetos disponibles: biodiversidad (200 parcelas Sierra Nevada), alturas, n_zonas."
+
+- Class: text
+  Output: "Operadores relacionales: > (mayor), < (menor), >= (mayor o igual), <= (menor o igual), == (igual), != (diferente). Operadores lógicos: & (AND), | (OR), ! (NOT), %in% (pertenencia). Todos operan elemento a elemento sobre vectores."
+
+- Class: cmd_question
+  Output: "Filtra los elementos de alturas que son mayores a 2000 metros. El vector alturas es c(200, 1500, 3000, 4500)."
+  CorrectAnswer: "alturas[alturas > 2000]"
+  AnswerTests: omnitest(correctVal=c(3000, 4500))
+  Hint: "Usa: alturas[alturas > 2000]"
+
+- Class: cmd_question
+  Output: "Usa any() para verificar si alguna altitud en el vector alturas supera los 4000 metros."
+  CorrectAnswer: "any(alturas > 4000)"
+  AnswerTests: omnitest(correctVal=TRUE)
+  Hint: "any(condicion_vectorizada) devuelve TRUE si al menos un elemento cumple la condición."
+
+- Class: cmd_question
+  Output: "Usa el operador %in% para verificar si 'Paramo' pertenece al vector c('Seco', 'Humedo', 'Paramo')."
+  CorrectAnswer: "'Paramo' %in% c('Seco', 'Humedo', 'Paramo')"
+  AnswerTests: omnitest(correctVal=TRUE)
+  Hint: "La sintaxis es: valor %in% vector"
+
+- Class: text
+  Output: "Estructuras condicionales: if/else permiten ejecutar código diferente según una condición. La forma básica es: if (condicion) { codigo_si_verdad } else { codigo_si_falso }. La función ifelse() es la versión vectorizada."
+
+- Class: cmd_question
+  Output: "Usa ifelse() para crear un vector que marque 'Alta' si temperatura_C > 20 en el dataset biodiversidad, o 'Baja' en caso contrario. Guárdalo en biodiversidad$cat_temp."
+  CorrectAnswer: "biodiversidad$cat_temp <- ifelse(biodiversidad$temperatura_C > 20, 'Alta', 'Baja')"
+  AnswerTests: expr_creates_var('biodiversidad$cat_temp')
+  Hint: "ifelse(condicion, valor_si_TRUE, valor_si_FALSE). Úsalo con biodiversidad$temperatura_C > 20."
+
+- Class: cmd_question
+  Output: "Usa table() para contar cuántas parcelas tienen temperatura 'Alta' y cuántas 'Baja'."
+  CorrectAnswer: "table(biodiversidad$cat_temp)"
+  AnswerTests: omnitest(correctExpr='table(biodiversidad$cat_temp)')
+  Hint: "table(biodiversidad$cat_temp) muestra la frecuencia de cada categoría."
+
+- Class: text
+  Output: "Bucles: for itera sobre una secuencia. while itera mientras una condición sea TRUE. En R, los bucles son más lentos que las operaciones vectorizadas, así que se usan principalmente para reportes iterativos o lógica compleja no vectorizable."
+
+- Class: cmd_question
+  Output: "Usa tapply() para calcular la media de temperatura_C del dataset biodiversidad agrupada por zona_vida. Es el equivalente vectorizado de un bucle for sobre zonas."
+  CorrectAnswer: "tapply(biodiversidad$temperatura_C, biodiversidad$zona_vida, mean)"
+  AnswerTests: omnitest(correctExpr='tapply(biodiversidad$temperatura_C, biodiversidad$zona_vida, mean)')
+  Hint: "tapply(variable, grupos, funcion) aplica la función a cada grupo."
+
+- Class: cmd_question
+  Output: "Usa apply() para calcular la media de las columnas numéricas. Primero selecciona solo altura_msnm y temperatura_C: datos_num <- biodiversidad[, c('altura_msnm', 'temperatura_C')]. Luego aplica apply con margin=2 (columnas) y mean."
+  CorrectAnswer: "apply(biodiversidad[, c('altura_msnm', 'temperatura_C')], 2, mean)"
+  AnswerTests: omnitest(correctExpr="apply(biodiversidad[, c('altura_msnm', 'temperatura_C')], 2, mean)")
+  Hint: "apply(datos, 2, mean) calcula la media de cada columna (2 = columnas, 1 = filas)."
+
+- Class: text
+  Output: "Funciones: en R puedes crear tus propias funciones con function(). La filosofía es: si copias el mismo código más de dos veces, conviértelo en función. Una buena función hace UNA sola cosa, tiene nombre descriptivo en snake_case y valida sus entradas."
+
+- Class: cmd_question
+  Output: "Crea una función llamada calcular_cv que reciba un vector x y devuelva el coeficiente de variación: (sd(x) / mean(x)) * 100. Usa return()."
+  CorrectAnswer: "calcular_cv <- function(x) { return((sd(x) / mean(x)) * 100) }"
+  AnswerTests: expr_creates_var('calcular_cv')
+  Hint: "La estructura es: calcular_cv <- function(x) { (sd(x) / mean(x)) * 100 }"
+
+- Class: cmd_question
+  Output: "Aplica tu función calcular_cv() al vector biodiversidad$altura_msnm. Redondea el resultado a 1 decimal con round()."
+  CorrectAnswer: "round(calcular_cv(biodiversidad$altura_msnm), 1)"
+  AnswerTests: omnitest(correctExpr='round(calcular_cv(biodiversidad$altura_msnm), 1)')
+  Hint: "Llama a la función: calcular_cv(biodiversidad$altura_msnm), luego envuelve con round(..., 1)."
+
+- Class: text
+  Output: "Reproducibilidad: set.seed() fija la semilla del generador de números aleatorios, garantizando que funciones como sample(), rnorm() o runif() produzcan siempre los mismos resultados. Es esencial en ciencia computacional."
+
+- Class: cmd_question
+  Output: "Fija la semilla con set.seed(2026) y luego extrae una muestra aleatoria de 5 números del 1 al 100 usando sample(1:100, 5)."
+  CorrectAnswer: "set.seed(2026); sample(1:100, 5)"
+  AnswerTests: omnitest(correctExpr='set.seed(2026); sample(1:100, 5)')
+  Hint: "Escribe las dos líneas separadas por punto y coma o en líneas separadas: set.seed(2026) y luego sample(1:100, 5)."
+
+- Class: mult_question
+  Output: "¿Por qué es importante usar set.seed() en un análisis estadístico?"
+  AnswerChoices: "Para hacer el código más rápido;Para que los resultados con números aleatorios sean reproducibles;Para cargar paquetes automáticamente;Para limpiar la memoria de R"
+  CorrectAnswer: "Para que los resultados con números aleatorios sean reproducibles"
+  AnswerTests: omnitest(correctVal='Para que los resultados con números aleatorios sean reproducibles')
+  Hint: "Sin set.seed(), cada ejecución de sample() o rnorm() da resultados distintos. Con set.seed(), siempre son iguales."
+
+- Class: mult_question
+  Output: "¿Cuándo conviene usar tapply() en lugar de un bucle for en R?"
+  AnswerChoices: "Cuando necesitas lógica muy compleja por iteracion;Cuando quieres calcular un estadístico por grupos de forma eficiente;Cuando el resultado debe ser una lista;Cuando hay valores NA en los datos"
+  CorrectAnswer: "Cuando quieres calcular un estadístico por grupos de forma eficiente"
+  AnswerTests: omnitest(correctVal='Cuando quieres calcular un estadístico por grupos de forma eficiente')
+  Hint: "tapply(variable, grupos, funcion) es la versión vectorizada y eficiente del bucle for sobre grupos."
+
+- Class: text
+  Output: "¡Felicitaciones! Completaste el Capítulo 1 del curso 'Estadística con R - Universidad de Sucre'. Ahora dominas: R y el ecosistema Tidyverse, tipos de objetos (vector, matriz, data frame, factor, lista), lógica de programación, bucles, familia apply y funciones propias. La pregunta que motiva el Capítulo 2: ¿cómo describes numéricamente tus datos? ¿Cuál es la temperatura 'típica'? ¿Qué tanta variación hay? → Estadística Descriptiva."

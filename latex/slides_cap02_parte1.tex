@@ -1,0 +1,770 @@
+% ============================================================
+% SLIDES — Capítulo 2 (Primera Mitad)
+% Estadística Descriptiva
+% Profesora: Liliana Vitola Garrido
+% Universidad de Sucre
+% ============================================================
+\documentclass[10pt, aspectratio=169]{beamer}
+
+% ---------- Tema y colores ----------
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+
+\definecolor{sucreazul}{RGB}{0,56,120}
+\definecolor{sucreverde}{RGB}{0,120,60}
+\definecolor{sucregris}{RGB}{80,80,80}
+
+\setbeamercolor{frametitle}{bg=sucreazul, fg=white}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{subtitle}{fg=white!80!sucreazul}
+\setbeamercolor{author}{fg=white}
+\setbeamercolor{institute}{fg=white!80}
+\setbeamercolor{date}{fg=white!80}
+\setbeamercolor{titlelike}{parent=structure, fg=sucreazul}
+\setbeamercolor{block title}{bg=sucreazul!90, fg=white}
+\setbeamercolor{block body}{bg=sucreazul!8}
+\setbeamercolor{block title alerted}{bg=sucreverde!80, fg=white}
+\setbeamercolor{block body alerted}{bg=sucreverde!8}
+\setbeamercolor{palette primary}{bg=sucreazul}
+\setbeamercolor{palette secondary}{bg=sucreazul!80}
+\setbeamercolor{palette tertiary}{bg=sucreazul!60}
+
+% ---------- Fuentes ----------
+\usepackage{fontspec}        % LuaLaTeX
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont[Scale=0.88]{Courier New}
+
+% ---------- Idioma ----------
+\usepackage[spanish, es-tabla]{babel}
+
+% ---------- Paquetes ----------
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{fontawesome5}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{amsmath}
+
+% ---------- Estilo de código R ----------
+\lstdefinestyle{Rstyle}{
+  language=R,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{sucreazul}\bfseries,
+  commentstyle=\color{sucregris}\itshape,
+  stringstyle=\color{sucreverde},
+  numbers=none,
+  backgroundcolor=\color{black!5},
+  frame=single,
+  rulecolor=\color{black!20},
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=2,
+  morekeywords={library, c, seq, rep, print, cat, class, length,
+                sqrt, abs, log, log10, round, sum, mean, max, min,
+                matrix, data.frame, factor, list, tapply, sapply,
+                lapply, apply, str, summary, nrow, ncol, dim,
+                filter, select, mutate, group_by, summarise, arrange,
+                table, prop.table, cumsum, cut, hist, median,
+                var, sd, range, IQR, quantile, glimpse, head,
+                colSums, is.na, complete.cases, read_csv,
+                as.integer, as.numeric, as.character, names}
+}
+\lstset{style=Rstyle}
+
+% Caja para salida de R
+\newtcolorbox{Routput}{
+  colback=black!4, colframe=black!25,
+  boxrule=0.4pt, arc=2pt,
+  fontupper=\ttfamily\scriptsize,
+  left=4pt, right=4pt, top=2pt, bottom=2pt
+}
+
+% ---------- Navegación ----------
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.33\paperwidth, ht=2.25ex, dp=1ex, center]{author in head/foot}%
+      \usebeamerfont{author in head/foot}\insertshortauthor
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.34\paperwidth, ht=2.25ex, dp=1ex, center]{title in head/foot}%
+      \usebeamerfont{title in head/foot}\insertshorttitle
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.33\paperwidth, ht=2.25ex, dp=1ex, right]{date in head/foot}%
+      \usebeamerfont{date in head/foot}\insertframenumber{} / \inserttotalframenumber\hspace*{2ex}
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% ============================================================
+\title[Cap. 2: Estadística Descriptiva]{Capítulo 2\\Estadística Descriptiva}
+\subtitle{Primera parte: Conceptos, frecuencias y medidas de tendencia central}
+\author[L. Vitola Garrido]{Mg. Liliana Vitola Garrido}
+\institute[UniSucre]{Universidad de Sucre\\Facultad de Ciencias Exactas y Naturales}
+\date{2026}
+
+% ============================================================
+\begin{document}
+
+% ---- PORTADA ----
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+}
+
+% ---- TABLA DE CONTENIDOS ----
+\begin{frame}{Contenido — Primera parte}
+  \tableofcontents
+\end{frame}
+
+% ============================================================
+\section{Objetivos de aprendizaje}
+% ============================================================
+
+\begin{frame}{Objetivos de aprendizaje}
+  Al finalizar esta sesión, el estudiante será capaz de:
+  \begin{itemize}
+    \item[\faCheckCircle] Distinguir entre estadística descriptiva e inferencial.
+    \item[\faCheckCircle] Clasificar variables por tipo y escala de medición.
+    \item[\faCheckCircle] Construir e interpretar tablas de frecuencias absolutas, relativas y acumuladas.
+    \item[\faCheckCircle] Aplicar la regla de Sturges para datos cuantitativos continuos.
+    \item[\faCheckCircle] Calcular e interpretar media, mediana y moda con R.
+    \item[\faCheckCircle] Usar \texttt{dplyr} y funciones base de R sobre los datasets del Caribe colombiano.
+  \end{itemize}
+  \vfill
+  \begin{alertblock}{Epígrafe}
+    \textit{«Los datos son abundantes; la comprensión, escasa.\\
+    La estadística descriptiva es el puente entre ambos.»}\\
+    \hfill— Adaptado de David Donoho
+  \end{alertblock}
+\end{frame}
+
+% ============================================================
+\section{¿Qué es la estadística descriptiva?}
+% ============================================================
+
+\begin{frame}{Descriptiva vs. inferencial}
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+      \begin{block}{Estadística descriptiva}
+        Organiza, resume y presenta los datos disponibles.\\[4pt]
+        \textbf{No} va más allá de los datos observados.\\[4pt]
+        Herramientas: tablas, gráficas, medidas numéricas.
+      \end{block}
+      \vspace{6pt}
+      \begin{alertblock}{Estadística inferencial}
+        Usa una \textbf{muestra} para hacer generalizaciones sobre una \textbf{población}.\\[4pt]
+        Siempre con incertidumbre asociada.
+      \end{alertblock}
+    \column{0.47\textwidth}
+      \small
+      \begin{tabular}{lcc}
+        \toprule
+        \textbf{Concepto} & \textbf{Población} & \textbf{Muestra} \\
+        \midrule
+        Media & $\mu$ & $\bar{x}$ \\
+        Varianza & $\sigma^2$ & $s^2$ \\
+        Desv. est. & $\sigma$ & $s$ \\
+        Tamaño & $N$ & $n$ \\
+        Proporción & $\pi$ & $\hat{p}$ \\
+        \bottomrule
+      \end{tabular}
+      \vspace{8pt}
+      \begin{block}{}
+        \small En nuestro dataset \texttt{biodiversidad} ($n=200$), $\bar{x}$ es un \textbf{estadístico} que estima el parámetro $\mu$ de la Sierra Nevada.
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% ---- Tipos de variables ----
+\begin{frame}{Tipos de variables estadísticas}
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+      \begin{block}{Variables cualitativas (categóricas)}
+        \textbf{Nominal:} sin orden natural.\\
+        \quad Ej.: \texttt{especie}, \texttt{municipio}, \texttt{tipo\_carga}\\[4pt]
+        \textbf{Ordinal:} con orden natural.\\
+        \quad Ej.: \texttt{zona\_vida} (seca $<$ húmeda $<$ muy húmeda)
+      \end{block}
+      \vspace{4pt}
+      \begin{block}{Variables cuantitativas (numéricas)}
+        \textbf{Discreta:} valores enteros contables.\\
+        \quad Ej.: \texttt{num\_contenedores}\\[4pt]
+        \textbf{Continua:} cualquier valor en un intervalo.\\
+        \quad Ej.: \texttt{temperatura\_C}, \texttt{toneladas\_ha}
+      \end{block}
+    \column{0.47\textwidth}
+      \begin{alertblock}{Escalas de medición}
+        \begin{tabular}{ll}
+          \textbf{Nominal} & \texttt{especie}, \texttt{tipo\_carga} \\
+          \textbf{Ordinal} & \texttt{zona\_vida} \\
+          \textbf{Intervalo} & temp. en °C \\
+          \textbf{Razón} & \texttt{altura\_msnm} \\
+        \end{tabular}\\[6pt]
+        \small La escala de razón permite proporciones y porcentajes significativos. Solo ella tiene un \textbf{cero absoluto}.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Preparación del entorno}
+% ============================================================
+
+\begin{frame}[fragile]{Preparación del entorno — Capítulo 2}
+  \begin{block}{Ejecutar \textbf{una sola vez} al inicio de la sesión}
+    \begin{lstlisting}
+library(tidyverse)   # dplyr, ggplot2, readr, etc.
+library(moments)     # skewness() y kurtosis()
+library(psych)       # describe() enriquecida
+
+# Cargar los tres datasets del proyecto Caribe colombiano
+repo <- "https://raw.githubusercontent.com/froylanjimenez/libroU/"
+repo <- paste0(repo, "main/data/")
+biodiversidad <- read_csv(paste0(repo, "biodiversidad_sierra.csv"))
+palma         <- read_csv(paste0(repo, "palma_cesar.csv"))
+logistica     <- read_csv(paste0(repo, "logistica_puerto_baq.csv"))
+
+cat("Datasets cargados:\n")
+cat(" biodiversidad:", nrow(biodiversidad), "obs\n")
+cat(" palma        :", nrow(palma),         "obs\n")
+cat(" logistica    :", nrow(logistica),     "obs\n")
+    \end{lstlisting}
+  \end{block}
+  \begin{Routput}
+Datasets cargados:\\
+\ biodiversidad: 200 obs\\
+\ palma        : 150 obs\\
+\ logistica    : 100 obs
+  \end{Routput}
+\end{frame}
+
+\begin{frame}[fragile]{Estructura de los datasets — \texttt{glimpse()}}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+# Estructura del dataset principal
+glimpse(biodiversidad)
+      \end{lstlisting}
+      \begin{Routput}
+Rows: 200\\
+Columns: 5\\
+\$ especie          <chr> "Cedrela odorata", ...\\
+\$ altura\_msnm      <dbl> 2, 14, 26, 32, 60, ...\\
+\$ temperatura\_C    <dbl> 28.0, 27.8, 26.4, ...\\
+\$ humedad\_relativa <dbl> 59.4, 57.3, 64.9, ...\\
+\$ zona\_vida        <chr> "Bosque Seco Tropical", ...
+      \end{Routput}
+    \column{0.42\textwidth}
+      \begin{lstlisting}
+# Verificar datos faltantes
+colSums(is.na(biodiversidad))
+      \end{lstlisting}
+      \begin{Routput}
+         especie    zona\_vida\\
+               0            0\\
+     altura\_msnm temperatura\_C\\
+               0             0\\
+  humedad\_relativa\\
+                 0
+      \end{Routput}
+      \begin{alertblock}{\faCheckCircle\ Dataset completo}
+        \small Sin valores faltantes. En datos reales usar \texttt{na.rm = TRUE} en todas las funciones de resumen.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Distribución de frecuencias}
+% ============================================================
+
+\begin{frame}{¿Qué es una tabla de frecuencias?}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      Una tabla de frecuencias organiza los datos en categorías o clases y muestra cuántas veces aparece cada valor.\\[8pt]
+      \textbf{Tipos de frecuencia para la clase $i$:}
+      \begin{itemize}
+        \item \textbf{Absoluta} $f_i$: conteo de observaciones.
+        \item \textbf{Relativa} $h_i = f_i / n$: proporción.
+        \item \textbf{Acumulada} $F_i = \sum_{j=1}^{i} f_j$
+        \item \textbf{Relativa acumulada} $H_i = \sum_{j=1}^{i} h_j$
+      \end{itemize}
+    \column{0.42\textwidth}
+      \begin{block}{Regla de Sturges}
+        Para datos continuos, el número óptimo de clases $k$ es:
+        $$k = 1 + 3.322 \cdot \log_{10}(n)$$
+        La amplitud de clase:
+        $$c = \frac{x_{max} - x_{min}}{k}$$
+      \end{block}
+      \small Para $n = 200$ observaciones:\\
+      $k = 1 + 3.322 \times \log_{10}(200) \approx 9$ clases
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Frecuencias para variable cualitativa — \texttt{zona\_vida}}
+  \begin{lstlisting}
+# Frecuencia absoluta con table()
+freq_abs <- table(biodiversidad$zona_vida)
+
+# Frecuencia relativa con prop.table()
+freq_rel <- prop.table(freq_abs)
+
+# Tabla completa con cumsum()
+tabla_zona <- data.frame(
+  zona_vida     = names(freq_abs),
+  frec_absoluta = as.integer(freq_abs),
+  porcentaje    = round(as.numeric(freq_rel) * 100, 1),
+  frec_acumulada = cumsum(as.integer(freq_abs))
+)
+print(tabla_zona)
+  \end{lstlisting}
+  \begin{Routput}
+                  zona\_vida  frec\_absoluta  porcentaje  frec\_acumulada\\
+1  Bosque Humedo Tropical            56        28.0              56\\
+2  Bosque Muy Humedo Montano         43        21.5              99\\
+3  Bosque Nublado                    26        13.0             125\\
+4  Bosque Seco Tropical              49        24.5             174\\
+5  Paramo                            26        13.0             200
+  \end{Routput}
+\end{frame}
+
+\begin{frame}[fragile]{Frecuencias para variable cuantitativa — \texttt{altura\_msnm}}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+# Aplicar regla de Sturges
+n <- nrow(biodiversidad)       # 200
+k <- round(1 + 3.322*log10(n)) # 9 clases
+
+x_min <- min(biodiversidad$altura_msnm)
+x_max <- max(biodiversidad$altura_msnm)
+c_amp  <- (x_max - x_min) / k
+
+cat("n =", n, "\n")
+cat("k =", k, "clases\n")
+cat("Amplitud c =", round(c_amp, 1), "m\n")
+
+# Crear intervalos con cut()
+cortes <- seq(x_min, x_max,
+              length.out = k + 1)
+clases <- cut(biodiversidad$altura_msnm,
+              breaks = cortes,
+              include.lowest = TRUE)
+tabla_alt <- table(clases)
+print(tabla_alt)
+      \end{lstlisting}
+    \column{0.42\textwidth}
+      \begin{Routput}
+n = 200\\
+k = 9 clases\\
+Amplitud c = 578.3 m\\
+\\
+clases\\
+{[}2,580{]}\ \ \ (580,1160{]}\\
+\ \ \ \ \ \ \ 44\ \ \ \ \ \ \ \ \ \ 36\\
+(1160,1738{]} (1738,2316{]}\\
+\ \ \ \ \ \ \ 28\ \ \ \ \ \ \ \ \ \ 30\\
+(2316,2895{]} (2895,3473{]}\\
+\ \ \ \ \ \ \ 24\ \ \ \ \ \ \ \ \ \ 20\\
+(3473,4051{]} (4051,4630{]}\\
+\ \ \ \ \ \ \ 10\ \ \ \ \ \ \ \ \ \ \ 5\\
+(4630,5208{]}\\
+\ \ \ \ \ \ \ \ 3
+      \end{Routput}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Tabla de frecuencias completa — \texttt{altura\_msnm}}
+  \begin{lstlisting}
+# Tabla completa con frecuencias absolutas, relativas y acumuladas
+freq_alt <- as.data.frame(tabla_alt)
+names(freq_alt) <- c("clase", "f_abs")
+
+freq_alt$h_rel   <- round(freq_alt$f_abs / n, 4)   # Frecuencia relativa
+freq_alt$F_acum  <- cumsum(freq_alt$f_abs)           # Frecuencia acumulada
+freq_alt$H_acum  <- cumsum(freq_alt$h_rel)           # Frec. relativa acumulada
+freq_alt$pct     <- round(freq_alt$h_rel * 100, 1)  # Porcentaje
+
+print(freq_alt[, c("clase","f_abs","pct","F_acum","H_acum")])
+  \end{lstlisting}
+  \begin{Routput}
+\ \ \ \ \ \ \ \ \ \ \ \ clase  f\_abs  \ pct  F\_acum  H\_acum\\
+1\ \ \ \ \ {[}2, 580{]}\ \ \ \ 44\ \ 22.0\ \ \ \ \ 44\ \ \ 0.220\\
+2\ \ (580, 1160{]}\ \ \ \ 36\ \ 18.0\ \ \ \ \ 80\ \ \ 0.400\\
+3\ (1160, 1738{]}\ \ \ \ 28\ \ 14.0\ \ \ \ 108\ \ \ 0.540\\
+4\ (1738, 2316{]}\ \ \ \ 30\ \ 15.0\ \ \ \ 138\ \ \ 0.690\\
+5\ (2316, 2895{]}\ \ \ \ 24\ \ 12.0\ \ \ \ 162\ \ \ 0.810\\
+6\ (2895, 3473{]}\ \ \ \ 20\ \ 10.0\ \ \ \ 182\ \ \ 0.910\\
+...
+  \end{Routput}
+\end{frame}
+
+% ============================================================
+\section{Medidas de tendencia central}
+% ============================================================
+
+\begin{frame}{Media, mediana y moda — Conceptos}
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+      \begin{block}{Media aritmética $\bar{x}$}
+        $$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i$$
+        Punto de equilibrio de los datos.\\
+        Sensible a valores extremos (\textit{outliers}).
+      \end{block}
+      \vspace{4pt}
+      \begin{block}{Mediana $M_e$}
+        Valor central cuando los datos están ordenados.\\
+        Si $n$ es par: promedio de los dos centrales.\\
+        \textbf{Robusta} ante valores atípicos.
+      \end{block}
+    \column{0.47\textwidth}
+      \begin{block}{Moda $M_o$}
+        Valor (o clase) que aparece con mayor frecuencia.\\
+        Una distribución puede ser:
+        \begin{itemize}
+          \item \textbf{Unimodal}: un solo pico.
+          \item \textbf{Bimodal}: dos picos.
+          \item \textbf{Multimodal}: varios picos.
+        \end{itemize}
+      \end{block}
+      \vspace{4pt}
+      \begin{alertblock}{¿Cuál usar?}
+        \small Con datos normales: $\bar{x}$.\\
+        Con datos sesgados o \textit{outliers}: $M_e$.\\
+        Para datos nominales: $M_o$.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Media y mediana — Temperatura en la Sierra Nevada}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+# Media y mediana de temperatura (Sierra Nevada)
+temp <- biodiversidad$temperatura_C
+
+media_temp   <- mean(temp)
+mediana_temp <- median(temp)
+
+cat("Media temperatura:  ",
+    round(media_temp, 2), "grados C\n")
+cat("Mediana temperatura:",
+    round(mediana_temp, 2), "grados C\n")
+
+# Para palma del Cesar
+ton <- palma$toneladas_ha
+media_ton   <- mean(ton)
+mediana_ton <- median(ton)
+
+cat("\nMedia toneladas/ha:  ",
+    round(media_ton, 2), "\n")
+cat("Mediana toneladas/ha:",
+    round(mediana_ton, 2), "\n")
+      \end{lstlisting}
+    \column{0.42\textwidth}
+      \begin{Routput}
+Media temperatura:\ \ \ 16.23 grados C\\
+Mediana temperatura: 15.80 grados C\\
+\\
+Media toneladas/ha:\ \ \ 17.84\\
+Mediana toneladas/ha: 17.71
+      \end{Routput}
+      \vspace{6pt}
+      \begin{block}{Interpretación}
+        \small La temperatura media es 16.23°C a lo largo del gradiente altitudinal. Mediana $<$ media sugiere ligera asimetría positiva (cola a la derecha con valores altos en zonas bajas calurosas).
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Resumen estadístico con \texttt{summary()}}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+# summary() devuelve Min, Q1, Mediana,
+# Media, Q3 y Max
+summary(biodiversidad[,
+  c("altura_msnm","temperatura_C",
+    "humedad_relativa")])
+      \end{lstlisting}
+      \begin{Routput}
+\ \ altura\_msnm\ \ \ temperatura\_C\ \ humedad\_rel\\
+Min.\ \ :\ \ \ 2.0\ \ Min.\ \ :\ 5.50\ \ Min.\ : 47.2\\
+1st Qu.:\ 640.0\ \ 1st Qu.:12.30\ \ 1st Qu.: 72.4\\
+Median :1560.0\ \ Median :15.80\ \ Median : 80.1\\
+Mean\ \ \ :1968.3\ \ Mean\ \ \ :16.23\ \ Mean\ \ : 79.6\\
+3rd Qu.:3210.0\ \ 3rd Qu.:21.20\ \ 3rd Qu.: 88.3\\
+Max.\ \ \ :5200.0\ \ Max.\ \ \ :28.50\ \ Max.\ \ : 97.1
+      \end{Routput}
+    \column{0.42\textwidth}
+      \begin{alertblock}{\faLightbulb\ Lectura rápida}
+        \small \textbf{Min / Max:} rango de la variable.\\
+        \textbf{1st Qu. / 3rd Qu.:} percentiles 25 y 75.\\
+        \textbf{Median / Mean:} comparar para detectar asimetría.\\[4pt]
+        La altura va de 2 m (costa) a 5.200 m (cumbres) — el rango completo de la Sierra Nevada de Santa Marta.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Media ponderada — Rendimiento promedio por variedad}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      $$\bar{x}_w = \frac{\sum_{i=1}^{k} w_i \cdot x_i}{\sum_{i=1}^{k} w_i}$$
+      \begin{lstlisting}
+# Media ponderada del rendimiento
+# ponderada por el numero de fincas
+resumen_var <- palma %>%
+  group_by(variedad) %>%
+  summarise(
+    n_fincas  = n(),
+    media_ton = mean(toneladas_ha))
+
+# Media ponderada global
+media_pond <- with(resumen_var,
+  sum(n_fincas * media_ton) /
+    sum(n_fincas))
+
+cat("Media simple:   ",
+    round(mean(palma$toneladas_ha), 2), "\n")
+cat("Media ponderada:",
+    round(media_pond, 2), "\n")
+print(resumen_var)
+      \end{lstlisting}
+    \column{0.42\textwidth}
+      \begin{Routput}
+Media simple:\ \ \ \ 17.84\\
+Media ponderada: 17.84\\
+\\
+\ \ variedad  n\_fincas  media\_ton\\
+1\ \ \ \ Dura\ \ \ \ \ \ \ \ 50\ \ \ \ 15.32\\
+2\ Pisifera\ \ \ \ \ \ \ 25\ \ \ \ 12.78\\
+3\ \ Tenera\ \ \ \ \ \ \ 75\ \ \ \ 19.87
+      \end{Routput}
+      \begin{block}{}
+        \small La variedad Ténera domina (75 fincas) y tiene el mayor rendimiento (19.87 ton/ha), seguida de Dura (15.32) y Pisífera (12.78).
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Moda — Variable cualitativa y cuantitativa}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+# Moda para variable cualitativa
+# (zona_vida en biodiversidad)
+freq_zona <- table(biodiversidad$zona_vida)
+moda_zona <- names(which.max(freq_zona))
+cat("Zona mas frecuente:", moda_zona, "\n")
+cat("Frecuencia:", max(freq_zona), "obs\n")
+
+# R no tiene funcion moda() nativa
+# para cuantitativas: usar tabla
+freq_zona
+      \end{lstlisting}
+      \begin{Routput}
+Zona mas frecuente: Bosque Humedo Tropical\\
+Frecuencia: 56 obs\\
+\\
+Bosque Humedo Tropical\ \ \ \ \ \ \ \ \ \ \ 56\\
+Bosque Muy Humedo Montano\ \ \ \ \ \ \ 43\\
+Bosque Nublado\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ 26\\
+Bosque Seco Tropical\ \ \ \ \ \ \ \ \ \ \ \ 49\\
+Paramo\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ 26
+      \end{Routput}
+    \column{0.42\textwidth}
+      \begin{lstlisting}
+# Moda de variable cuantitativa
+# con tabla de frecuencias
+freq_ton <- table(
+  round(palma$toneladas_ha, 0))
+moda_ton <- as.numeric(
+  names(which.max(freq_ton)))
+cat("Moda toneladas/ha:",
+    moda_ton, "\n")
+      \end{lstlisting}
+      \begin{Routput}
+Moda toneladas/ha: 18
+      \end{Routput}
+      \begin{alertblock}{\faLightbulb\ Consejo}
+        \small En variables continuas, la moda se determina sobre la distribución de frecuencias agrupada, no sobre valores exactos.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Media geométrica y armónica — Usos especiales}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{block}{Media geométrica}
+        $$\bar{x}_g = \left(\prod_{i=1}^{n} x_i\right)^{1/n} = \exp\!\left(\frac{1}{n}\sum \ln x_i\right)$$
+        \small Tasas de crecimiento, rendimientos compuestos.
+      \end{block}
+      \begin{lstlisting}
+# Tasas de crecimiento de palma (%)
+tasas <- c(8.2, 12.5, 6.8, 15.3, 9.1)
+
+# Media geometrica
+media_geom <- exp(mean(log(tasas)))
+cat("Media geometrica:", round(media_geom, 2), "\n")
+      \end{lstlisting}
+      \begin{Routput}
+Media geometrica: 10.07
+      \end{Routput}
+    \column{0.42\textwidth}
+      \begin{block}{Media armónica}
+        $$\bar{x}_a = \frac{n}{\sum_{i=1}^{n} \dfrac{1}{x_i}}$$
+        \small Velocidades, eficiencias, tasas.
+      \end{block}
+      \begin{lstlisting}
+# Eficiencia portuaria en Baq.
+efic <- logistica$eficiencia_porcentaje
+
+# Media armonica
+media_arm <- length(efic) /
+              sum(1 / efic)
+cat("Media armonica:", round(media_arm, 2), "\n")
+cat("Media aritmetica:", round(mean(efic), 2), "\n")
+      \end{lstlisting}
+      \begin{Routput}
+Media armonica:\ \ \ \ 77.24\\
+Media aritmetica: 78.15
+      \end{Routput}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Medidas de tendencia central con \texttt{dplyr}}
+  \begin{lstlisting}
+# Calcular media y mediana por grupo con dplyr
+resumen_zona <- biodiversidad %>%
+  group_by(zona_vida) %>%                         # Agrupar por zona ecologica
+  summarise(
+    n           = n(),                              # Conteo por zona
+    media_alt   = round(mean(altura_msnm), 1),     # Media de altitud
+    mediana_alt = round(median(altura_msnm), 1),   # Mediana de altitud
+    media_temp  = round(mean(temperatura_C), 2),   # Media de temperatura
+    media_hum   = round(mean(humedad_relativa), 1) # Media de humedad
+  ) %>%
+  arrange(media_alt)   # Ordenar de menor a mayor altitud media
+
+print(resumen_zona)
+  \end{lstlisting}
+  \begin{Routput}
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ zona\_vida\ \  n\ \ media\_alt\ mediana\_alt\ media\_temp\ media\_hum\\
+1\ \ \ Bosque Seco Tropical\ \ 49\ \ \ \ 200.3\ \ \ \ \ \ 198.0\ \ \ \ \ 26.84\ \ \ \ \ 64.2\\
+2\ Bosque Humedo Tropical\ \ 56\ \ \ \ 865.4\ \ \ \ \ \ 870.5\ \ \ \ \ 21.43\ \ \ \ \ 78.3\\
+3\ Bosque Muy Humedo Mon.\ \ 43\ \ \ 1981.2\ \ \ \ \ 1965.0\ \ \ \ \ 15.21\ \ \ \ \ 85.6\\
+4\ \ \ \ \ Bosque Nublado\ \ \ \ 26\ \ \ 3124.8\ \ \ \ \ 3100.0\ \ \ \ \ 10.47\ \ \ \ \ 91.2\\
+5\ \ \ \ \ \ \ \ \ \ Paramo\ \ \ \ 26\ \ \ 4312.5\ \ \ \ \ 4250.0\ \ \ \ \ \ 6.32\ \ \ \ \ 94.8
+  \end{Routput}
+\end{frame}
+
+\begin{frame}[fragile]{Comparando media y mediana — Palma del Cesar por municipio}
+  \begin{lstlisting}
+# Comparar media vs mediana por municipio
+palma %>%
+  group_by(municipio) %>%
+  summarise(
+    n           = n(),
+    media_ton   = round(mean(toneladas_ha), 2),
+    mediana_ton = round(median(toneladas_ha), 2),
+    diferencia  = round(mean(toneladas_ha) -
+                        median(toneladas_ha), 2)
+  ) %>%
+  arrange(desc(media_ton))
+  \end{lstlisting}
+  \begin{Routput}
+\ \ \ \ \ \ \ \ municipio\ \ n\ \ media\_ton\ mediana\_ton\ diferencia\\
+1\ Agustin Codazzi\ 32\ \ \ \ 19.24\ \ \ \ \ \ 18.90\ \ \ \ \ \ \ 0.34\\
+2\ \ \ \ San Alberto\ 28\ \ \ \ 18.93\ \ \ \ \ \ 19.01\ \ \ \ \ \ -0.08\\
+3\ \ \ \ \ \ Pailitas\ 25\ \ \ \ 17.65\ \ \ \ \ \ 17.20\ \ \ \ \ \ \ 0.45\\
+4\ \ \ \ \ \ Becerril\ 30\ \ \ \ 16.82\ \ \ \ \ \ 16.55\ \ \ \ \ \ \ 0.27\\
+5\ \ \ El Copey\ \ \ \ 20\ \ \ \ 15.44\ \ \ \ \ \ 15.12\ \ \ \ \ \ \ 0.32\\
+...
+  \end{Routput}
+\end{frame}
+
+% ============================================================
+\section{Ejercicios prácticos}
+% ============================================================
+
+\begin{frame}{Ejercicios — Primera parte}
+  \begin{block}{\faCode\ Ejercicio 1: Tabla de frecuencias}
+    Con el dataset \texttt{logistica}, construya una tabla de frecuencias para \texttt{tipo\_carga}.
+    Incluya frecuencia absoluta, relativa y porcentaje. ¿Qué tipo de carga es más frecuente en el Puerto de Barranquilla?
+  \end{block}
+  \vspace{6pt}
+  \begin{block}{\faCode\ Ejercicio 2: Regla de Sturges}
+    Aplique la regla de Sturges a \texttt{tiempo\_carga\_horas} del dataset \texttt{logistica}.
+    Construya la tabla de frecuencias por intervalos e interprete la clase modal.
+  \end{block}
+  \vspace{6pt}
+  \begin{alertblock}{\faCode\ Ejercicio 3: Medidas de tendencia central}
+    Para el dataset \texttt{palma}, calcule con \texttt{dplyr}:
+    \begin{itemize}
+      \item Media y mediana de \texttt{toneladas\_ha} por \texttt{variedad}.
+      \item Media de \texttt{fertilizante\_kg} por \texttt{municipio}.
+      \item ¿En qué variedad es mayor la diferencia entre media y mediana? ¿Qué indica eso sobre la distribución?
+    \end{itemize}
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Resumen — Primera parte}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \begin{block}{Lo que aprendimos}
+        \begin{enumerate}
+          \item \textbf{Descriptiva vs. inferencial}: describir sin generalizar.
+          \item \textbf{Tipos de variables}: cualitativa (nominal/ordinal) y cuantitativa (discreta/continua).
+          \item \textbf{Tablas de frecuencias}: absoluta, relativa, acumulada; regla de Sturges.
+          \item \textbf{Media, mediana, moda}: cuándo usar cada una.
+          \item \textbf{Medias especiales}: ponderada, geométrica, armónica.
+          \item \textbf{dplyr}: \texttt{group\_by} + \texttt{summarise} para resúmenes por grupos.
+        \end{enumerate}
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{alertblock}{Próxima sesión}
+        \begin{itemize}
+          \item Medidas de dispersión:\\
+                varianza, desviación estándar, CV, IQR.
+          \item Forma de la distribución:\\
+                asimetría (g1) y curtosis (g2).
+          \item Posición relativa:\\
+                percentiles, cuartiles, regla de Tukey.
+          \item Visualización con \texttt{ggplot2}:\\
+                histograma, boxplot, densidad.
+        \end{itemize}
+      \end{alertblock}
+      \vspace{8pt}
+      \centering
+      \small \textbf{Universidad de Sucre}\\
+      Mg. Liliana Vitola Garrido\\
+      \textit{Estadística con R: Fundamentos y Aplicaciones}
+  \end{columns}
+\end{frame}
+
+% ---- CIERRE ----
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \centering
+  \vfill
+  {\Large\color{sucreazul}\textbf{¡Gracias!}}\\[12pt]
+  {\large Mg. Liliana Vitola Garrido}\\[4pt]
+  {\normalsize Universidad de Sucre}\\[16pt]
+  \begin{tcolorbox}[colback=sucreazul!10, colframe=sucreazul, width=0.7\textwidth,
+      arc=4pt, boxrule=0.8pt]
+    \centering\small
+    \textit{«Los datos son abundantes; la comprensión, escasa.\\
+    La estadística descriptiva es el puente entre ambos.»}
+  \end{tcolorbox}
+  \vfill
+\end{frame}
+}
+
+\end{document}

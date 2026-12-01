@@ -1,0 +1,793 @@
+% ============================================================
+% SLIDES — Capítulo 3 (Primera Mitad)
+% Inferencia Estadística
+% Profesora: Liliana Vitola Garrido
+% Universidad de Sucre
+% ============================================================
+\documentclass[10pt, aspectratio=169]{beamer}
+
+% ---------- Tema y colores ----------
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+
+\definecolor{sucreazul}{RGB}{0,56,120}
+\definecolor{sucreverde}{RGB}{0,120,60}
+\definecolor{sucregris}{RGB}{80,80,80}
+
+\setbeamercolor{frametitle}{bg=sucreazul, fg=white}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{subtitle}{fg=white!80!sucreazul}
+\setbeamercolor{author}{fg=white}
+\setbeamercolor{institute}{fg=white!80}
+\setbeamercolor{date}{fg=white!80}
+\setbeamercolor{titlelike}{parent=structure, fg=sucreazul}
+\setbeamercolor{block title}{bg=sucreazul!90, fg=white}
+\setbeamercolor{block body}{bg=sucreazul!8}
+\setbeamercolor{block title alerted}{bg=sucreverde!80, fg=white}
+\setbeamercolor{block body alerted}{bg=sucreverde!8}
+\setbeamercolor{palette primary}{bg=sucreazul}
+\setbeamercolor{palette secondary}{bg=sucreazul!80}
+\setbeamercolor{palette tertiary}{bg=sucreazul!60}
+
+% ---------- Fuentes ----------
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont[Scale=0.88]{Courier New}
+
+% ---------- Idioma ----------
+\usepackage[spanish, es-tabla]{babel}
+
+% ---------- Paquetes ----------
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{fontawesome5}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{amsmath}
+
+% ---------- Estilo de código R ----------
+\lstdefinestyle{Rstyle}{
+  language=R,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{sucreazul}\bfseries,
+  commentstyle=\color{sucregris}\itshape,
+  stringstyle=\color{sucreverde},
+  numbers=none,
+  backgroundcolor=\color{black!5},
+  frame=single,
+  rulecolor=\color{black!20},
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=2,
+  morekeywords={library, c, seq, rep, print, cat, class, length,
+                sqrt, abs, log, log10, round, sum, mean, max, min,
+                set.seed, sample, rnorm, replicate, dnorm, dt, qnorm, qt,
+                hist, plot, lines, abline, legend, par, curve,
+                t.test, var.test, shapiro.test, qqnorm, qqline,
+                filter, select, mutate, group_by, summarise,
+                read_csv, nrow, ncol, sd, var, sprintf, for,
+                function, return, numeric, logical, segments}
+}
+\lstset{style=Rstyle}
+
+\newtcolorbox{Routput}{
+  colback=black!4, colframe=black!25,
+  boxrule=0.4pt, arc=2pt,
+  fontupper=\ttfamily\scriptsize,
+  left=4pt, right=4pt, top=2pt, bottom=2pt
+}
+
+% ---------- Navegación ----------
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.33\paperwidth, ht=2.25ex, dp=1ex, center]{author in head/foot}%
+      \usebeamerfont{author in head/foot}\insertshortauthor
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.34\paperwidth, ht=2.25ex, dp=1ex, center]{title in head/foot}%
+      \usebeamerfont{title in head/foot}\insertshorttitle
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.33\paperwidth, ht=2.25ex, dp=1ex, right]{date in head/foot}%
+      \usebeamerfont{date in head/foot}\insertframenumber{} / \inserttotalframenumber\hspace*{2ex}
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% ============================================================
+\title[Cap. 3: Inferencia Estadística]{Capítulo 3\\Inferencia Estadística}
+\subtitle{Primera parte: Distribuciones muestrales, TCL e intervalos de confianza}
+\author[L. Vitola Garrido]{Mg. Liliana Vitola Garrido}
+\institute[UniSucre]{Universidad de Sucre\\Facultad de Ciencias Exactas y Naturales}
+\date{2026}
+
+% ============================================================
+\begin{document}
+
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+}
+
+\begin{frame}{Contenido — Primera parte}
+  \tableofcontents
+\end{frame}
+
+% ============================================================
+\section{Objetivos de aprendizaje}
+% ============================================================
+
+\begin{frame}{Objetivos de aprendizaje}
+  Al finalizar esta sesión, el estudiante será capaz de:
+  \begin{itemize}
+    \item[\faCheckCircle] Explicar el Teorema Central del Límite y verificarlo mediante simulación en R.
+    \item[\faCheckCircle] Distinguir entre distribución de los datos y distribución muestral.
+    \item[\faCheckCircle] Comparar la distribución $t$ de Student con la normal estándar.
+    \item[\faCheckCircle] Construir e interpretar intervalos de confianza para medias y proporciones.
+    \item[\faCheckCircle] Entender la interpretación frecuentista correcta de un IC al 95\%.
+  \end{itemize}
+  \vfill
+  \begin{alertblock}{Epígrafe}
+    \textit{«La estadística es la gramática de la ciencia.»}\\
+    \hfill— Karl Pearson
+  \end{alertblock}
+\end{frame}
+
+% ============================================================
+\section{Del dato a la conclusión}
+% ============================================================
+
+\begin{frame}{¿Por qué necesitamos inferencia?}
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+      \begin{block}{El problema fundamental}
+        Un investigador del IDEAM no puede medir la temperatura en \textbf{cada} rincón de la Sierra Nevada.\\[6pt]
+        Un agrónomo no puede pesar la producción de \textbf{cada} árbol de palma en el Cesar.\\[6pt]
+        Trabajamos con \textbf{muestras} y debemos inferir conclusiones sobre \textbf{poblaciones}.
+      \end{block}
+    \column{0.47\textwidth}
+      \begin{alertblock}{Ejemplo concreto}
+        \small El IDEAM quiere saber si la temperatura media actual en la vertiente norte de la Sierra Nevada ha cambiado respecto al valor histórico de 18°C (década de 1990).\\[6pt]
+        Con $n=200$ sitios de monitoreo — nuestro \texttt{biodiversidad\_sierra.csv} — podemos responder esa pregunta con rigor estadístico.
+      \end{alertblock}
+      \begin{block}{Notación}
+        \small Parámetros: $\mu$, $\sigma^2$, $p$\\
+        Estadísticos: $\bar{x}$, $s^2$, $\hat{p}$
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Muestreo aleatorio y preparación del entorno}
+% ============================================================
+
+\begin{frame}[fragile]{Preparación del entorno — Capítulo 3}
+  \begin{block}{Ejecutar \textbf{una sola vez} al inicio de la sesión}
+    \begin{lstlisting}
+library(tidyverse)
+
+# Cargar los tres datasets del proyecto Caribe colombiano
+repo <- "https://raw.githubusercontent.com/froylanjimenez/libroU/"
+repo <- paste0(repo, "main/data/")
+biodiversidad <- read_csv(paste0(repo, "biodiversidad_sierra.csv"))
+palma         <- read_csv(paste0(repo, "palma_cesar.csv"))
+logistica     <- read_csv(paste0(repo, "logistica_puerto_baq.csv"))
+
+cat("Datasets cargados:\n")
+cat(" biodiversidad:", nrow(biodiversidad), "obs\n")
+cat(" palma        :", nrow(palma),         "obs\n")
+cat(" logistica    :", nrow(logistica),     "obs\n")
+    \end{lstlisting}
+  \end{block}
+  \begin{Routput}
+Datasets cargados:\\
+\ biodiversidad: 200 obs\\
+\ palma        : 150 obs\\
+\ logistica    : 100 obs
+  \end{Routput}
+\end{frame}
+
+\begin{frame}[fragile]{Muestreo aleatorio simple en R}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+# Muestreo aleatorio simple de la Sierra Nevada
+N <- nrow(biodiversidad)  # "Poblacion" N=200
+
+set.seed(42)     # Semilla para reproducibilidad
+n <- 30          # Tamano de muestra
+indices <- sample(1:N, size = n, replace = FALSE)
+muestra <- biodiversidad[indices, ]
+
+# Comparar parametro vs estadistico
+mu_temp   <- mean(biodiversidad$temperatura_C)
+xbar_temp <- mean(muestra$temperatura_C)
+
+cat("Media poblacional (mu):",
+    round(mu_temp, 2), "\n")
+cat("Media muestral (xbar): ",
+    round(xbar_temp, 2), "\n")
+cat("Error de estimacion:   ",
+    round(abs(mu_temp - xbar_temp), 3), "\n")
+      \end{lstlisting}
+    \column{0.42\textwidth}
+      \begin{Routput}
+Media poblacional (mu): 16.23\\
+Media muestral (xbar):  16.87\\
+Error de estimacion:\ \ \ \ 0.640
+      \end{Routput}
+      \vspace{6pt}
+      \begin{block}{Idea clave}
+        \small Con una sola muestra de $n=30$, la media muestral se aleja solo 0.64°C del verdadero parámetro poblacional. Pero, ¿qué tan grande puede ser ese error en promedio? Eso lo responde la \textbf{distribución muestral}.
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Distribuciones muestrales y TCL}
+% ============================================================
+
+\begin{frame}{¿Qué es una distribución muestral?}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      Si tomamos \textbf{muchas} muestras independientes de tamaño $n$ y calculamos $\bar{x}$ en cada una, los valores de $\bar{X}$ forman su propia distribución: la \textbf{distribución muestral de $\bar{X}$}.\\[8pt]
+      \textbf{Propiedades:}
+      $$E[\bar{X}] = \mu$$
+      $$\text{Var}(\bar{X}) = \frac{\sigma^2}{n}$$
+      $$SE(\bar{X}) = \frac{\sigma}{\sqrt{n}} \quad \text{(error estándar)}$$
+    \column{0.42\textwidth}
+      \begin{alertblock}{Error estándar vs. desviación estándar}
+        \small \textbf{Desv. estándar} $s$: dispersión de los \textit{datos} alrededor de la media.\\[4pt]
+        \textbf{Error estándar} $SE = s/\sqrt{n}$: dispersión de las \textit{medias muestrales} alrededor de $\mu$.\\[4pt]
+        Al duplicar $n$, el $SE$ se reduce en un factor $\sqrt{2}$, no 2. La reducción del error es \textbf{decreciente}.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Teorema Central del Límite (TCL)}
+  \begin{block}{Enunciado formal}
+    Si $X_1, X_2, \ldots, X_n$ son variables aleatorias i.i.d. con media $\mu$ y varianza finita $\sigma^2$, entonces para $n$ suficientemente grande:
+    $$\bar{X} \sim N\!\left(\mu,\, \frac{\sigma^2}{n}\right)$$
+  \end{block}
+  \vspace{4pt}
+  Forma estandarizada:
+  $$Z = \frac{\bar{X} - \mu}{\sigma/\sqrt{n}} \xrightarrow{\;d\;} N(0,1)$$
+  \vfill
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \begin{alertblock}{¿Qué significa?}
+        \small Sin importar la forma de la distribución de los datos, la distribución de las medias muestrales tiende a la \textbf{normal} cuando $n$ crece.
+      \end{alertblock}
+    \column{0.48\textwidth}
+      \begin{block}{Regla práctica}
+        \small $n \geq 30$: convergencia suficiente en la mayoría de casos.\\
+        Distribuciones muy asimétricas pueden requerir $n \geq 50$ o más.
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Simulación del TCL — Paso 1: definir la población}
+  \begin{lstlisting}
+# ============================================================
+# SIMULACION DEL TEOREMA CENTRAL DEL LIMITE
+# Usando temperatura de la Sierra Nevada como "poblacion"
+# ============================================================
+
+# La "poblacion" son las 200 temperaturas del dataset
+poblacion <- biodiversidad$temperatura_C
+
+# Parametros poblacionales conocidos (tenemos toda la base)
+mu_pob  <- mean(poblacion)
+sig_pob <- sd(poblacion)
+
+cat("Parametros poblacionales:\n")
+cat("  mu    =", round(mu_pob, 2), "grados C\n")
+cat("  sigma =", round(sig_pob, 2), "grados C\n")
+cat("  Distribucion: NO normal (asimetria g1 =",
+    round(moments::skewness(poblacion), 2), ")\n")
+  \end{lstlisting}
+  \begin{Routput}
+Parametros poblacionales:\\
+\ \ mu\ \ \ \ = 16.23 grados C\\
+\ \ sigma = \ 6.18 grados C\\
+\ \ Distribucion: NO normal (asimetria g1 = 0.31)
+  \end{Routput}
+\end{frame}
+
+\begin{frame}[fragile]{Simulación del TCL — Paso 2: función de simulación}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+set.seed(2024)   # Reproducibilidad
+
+# Funcion: toma B medias muestrales de tamano n
+simular_medias <- function(n, B = 5000) {
+  # replicate() repite B veces la expresion
+  replicate(B, {
+    muestra <- sample(poblacion,
+                      size = n,
+                      replace = TRUE)
+    mean(muestra)   # Media de cada muestra
+  })
+}
+
+# Simular para cuatro tamanos de muestra
+medias_n5  <- simular_medias(n = 5)
+medias_n15 <- simular_medias(n = 15)
+medias_n30 <- simular_medias(n = 30)
+medias_n60 <- simular_medias(n = 60)
+
+cat("Medias simuladas por tamano de muestra:\n")
+for (tag in c("n=5","n=15","n=30","n=60")) {
+  cat(" ", tag, "\n")
+}
+      \end{lstlisting}
+    \column{0.42\textwidth}
+      \begin{block}{¿Qué hace \texttt{replicate()}?}
+        \small Repite $B=5000$ veces la expresión entre llaves, devolviendo un vector con los 5000 resultados.\\[4pt]
+        Cada iteración:
+        \begin{enumerate}
+          \item Extrae una muestra aleatoria de tamaño $n$.
+          \item Calcula su media $\bar{x}$.
+          \item Guarda el resultado.
+        \end{enumerate}
+        Al final tenemos 5000 valores de $\bar{X}$ — la distribución muestral aproximada.
+      \end{block}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Simulación del TCL — Paso 3: tabla comparativa}
+  \begin{lstlisting}
+# Tabla: SE empirico vs SE teorico segun el TCL
+ns <- c(5, 15, 30, 60)
+
+cat(sprintf("%-4s | %-12s | %-12s | %-10s\n",
+            "n", "SE empirico", "SE teorico", "Diferencia"))
+cat(rep("-", 46), "\n", sep="")
+
+for (n in ns) {
+  medias    <- simular_medias(n)          # 5000 medias muestrales
+  se_emp    <- sd(medias)                 # SE empirico (desv. de las medias)
+  se_teor   <- sig_pob / sqrt(n)          # SE teorico: sigma / sqrt(n)
+  dif       <- abs(se_emp - se_teor)
+  cat(sprintf("%-4d | %-12.4f | %-12.4f | %-10.4f\n",
+              n, se_emp, se_teor, dif))
+}
+  \end{lstlisting}
+  \begin{Routput}
+n\ \ \ \ | SE empirico\ \ | SE teorico\ \ \ | Diferencia\\
+----------------------------------------------\\
+5\ \ \ \ | \ 2.7518\ \ \ \ \ \ \ | \ 2.7631\ \ \ \ \ \ \ | \ 0.0113\\
+15\ \ \ | \ 1.5954\ \ \ \ \ \ \ | \ 1.5960\ \ \ \ \ \ \ | \ 0.0006\\
+30\ \ \ | \ 1.1289\ \ \ \ \ \ \ | \ 1.1288\ \ \ \ \ \ \ | \ 0.0001\\
+60\ \ \ | \ 0.7982\ \ \ \ \ \ \ | \ 0.7981\ \ \ \ \ \ \ | \ 0.0001
+  \end{Routput}
+  \begin{alertblock}{\faCheckCircle\ El TCL funciona}
+    \small La simulación confirma: el $SE$ empírico converge al $SE$ teórico $\sigma/\sqrt{n}$ conforme aumenta $n$.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}[fragile]{Simulación del TCL — Paso 4: normalidad de las medias}
+  \begin{lstlisting}
+# Para cada tamano, verificar si las medias son normales con Shapiro-Wilk
+# (muestra de 5000, pero shapiro.test necesita n<=5000)
+set.seed(2024)
+for (n in c(5, 15, 30, 60)) {
+  medias <- simular_medias(n)
+  # Usar muestra aleatoria de 1000 para Shapiro-Wilk
+  sw <- shapiro.test(sample(medias, 1000))
+  cat(sprintf("n = %-3d | W = %.4f | p-valor = %.4f | %s\n",
+              n, sw$statistic, sw$p.value,
+              ifelse(sw$p.value > 0.05,
+                     "NO rechazar normalidad",
+                     "RECHAZAR normalidad")))
+}
+  \end{lstlisting}
+  \begin{Routput}
+n = 5\ \ \ | W = 0.9923 | p-valor = 0.0003 | RECHAZAR normalidad\\
+n = 15\ \ | W = 0.9967 | p-valor = 0.0214 | RECHAZAR normalidad\\
+n = 30\ \ | W = 0.9981 | p-valor = 0.1872 | NO rechazar normalidad\\
+n = 60\ \ | W = 0.9993 | p-valor = 0.4310 | NO rechazar normalidad
+  \end{Routput}
+  \begin{block}{Conclusión del TCL}
+    \small Para $n \geq 30$, las medias muestrales de la temperatura son estadísticamente normales, aunque la distribución poblacional no lo sea.
+  \end{block}
+\end{frame}
+
+% ============================================================
+\section{Distribución t de Student}
+% ============================================================
+
+\begin{frame}{Distribución $t$ de Student}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      Cuando $\sigma^2$ es \textbf{desconocida} (la situación habitual), usamos $s$ en lugar de $\sigma$:
+      $$T = \frac{\bar{X} - \mu}{S/\sqrt{n}} \sim t_{n-1}$$
+      donde $n-1$ son los \textbf{grados de libertad}.\\[8pt]
+      \textbf{Propiedades:}
+      \begin{itemize}
+        \item Simétrica alrededor de cero.
+        \item Colas más pesadas que la normal (mayor incertidumbre).
+        \item Conforme $\nu = n-1 \to \infty$: $t_\nu \to N(0,1)$.
+        \item Para $n \geq 30$: diferencia práctica con $z$ mínima.
+      \end{itemize}
+    \column{0.42\textwidth}
+      \begin{alertblock}{¿Por qué colas más pesadas?}
+        \small Usar $s$ en lugar de $\sigma$ introduce \textbf{incertidumbre adicional}: no solo hay variabilidad en $\bar{X}$, sino también en $s$. Esta doble fuente de error genera colas más pesadas, especialmente para muestras pequeñas ($n < 30$).
+      \end{alertblock}
+      \begin{block}{Cuantiles $t$ útiles}
+        \small Para IC al 95\%: $t_{0.025, \nu}$\\
+        \begin{tabular}{rr}
+          $\nu = 5$: & $t = 2.571$ \\
+          $\nu = 10$: & $t = 2.228$ \\
+          $\nu = 29$: & $t = 2.045$ \\
+          $\nu = \infty$: & $t = 1.960$ \\
+        \end{tabular}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Distribución $t$ vs. Normal — Comparación en R}
+  \begin{lstlisting}
+# Comparar densidades: normal estandar vs t con distintos grados de libertad
+x <- seq(-4, 4, length.out = 300)
+
+plot(x, dnorm(x),       # Normal estandar N(0,1)
+     type = "l", lwd = 2, col = "black",
+     xlab = "t", ylab = "Densidad",
+     main = "Distribucion t vs Normal Estandar",
+     ylim = c(0, 0.42))
+
+# t con grados de libertad: 3, 10, 30, 60
+gls  <- c(3, 10, 30, 60)
+cols <- c("red", "blue", "darkgreen", "purple")
+
+for (i in seq_along(gls)) {
+  lines(x, dt(x, df = gls[i]),
+        col = cols[i], lty = i+1, lwd = 2)
+}
+
+legend("topright",
+       legend = c("N(0,1)","t(3)","t(10)","t(30)","t(60)"),
+       col    = c("black", cols),
+       lty    = 1:5, lwd = 2, bty = "n")
+  \end{lstlisting}
+  \begin{Routput}
+[Grafico: 5 curvas de densidad]\\
+La t(3) tiene las colas mas pesadas.\\
+La t(60) es casi indistinguible de N(0,1).
+  \end{Routput}
+\end{frame}
+
+% ============================================================
+\section{Estimación puntual}
+% ============================================================
+
+\begin{frame}{Estimación puntual — ¿Qué hace un buen estimador?}
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+      Un \textbf{estimador} $\hat{\theta}$ es una función de los datos que aproxima un parámetro $\theta$.\\[8pt]
+      \textbf{Propiedades deseables:}
+      \begin{enumerate}
+        \item \textbf{Insesgado}: $E[\hat{\theta}] = \theta$
+        \item \textbf{Eficiente}: varianza mínima entre todos los insesgados.
+        \item \textbf{Consistente}: $\hat{\theta} \to \theta$ cuando $n \to \infty$.
+        \item \textbf{Suficiente}: usa toda la información relevante.
+      \end{enumerate}
+    \column{0.47\textwidth}
+      \begin{block}{Estimadores comunes}
+        \small
+        \begin{tabular}{lll}
+          \toprule
+          \textbf{Parámetro} & \textbf{Estimador} & \textbf{En R} \\
+          \midrule
+          $\mu$ & $\bar{X}$ & \texttt{mean(x)} \\
+          $\sigma^2$ & $S^2$ & \texttt{var(x)} \\
+          $\sigma$ & $S$ & \texttt{sd(x)} \\
+          $p$ & $\hat{p} = X/n$ & \texttt{mean(x==1)} \\
+          \bottomrule
+        \end{tabular}
+      \end{block}
+      \begin{alertblock}{Corrección de Bessel}
+        \small $s^2 = \frac{1}{n-1}\sum(x_i - \bar{x})^2$\\
+        La división por $n-1$ garantiza $E[S^2] = \sigma^2$.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Verificando el insesgamiento de $S^2$ — Simulación}
+  \begin{lstlisting}
+# Demostrar que S^2 (con n-1) es insesgado y Sn^2 (con n) no lo es
+set.seed(123)
+B <- 10000         # 10000 simulaciones
+n_sim <- 15        # Tamano de muestra pequeno para ver el efecto
+sigma2_verdadero <- 4    # Varianza verdadera conocida
+
+est_sesgado   <- numeric(B)
+est_insesgado <- numeric(B)
+
+for (i in 1:B) {
+  x <- rnorm(n_sim, mean = 10, sd = 2)    # Muestra de N(10, 4)
+  est_sesgado[i]   <- var(x) * (n_sim-1) / n_sim  # Divide por n
+  est_insesgado[i] <- var(x)                        # Divide por n-1
+}
+
+cat("Varianza verdadera (sigma^2):", sigma2_verdadero, "\n")
+cat("E[estimador sesgado]:        ", round(mean(est_sesgado),   4), "\n")
+cat("E[estimador insesgado]:      ", round(mean(est_insesgado), 4), "\n")
+  \end{lstlisting}
+  \begin{Routput}
+Varianza verdadera (sigma\^{}2): 4\\
+E{[}estimador sesgado{]}:\ \ \ \ \ \ \ \ 3.7323\\
+E{[}estimador insesgado{]}:\ \ \ \ \ \ 3.9986
+  \end{Routput}
+\end{frame}
+
+% ============================================================
+\section{Intervalos de confianza}
+% ============================================================
+
+\begin{frame}{Intervalos de confianza — Marco teórico}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{block}{IC para $\mu$ con $\sigma$ conocida (estadístico $z$)}
+        $$\bar{x} \pm z_{\alpha/2} \cdot \frac{\sigma}{\sqrt{n}}$$
+        Para IC al 95\%: $z_{0.025} = 1.96$
+      \end{block}
+      \vspace{4pt}
+      \begin{block}{IC para $\mu$ con $\sigma$ desconocida (estadístico $t$)}
+        $$\bar{x} \pm t_{n-1,\,\alpha/2} \cdot \frac{s}{\sqrt{n}}$$
+        \small El caso más frecuente en la práctica.
+      \end{block}
+      \vspace{4pt}
+      \begin{block}{IC para proporción $p$}
+        $$\hat{p} \pm z_{\alpha/2}\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$$
+        \small Válido si $n\hat{p} \geq 5$ y $n(1-\hat{p}) \geq 5$.
+      \end{block}
+    \column{0.42\textwidth}
+      \begin{alertblock}{Interpretación correcta (frecuentista)}
+        \small Un IC al 95\% \textbf{no} significa que ``la probabilidad de que $\mu$ esté en este intervalo es 95\%''.\\[4pt]
+        El parámetro $\mu$ es \textbf{fijo} (aunque desconocido).\\[6pt]
+        \textbf{Correcto:} si repitiéramos el procedimiento muchas veces, el \textbf{95\% de los intervalos construidos} contendrían el verdadero $\mu$.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{IC en R con \texttt{t.test()} — Temperatura en la Sierra Nevada}
+  \begin{lstlisting}
+# IC al 95% para la temperatura media con t.test()
+ic_temp <- t.test(biodiversidad$temperatura_C,
+                  conf.level = 0.95)
+
+cat("=== IC para temperatura (Sierra Nevada) ===\n")
+cat("n =", length(biodiversidad$temperatura_C), "\n")
+cat("Media muestral:", round(ic_temp$estimate, 2), "grados C\n")
+cat("IC 95%: [",
+    round(ic_temp$conf.int[1], 2), ",",
+    round(ic_temp$conf.int[2], 2), "] grados C\n")
+
+# Calculo manual para transparencia pedagogica
+n_s    <- length(biodiversidad$temperatura_C)
+xbar_s <- mean(biodiversidad$temperatura_C)
+s_s    <- sd(biodiversidad$temperatura_C)
+se_s   <- s_s / sqrt(n_s)
+t_crit <- qt(0.975, df = n_s - 1)   # t con n-1 grados de libertad
+
+li_m <- xbar_s - t_crit * se_s
+ls_m <- xbar_s + t_crit * se_s
+cat("IC manual: [", round(li_m, 2), ",", round(ls_m, 2), "]\n")
+  \end{lstlisting}
+  \begin{Routput}
+=== IC para temperatura (Sierra Nevada) ===\\
+n = 200\\
+Media muestral: 16.23 grados C\\
+IC 95\%: {[} 15.37 , 17.09 {]} grados C\\
+IC manual: {[} 15.37 , 17.09 {]}
+  \end{Routput}
+\end{frame}
+
+\begin{frame}[fragile]{IC para los tres datasets — Comparación}
+  \begin{lstlisting}
+# IC al 95% para las tres variables de interes
+ic_temp <- t.test(biodiversidad$temperatura_C,  conf.level = 0.95)
+ic_ton  <- t.test(palma$toneladas_ha,            conf.level = 0.95)
+ic_efic <- t.test(logistica$eficiencia_porcentaje, conf.level = 0.95)
+
+cat("Variable              | n   | Media | IC 95%\n")
+cat("------------------------------------------------------\n")
+cat(sprintf("Temperatura (Sierra)  | %3d | %5.2f | [%5.2f, %5.2f]\n",
+            nrow(biodiversidad), ic_temp$estimate,
+            ic_temp$conf.int[1], ic_temp$conf.int[2]))
+cat(sprintf("Toneladas/ha (Cesar)  | %3d | %5.2f | [%5.2f, %5.2f]\n",
+            nrow(palma), ic_ton$estimate,
+            ic_ton$conf.int[1], ic_ton$conf.int[2]))
+cat(sprintf("Eficiencia (Baq.)     | %3d | %5.2f | [%5.2f, %5.2f]\n",
+            nrow(logistica), ic_efic$estimate,
+            ic_efic$conf.int[1], ic_efic$conf.int[2]))
+  \end{lstlisting}
+  \begin{Routput}
+Variable\ \ \ \ \ \ \ \ \ \ \ \ \ \ | n\ \ \ | Media | IC 95\%\\
+------------------------------------------------------\\
+Temperatura (Sierra)\ \ | 200 | 16.23 | {[}15.37, 17.09{]}\\
+Toneladas/ha (Cesar)\ \ | 150 | 17.84 | {[}17.22, 18.46{]}\\
+Eficiencia (Baq.)\ \ \ \ \ | 100 | 78.15 | {[}75.81, 80.49{]}
+  \end{Routput}
+\end{frame}
+
+\begin{frame}[fragile]{IC para una proporción — Zonas de vida en la Sierra Nevada}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+# IC 95% para la proporcion de parcelas
+# en la zona "Bosque Nublado"
+zona_obj <- "Bosque Nublado"
+n_total  <- nrow(biodiversidad)
+n_exito  <- sum(biodiversidad$zona_vida
+                == zona_obj)
+p_hat    <- n_exito / n_total
+
+ic_prop <- prop.test(n_exito, n_total,
+                     conf.level = 0.95,
+                     correct    = FALSE)
+
+cat("n_total:", n_total,
+    "| n_zona:", n_exito, "\n")
+cat("p^ =", round(p_hat, 3), "\n")
+cat("IC 95%: [",
+    round(ic_prop$conf.int[1], 3), ",",
+    round(ic_prop$conf.int[2], 3), "]\n")
+      \end{lstlisting}
+    \column{0.42\textwidth}
+      \begin{Routput}
+n\_total: 200 | n\_zona: 26\\
+p\textasciicircum{} = 0.13\\
+IC 95\%: {[} 0.09 , 0.184 {]}
+      \end{Routput}
+      \vspace{6pt}
+      \begin{block}{Regla práctica}
+        \small El IC para proporciones con \texttt{prop.test()} es válido cuando $n\hat{p} \geq 5$ y $n(1-\hat{p}) \geq 5$. Aquí: $n\hat{p} = 26 \geq 5$. ✓
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Interpretación frecuentista — Simulación con 100 ICs}
+  \begin{lstlisting}
+# Demostrar que el 95% de los ICs construidos contienen mu
+set.seed(99)
+mu_ver <- mean(biodiversidad$temperatura_C)  # "Mu verdadero"
+B      <- 100    # Numero de muestras a tomar
+n_ic   <- 30     # Tamano de cada muestra
+contiene_mu <- logical(B)
+
+for (i in 1:B) {
+  muestra <- sample(biodiversidad$temperatura_C,
+                    size = n_ic, replace = FALSE)
+  ic <- t.test(muestra, conf.level = 0.95)$conf.int
+  contiene_mu[i] <- (ic[1] <= mu_ver) & (mu_ver <= ic[2])
+}
+
+cat("IC que contienen mu:",
+    sum(contiene_mu), "de", B,
+    paste0("(", round(mean(contiene_mu) * 100, 1), "%)"))
+  \end{lstlisting}
+  \begin{Routput}
+IC que contienen mu: 94 de 100 (94\%)
+  \end{Routput}
+  \begin{block}{Verificación}
+    \small 94 de 100 intervalos contienen $\mu$ — muy cercano al 95\% teórico. Los 6 que lo pierden lo hacen por el azar inherente al muestreo. Esto es exactamente lo que promete la teoría.
+  \end{block}
+\end{frame}
+
+\begin{frame}[fragile]{IC con distintos niveles de confianza}
+  \begin{lstlisting}
+# Como cambia el IC al variar el nivel de confianza
+temp <- biodiversidad$temperatura_C
+n_t  <- length(temp)
+
+niveles <- c(0.90, 0.95, 0.99)
+cat(sprintf("%-5s | %-10s | %-10s | %-10s | %-10s\n",
+            "NC", "t_crit", "LI", "LS", "Amplitud"))
+cat(rep("-", 54), "\n", sep="")
+
+for (nc in niveles) {
+  t_c  <- qt((1 + nc)/2, df = n_t - 1)
+  se   <- sd(temp) / sqrt(n_t)
+  li   <- mean(temp) - t_c * se
+  ls   <- mean(temp) + t_c * se
+  cat(sprintf("%-5.0f%% | %-10.4f | %-10.4f | %-10.4f | %-10.4f\n",
+              nc*100, t_c, li, ls, ls - li))
+}
+  \end{lstlisting}
+  \begin{Routput}
+NC\ \ \ \ | t\_crit\ \ \ \ \ | LI\ \ \ \ \ \ \ \ \ \ | LS\ \ \ \ \ \ \ \ \ \ | Amplitud\\
+------------------------------------------------------\\
+90\%\ \ \ | 1.6524\ \ \ \ \ | 15.509\ \ \ \ \ \ | 16.957\ \ \ \ \ \ | 1.448\\
+95\%\ \ \ | 1.9720\ \ \ \ \ | 15.373\ \ \ \ \ \ | 17.093\ \ \ \ \ \ | 1.720\\
+99\%\ \ \ | 2.6012\ \ \ \ \ | 15.093\ \ \ \ \ \ | 17.373\ \ \ \ \ \ | 2.280
+  \end{Routput}
+\end{frame}
+
+% ============================================================
+\section{Ejercicios prácticos}
+% ============================================================
+
+\begin{frame}{Ejercicios — Primera parte}
+  \begin{block}{\faCode\ Ejercicio 1: Simulación del TCL}
+    Repita la simulación del TCL usando \texttt{toneladas\_ha} del dataset \texttt{palma} como ``población''.
+    Construya la tabla comparativa de $SE$ empírico vs. teórico para $n \in \{5, 10, 30, 50\}$.
+    ¿Con qué $n$ se alcanza convergencia a la normalidad (prueba de Shapiro-Wilk)?
+  \end{block}
+  \vspace{6pt}
+  \begin{block}{\faCode\ Ejercicio 2: IC para temperatura por zona de vida}
+    Calcule un intervalo de confianza al 95\% para la temperatura media de \textbf{cada} zona de vida.
+    Use \texttt{group\_by} y \texttt{summarise} con \texttt{t.test()} o calcule manualmente con $\bar{x} \pm t \cdot s/\sqrt{n}$.
+    ¿Los intervalos se solapan entre zonas? ¿Qué implicación tiene ese solapamiento?
+  \end{block}
+  \vspace{6pt}
+  \begin{alertblock}{\faCode\ Ejercicio 3: IC para proporción}
+    En el dataset \texttt{logistica}, calcule la proporción de operaciones con eficiencia $\geq 80\%$.
+    Construya un IC al 95\% para esa proporción.
+    ¿Se puede afirmar con 95\% de confianza que más de la mitad de las operaciones son eficientes?
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Resumen — Primera parte}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \begin{block}{Lo que aprendimos}
+        \begin{enumerate}
+          \item \textbf{Inferencia vs. descripción}: generalizar desde muestras.
+          \item \textbf{Distribución muestral}: $E[\bar{X}] = \mu$, $SE = \sigma/\sqrt{n}$.
+          \item \textbf{TCL}: las medias tienden a la normal cuando $n \geq 30$.
+          \item \textbf{Distribución $t$}: para $\sigma$ desconocida; colas más pesadas.
+          \item \textbf{Estimación puntual}: insesgamiento y corrección de Bessel.
+          \item \textbf{Intervalos de confianza}: construcción e interpretación frecuentista.
+        \end{enumerate}
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{alertblock}{Próxima sesión}
+        \begin{itemize}
+          \item Pruebas de hipótesis: flujo completo.
+          \item Prueba $t$ (una muestra, dos muestras, pareada).
+          \item ANOVA de un factor + prueba de Tukey.
+          \item Pruebas no paramétricas:\\
+                Wilcoxon, Mann-Whitney, Kruskal-Wallis.
+          \item Tamaño de muestra y potencia estadística.
+        \end{itemize}
+      \end{alertblock}
+      \vspace{6pt}
+      \centering
+      \small \textbf{Universidad de Sucre}\\
+      Mg. Liliana Vitola Garrido\\
+      \textit{Estadística con R: Fundamentos y Aplicaciones}
+  \end{columns}
+\end{frame}
+
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \centering
+  \vfill
+  {\Large\color{sucreazul}\textbf{¡Gracias!}}\\[12pt]
+  {\large Mg. Liliana Vitola Garrido}\\[4pt]
+  {\normalsize Universidad de Sucre}\\[16pt]
+  \begin{tcolorbox}[colback=sucreazul!10, colframe=sucreazul, width=0.7\textwidth,
+      arc=4pt, boxrule=0.8pt]
+    \centering\small
+    \textit{«Un dato sin contexto es solo ruido.\\
+    Un dato bien analizado transforma decisiones.»}
+  \end{tcolorbox}
+  \vfill
+\end{frame}
+}
+
+\end{document}

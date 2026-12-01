@@ -1,0 +1,90 @@
+- Class: meta
+  Course: Estadistica_con_R_UniSucre
+  Lesson: Por Que R
+  Author: Liliana Vitola Garrido
+  Type: Standard
+  Organization: Universidad de Sucre
+  Version: 1.0.0
+
+- Class: text
+  Output: "Bienvenido al curso 'Estadística con R' de la Universidad de Sucre. En esta primera lección exploraremos qué es R, por qué usarlo y cómo está organizado su ecosistema. Este curso acompaña el libro 'Estadística con R: Fundamentos y Aplicaciones' con datos del Caribe colombiano."
+
+- Class: text
+  Output: "R fue creado en 1993 por Ross Ihaka y Robert Gentleman en la Universidad de Auckland, Nueva Zelanda. Está basado en el lenguaje S, desarrollado en los Laboratorios Bell en los años 70. En 1995 se publicó bajo licencia GNU GPL (software libre) y en 1997 se formó el R Core Team, el grupo de voluntarios que lo mantiene hasta hoy."
+
+- Class: mult_question
+  Output: "¿En qué año se liberó R públicamente bajo licencia GNU GPL?"
+  AnswerChoices: "1990;1993;1995;1997"
+  CorrectAnswer: "1995"
+  AnswerTests: omnitest(correctVal='1995')
+  Hint: "R fue creado en 1993 pero su distribución libre ocurrió dos años después."
+
+- Class: mult_question
+  Output: "¿Quiénes crearon R?"
+  AnswerChoices: "Bill Gates y Steve Jobs;Ross Ihaka y Robert Gentleman;Hadley Wickham y Garrett Grolemund;John Chambers y John Tukey"
+  CorrectAnswer: "Ross Ihaka y Robert Gentleman"
+  AnswerTests: omnitest(correctVal='Ross Ihaka y Robert Gentleman')
+  Hint: "Los creadores trabajaban en la Universidad de Auckland, Nueva Zelanda."
+
+- Class: text
+  Output: "Una de las grandes ventajas de R es que tiene más de 20.000 paquetes disponibles en CRAN (Comprehensive R Archive Network). Organismos como la OMS, la FAO y el DANE lo usan para producir reportes oficiales. Su clave: fue diseñado desde el principio para estadística, no es un lenguaje de propósito general al que 'se le añadió' estadística."
+
+- Class: mult_question
+  Output: "Comparado con Excel, ¿cuál es la principal ventaja de R para investigación?"
+  AnswerChoices: "R es más barato que Excel;R tiene mayor reproducibilidad y capacidad estadística;R tiene mejor interfaz gráfica;R funciona sin internet"
+  CorrectAnswer: "R tiene mayor reproducibilidad y capacidad estadística"
+  AnswerTests: omnitest(correctVal='R tiene mayor reproducibilidad y capacidad estadística')
+  Hint: "Un análisis en R puede re-ejecutarse exactamente igual. En Excel eso es muy difícil de garantizar."
+
+- Class: mult_question
+  Output: "¿Cuál herramienta tiene integración nativa con LaTeX/PDF para reportes científicos?"
+  AnswerChoices: "Excel;SPSS;R;SAS"
+  CorrectAnswer: "R"
+  AnswerTests: omnitest(correctVal='R')
+  Hint: "R Markdown y knitr permiten generar documentos PDF desde R directamente."
+
+- Class: text
+  Output: "El Tidyverse es una colección de paquetes de R que comparten una filosofía de diseño basada en 'tidy data' (datos ordenados), formulada por Hadley Wickham. Su principio: cada variable es una columna, cada observación es una fila, cada unidad observacional es una tabla."
+
+- Class: mult_question
+  Output: "Según el principio 'tidy data', ¿cómo deben organizarse los datos?"
+  AnswerChoices: "Una variable por hoja de Excel;Cada variable en una columna, cada observación en una fila;Cada observación en una columna;Los datos pueden organizarse de cualquier forma"
+  CorrectAnswer: "Cada variable en una columna, cada observación en una fila"
+  AnswerTests: omnitest(correctVal='Cada variable en una columna, cada observación en una fila')
+  Hint: "Este principio transforma radicalmente la forma de trabajar con datos."
+
+- Class: text
+  Output: "Los 8 paquetes principales del Tidyverse son: readr (leer datos), dplyr (manipular tablas), tidyr (reorganizar estructura), ggplot2 (gráficos), purrr (programación funcional), tibble (tabla mejorada), stringr (texto) y forcats (factores/categorías)."
+
+- Class: mult_question
+  Output: "¿Qué paquete del Tidyverse usarías para crear gráficos de alta calidad?"
+  AnswerChoices: "dplyr;readr;ggplot2;tidyr"
+  CorrectAnswer: "ggplot2"
+  AnswerTests: omnitest(correctVal='ggplot2')
+  Hint: "Este paquete implementa la 'gramática de gráficos' por capas."
+
+- Class: mult_question
+  Output: "¿Qué paquete usarías para filtrar filas y calcular promedios por grupo en un data frame?"
+  AnswerChoices: "ggplot2;readr;forcats;dplyr"
+  CorrectAnswer: "dplyr"
+  AnswerTests: omnitest(correctVal='dplyr')
+  Hint: "Sus verbos principales son filter(), select(), mutate(), summarise() y group_by()."
+
+- Class: text
+  Output: "Para cargar el Tidyverse completo basta con una línea: library(tidyverse). Esto carga los 8 paquetes de una vez. Si no está instalado, primero ejecuta: install.packages('tidyverse'). Solo necesitas instalarlo una vez; la carga con library() debe hacerse en cada sesión."
+
+- Class: cmd_question
+  Output: "Carga el paquete tidyverse con la función library(). Escribe el comando ahora."
+  CorrectAnswer: "library(tidyverse)"
+  AnswerTests: omnitest(correctExpr='library(tidyverse)')
+  Hint: "El comando es: library(tidyverse)"
+
+- Class: mult_question
+  Output: "¿Con qué función se instala un paquete de R por primera vez?"
+  AnswerChoices: "library();load();install.packages();require()"
+  CorrectAnswer: "install.packages()"
+  AnswerTests: omnitest(correctVal='install.packages()')
+  Hint: "install.packages() descarga e instala desde CRAN. library() solo carga lo que ya está instalado."
+
+- Class: text
+  Output: "¡Excelente! Has completado la Lección 1. Ahora conoces el origen de R, sus ventajas frente a otras herramientas y la filosofía del Tidyverse. En la siguiente lección empezarás a escribir código R real: operaciones matemáticas, asignación de variables y tipos de datos. ¡Nos vemos en los Primeros Pasos!"

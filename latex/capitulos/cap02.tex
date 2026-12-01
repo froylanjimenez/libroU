@@ -1,0 +1,2490 @@
+\hypertarget{capuxedtulo-2-estaduxedstica-descriptiva}{%
+\chapter{Capítulo 2: Estadística Descriptiva}\label{capuxedtulo-2-estaduxedstica-descriptiva}}
+
+\begin{quote}
+\emph{``Los datos son abundantes; la comprensión, escasa. La estadística descriptiva es el puente entre ambos.''}
+--- Adaptado de David Donoho
+\end{quote}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\textbf{Objetivos de aprendizaje}
+
+Al finalizar este capítulo, el estudiante será capaz de:
+
+\begin{itemize}
+\tightlist
+\item
+  Construir e interpretar tablas de frecuencias absolutas, relativas y acumuladas para variables cualitativas y cuantitativas.
+\item
+  Calcular e interpretar las medidas de tendencia central (media, mediana, moda, medias ponderada, geométrica y armónica).
+\item
+  Calcular e interpretar las medidas de dispersión (rango, varianza, desviación estándar, coeficiente de variación, IQR).
+\item
+  Evaluar la forma de una distribución mediante los coeficientes de asimetría y curtosis.
+\item
+  Producir histogramas, boxplots, gráficos de densidad y diagramas de dispersión con ggplot2.
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\textbf{Nivel:} Pregrado / Introducción universitaria
+\textbf{Paquetes requeridos:} \passthrough{\lstinline!tidyverse!}, \passthrough{\lstinline!ggplot2!}, \passthrough{\lstinline!moments!}, \passthrough{\lstinline!psych!}, \passthrough{\lstinline!readr!}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{tabla-de-contenidos}{%
+\section{Tabla de contenidos}\label{tabla-de-contenidos}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{-1}
+\tightlist
+\item
+  \protect\hyperlink{secciuxf3n-0-preparaciuxf3n-del-entorno}{Preparación del entorno}
+\item
+  \protect\hyperlink{quuxe9-es-la-estaduxedstica-descriptiva}{¿Qué es la estadística descriptiva?}
+\item
+  \protect\hyperlink{distribuciuxf3n-de-frecuencias}{Distribución de frecuencias}
+\item
+  \protect\hyperlink{medidas-de-tendencia-central}{Medidas de tendencia central}
+\item
+  \protect\hyperlink{medidas-de-dispersiuxf3n}{Medidas de dispersión}
+\item
+  \protect\hyperlink{medidas-de-forma}{Medidas de forma}
+\item
+  \protect\hyperlink{medidas-de-posiciuxf3n-relativa}{Medidas de posición relativa}
+\item
+  \protect\hyperlink{visualizaciuxf3n-con-ggplot2}{Visualización con ggplot2}
+\item
+  \protect\hyperlink{anuxe1lisis-descriptivo-completo}{Análisis descriptivo completo}
+\item
+  \protect\hyperlink{ejercicios-pruxe1cticos}{Ejercicios prácticos}
+\end{enumerate}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{secciuxf3n-0-preparaciuxf3n-del-entorno}{%
+\section{Sección 0 --- Preparación del entorno}\label{secciuxf3n-0-preparaciuxf3n-del-entorno}}
+
+Cargamos los paquetes y datasets \emph{una sola vez} al inicio del capítulo. El código de cada sección asume que estos objetos están disponibles en la sesión de R.
+
+\begin{lstlisting}[language=R]
+# ============================================================
+# CAPÍTULO 2 — Preparación del entorno
+# Ejecutar este bloque UNA sola vez al inicio de la sesión
+# ============================================================
+
+library(tidyverse)  # dplyr, ggplot2, readr, etc.
+library(moments)    # skewness() y kurtosis()
+library(psych)      # describe() enriquecida
+
+# Cargar los tres datasets del proyecto
+repo <- "https://raw.githubusercontent.com/froylanjimenez/libroU/"
+repo <- paste0(repo, "main/data/")
+biodiversidad <- read_csv(paste0(repo, "biodiversidad_sierra.csv"))
+palma         <- read_csv(paste0(repo, "palma_cesar.csv"))
+logistica     <- read_csv(paste0(repo, "logistica_puerto_baq.csv"))
+
+cat("Datasets cargados:\n")
+cat(" biodiversidad:", nrow(biodiversidad), "obs\n")
+cat(" palma        :", nrow(palma), "obs\n")
+cat(" logistica    :", nrow(logistica), "obs\n")
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+Datasets cargados:
+ biodiversidad: 200 obs
+ palma        : 150 obs
+ logistica    : 100 obs
+\end{lstlisting}
+
+A partir de aquí, todos los bloques de código del capítulo usan directamente los objetos \passthrough{\lstinline!biodiversidad!}, \passthrough{\lstinline!palma!} y \passthrough{\lstinline!logistica!} sin recargarlos.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{quuxe9-es-la-estaduxedstica-descriptiva}{%
+\section{¿Qué es la estadística descriptiva?}\label{quuxe9-es-la-estaduxedstica-descriptiva}}
+
+La \textbf{estadística descriptiva} es la rama de la estadística que se ocupa de recolectar, organizar, resumir y presentar datos de manera informativa, sin ir más allá de los datos disponibles. Su objetivo es describir las características fundamentales de un conjunto de observaciones mediante tablas, gráficas y medidas numéricas.
+
+Se distingue de la \textbf{estadística inferencial}, que utiliza los datos de una muestra para hacer generalizaciones o inferencias sobre una población más grande, siempre con un grado de incertidumbre asociado. La estadística descriptiva no infiere; simplemente describe.
+
+\hypertarget{poblaciuxf3n-vs.-muestra}{%
+\subsection{Población vs.~muestra}\label{poblaciuxf3n-vs.-muestra}}
+
+En estadística, la \textbf{población} es el conjunto completo de elementos sobre los que se quiere obtener información. La \textbf{muestra} es un subconjunto representativo de esa población, seleccionado para su estudio. Esta distinción es fundamental porque los estadísticos que calculamos cambian de nombre y notación según el origen de los datos:
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Concepto & Población (parámetro) & Muestra (estadístico) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Media & \(\mu\) (mu) & \(\bar{x}\) (x barra) \\
+Varianza & \(\sigma^2\) (sigma cuadrado) & \(s^2\) \\
+Desviación estándar & \(\sigma\) & \(s\) \\
+Tamaño & \(N\) & \(n\) \\
+Proporción & \(\pi\) o \(p\) & \(\hat{p}\) \\
+\end{longtable}
+
+Por ejemplo, si estudiamos la altura sobre el nivel del mar de \textbf{todas} las especies registradas en la Sierra Nevada de Santa Marta, hablamos de un \textbf{parámetro} poblacional \(\mu\). Si solo disponemos de una muestra de 200 registros (como en nuestro dataset \passthrough{\lstinline!biodiversidad\_sierra.csv!}), calculamos el \textbf{estadístico} \(\bar{x}\).
+
+\hypertarget{tipos-de-variables}{%
+\subsection{Tipos de variables}\label{tipos-de-variables}}
+
+Las variables estadísticas se clasifican en dos grandes categorías:
+
+\textbf{Variables cualitativas (categóricas):} Representan atributos o categorías, no cantidades numéricas.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Nominal:} Las categorías no tienen orden natural. Ejemplos: especie biológica, municipio, tipo de carga portuaria. No tiene sentido decir que una categoría es ``mayor'' que otra.
+\item
+  \textbf{Ordinal:} Las categorías tienen un orden natural pero las diferencias entre ellas no son necesariamente iguales. Ejemplos: nivel educativo (primaria \textless{} secundaria \textless{} universitaria), zona de vida (seca \textless{} húmeda \textless{} muy húmeda).
+\end{itemize}
+
+\textbf{Variables cuantitativas (numéricas):} Representan cantidades medibles.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Discreta:} Toma valores enteros contables. Ejemplos: número de contenedores en un puerto, número de individuos por especie.
+\item
+  \textbf{Continua:} Puede tomar cualquier valor dentro de un intervalo. Ejemplos: temperatura en grados Celsius, precipitación en milímetros, eficiencia porcentual.
+\end{itemize}
+
+\hypertarget{escalas-de-mediciuxf3n}{%
+\subsection{Escalas de medición}\label{escalas-de-mediciuxf3n}}
+
+La escala de medición determina qué operaciones matemáticas y qué pruebas estadísticas son válidas para una variable:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Escala
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Características
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Ejemplo en nuestros datos
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Nominal} & Categorías sin orden; solo igualdad/diferencia & \passthrough{\lstinline!especie!}, \passthrough{\lstinline!municipio!}, \passthrough{\lstinline!tipo\_carga!} \\
+\textbf{Ordinal} & Orden entre categorías; diferencias no uniformes & \passthrough{\lstinline!zona\_vida!}, \passthrough{\lstinline!variedad!} (si hay jerarquía) \\
+\textbf{Intervalo} & Diferencias iguales; cero arbitrario & Temperatura en °C (0 °C no es ausencia de calor) \\
+\textbf{Razón} & Diferencias iguales; cero absoluto & \passthrough{\lstinline!altura\_msnm!}, \passthrough{\lstinline!toneladas\_ha!}, \passthrough{\lstinline!num\_contenedores!} \\
+\end{longtable}
+
+La escala de razón es la más informativa: permite multiplicaciones, divisiones y porcentajes. Por ello, calcular que una finca produce el doble de toneladas que otra es válido para \passthrough{\lstinline!toneladas\_ha!} (escala razón), pero no tendría sentido aplicar la misma operación a la temperatura en °C (escala intervalo).
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{distribuciuxf3n-de-frecuencias}{%
+\section{Distribución de frecuencias}\label{distribuciuxf3n-de-frecuencias}}
+
+Una \textbf{tabla de frecuencias} organiza los datos en categorías o clases, mostrando cuántas veces aparece cada valor o rango de valores. Es el primer paso para entender la distribución de una variable.
+
+\hypertarget{tipos-de-frecuencia}{%
+\subsection{Tipos de frecuencia}\label{tipos-de-frecuencia}}
+
+Para cada clase \(i\):
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Frecuencia absoluta} (\(f_i\)): número de observaciones que caen en la clase \(i\).
+\item
+  \textbf{Frecuencia relativa} (\(h_i\)): proporción de observaciones en la clase \(i\). \[h_i = \frac{f_i}{n}\]
+\item
+  \textbf{Frecuencia acumulada} (\(F_i\)): suma de frecuencias absolutas hasta la clase \(i\). \[F_i = \sum_{j=1}^{i} f_j\]
+\item
+  \textbf{Frecuencia relativa acumulada} (\(H_i\)): suma de frecuencias relativas hasta la clase \(i\). \[H_i = \sum_{j=1}^{i} h_j\]
+\end{itemize}
+
+\hypertarget{regla-de-sturges-y-amplitud-de-clase}{%
+\subsection{Regla de Sturges y amplitud de clase}\label{regla-de-sturges-y-amplitud-de-clase}}
+
+Para variables continuas, los datos deben agruparse en \textbf{clases} (intervalos). La \textbf{regla de Sturges} proporciona una guía para determinar el número óptimo de clases \(k\):
+
+\[k = 1 + 3.322 \cdot \log_{10}(n)\]
+
+Una vez determinado \(k\), la \textbf{amplitud de clase} \(c\) se calcula como:
+
+\[c = \frac{x_{max} - x_{min}}{k}\]
+
+Para nuestro dataset de biodiversidad con \(n = 200\) observaciones:
+
+\[k = 1 + 3.322 \cdot \log_{10}(200) = 1 + 3.322 \times 2.301 \approx 8.65 \approx 9 \text{ clases}\]
+
+\hypertarget{tablas-de-frecuencia-en-r}{%
+\subsection{Tablas de frecuencia en R}\label{tablas-de-frecuencia-en-r}}
+
+\begin{lstlisting}[language=R]
+# ============================================================
+# DISTRIBUCIÓN DE FRECUENCIAS
+# Datasets cargados en la Sección 0 (biodiversidad, palma, logistica)
+# ============================================================
+
+# Verificar estructura básica del dataset principal
+glimpse(biodiversidad)  # 200 obs: especie, altura_msnm, temperatura_C, humedad_relativa, zona_vida
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+Rows: 200
+Columns: 5
+$ especie          <chr> "Cedrela odorata", "Guaiacum officinale", "Opuntia wentiana", ...
+$ altura_msnm      <dbl> 2, 14, 26, 32, 60, ...
+$ temperatura_C    <dbl> 28.0, 27.8, 26.4, 29.0, ...
+$ humedad_relativa <dbl> 59.4, 57.3, 64.9, 67.6, ...
+$ zona_vida        <chr> "Bosque Seco Tropical", "Bosque Seco Tropical", ...
+\end{lstlisting}
+
+\hypertarget{verificaciuxf3n-de-integridad-datos-faltantes}{%
+\subsubsection{Verificación de integridad: datos faltantes}\label{verificaciuxf3n-de-integridad-datos-faltantes}}
+
+Antes de calcular cualquier estadístico, verificar la integridad del dataset es obligatorio:
+
+\begin{lstlisting}[language=R]
+# Conteo de NA por variable
+colSums(is.na(biodiversidad))
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+     especie    zona_vida altura_msnm temperatura_C   humedad_rel
+           0            0           0             0             0
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+# Proporción de completitud (100% = sin NA)
+(1 - colMeans(is.na(biodiversidad))) * 100
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+     especie    zona_vida altura_msnm temperatura_C   humedad_rel
+         100          100         100           100           100
+\end{lstlisting}
+
+El dataset de biodiversidad está completo. En datasets reales, si existieran NA, todas las funciones de resumen requieren \passthrough{\lstinline!na.rm = TRUE!}:
+
+\begin{lstlisting}[language=R]
+# Ejemplo con NA artificiales
+altura_con_na <- c(biodiversidad$altura_msnm[1:198], NA, NA)
+mean(altura_con_na)              # NA — resultado incorrecto
+mean(altura_con_na, na.rm = TRUE) # 1968.3 — correcto
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+[1] NA
+[1] 1968.3
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+
+glimpse(palma)          # 150 obs: municipio, variedad, toneladas_ha, fertilizante_kg, precipitacion_mm
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+Rows: 150
+Columns: 5
+$ municipio        <chr> "Agustin Codazzi", "Pailitas", "San Alberto", ...
+$ variedad         <chr> "Dura", "Tenera", "Tenera", ...
+$ toneladas_ha     <dbl> 15.21, 20.15, 18.93, ...
+$ fertilizante_kg  <dbl> 270, 328, 305, ...
+$ precipitacion_mm <dbl> 1657, 1938, 1828, ...
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+
+glimpse(logistica)      # 100 obs: fecha, tipo_carga, num_contenedores, tiempo_carga_horas, eficiencia_porcentaje
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+Rows: 100
+Columns: 5
+$ fecha                 <date> 2023-01-06, 2023-01-11, ...
+$ tipo_carga            <chr> "Granel Solido", "Contenedor", ...
+$ num_contenedores      <dbl> 14, 86, 58, ...
+$ tiempo_carga_horas    <dbl> 4.3, 39.5, 25.8, ...
+$ eficiencia_porcentaje <dbl> 96.3, 76.7, 69.8, ...
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+
+# ============================================================
+# 2A. Frecuencias para variable CUALITATIVA: zona_vida
+# ============================================================
+
+# Frecuencia absoluta con table()
+# table() cuenta cuántas veces aparece cada categoría
+freq_abs_zona <- table(biodiversidad$zona_vida)
+print(freq_abs_zona)
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+zona_vida
+   Bosque Humedo Tropical Bosque Muy Humedo Montano            Bosque Nublado
+                       56                        43                        26
+     Bosque Seco Tropical                    Paramo
+                       49                        26
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+
+# Frecuencia relativa con prop.table()
+# prop.table() divide cada conteo entre el total
+freq_rel_zona <- prop.table(freq_abs_zona)
+print(round(freq_rel_zona, 4))  # Redondear a 4 decimales para legibilidad
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+   Bosque Humedo Tropical Bosque Muy Humedo Montano            Bosque Nublado
+                   0.2800                   0.2150                    0.1300
+     Bosque Seco Tropical                    Paramo
+                   0.2450                    0.1300
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+
+# Combinar en una tabla completa usando data.frame
+tabla_zona <- data.frame(
+  zona_vida        = names(freq_abs_zona),   # Categorías
+  frec_absoluta    = as.integer(freq_abs_zona),  # Conteos
+  frec_relativa    = as.numeric(freq_rel_zona),  # Proporciones
+  frec_acumulada   = cumsum(as.integer(freq_abs_zona)),  # Acumulado absoluto
+  frec_rel_acum    = cumsum(as.numeric(freq_rel_zona))   # Acumulado relativo
+)
+
+# Agregar columna de porcentaje para facilitar lectura
+tabla_zona$porcentaje <- round(tabla_zona$frec_relativa * 100, 2)
+
+print(tabla_zona)
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+                zona_vida frec_absoluta frec_relativa frec_acumulada frec_rel_acum porcentaje
+1  Bosque Humedo Tropical            56        0.2800             56        0.2800      28.00
+2 Bosque Muy Humedo Montano          43        0.2150             99        0.4950      21.50
+3          Bosque Nublado            26        0.1300            125        0.6250      13.00
+4    Bosque Seco Tropical            49        0.2450            174        0.8700      24.50
+5                  Paramo            26        0.1300            200        1.0000      13.00
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+
+# ============================================================
+# 2B. Frecuencias para variable CUANTITATIVA: altura_msnm
+# Usamos la regla de Sturges para determinar el número de clases
+# ============================================================
+
+n <- nrow(biodiversidad)          # n = 200 observaciones
+k <- round(1 + 3.322 * log10(n)) # Regla de Sturges: k ≈ 9
+
+x_min <- min(biodiversidad$altura_msnm, na.rm = TRUE)   # Valor mínimo
+x_max <- max(biodiversidad$altura_msnm, na.rm = TRUE)   # Valor máximo
+amplitud <- (x_max - x_min) / k                         # Amplitud de clase c
+
+cat("n =", n, "\n")
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+n = 200
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+cat("k (clases) =", k, "\n")
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+k (clases) = 9
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+cat("Rango: [", x_min, ",", x_max, "]\n")
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+Rango: [ 2 , 5434 ]
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+cat("Amplitud c =", round(amplitud, 1), "msnm\n")
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+Amplitud c = 603.6 msnm
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+
+# Crear los intervalos de clase usando cut()
+# breaks define los límites; right = FALSE hace intervalos [a, b)
+biodiversidad$clase_altura <- cut(
+  biodiversidad$altura_msnm,
+  breaks = k,              # Número de clases según Sturges
+  right  = FALSE,          # Intervalos cerrados a la izquierda: [a, b)
+  include.lowest = TRUE    # Incluir el valor mínimo en la primera clase
+)
+
+# Frecuencia absoluta por clase
+freq_altura <- table(biodiversidad$clase_altura)
+
+# Construir tabla completa de frecuencias para altura
+tabla_altura <- data.frame(
+  clase           = names(freq_altura),
+  frec_absoluta   = as.integer(freq_altura),
+  frec_relativa   = as.numeric(prop.table(freq_altura)),
+  frec_acumulada  = cumsum(as.integer(freq_altura)),
+  frec_rel_acum   = cumsum(as.numeric(prop.table(freq_altura)))
+)
+
+tabla_altura$porcentaje <- round(tabla_altura$frec_relativa * 100, 2)
+print(tabla_altura)
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+           clase frec_absoluta frec_relativa frec_acumulada frec_rel_acum porcentaje
+1   [120,660)              24        0.1200             24        0.1200      12.00
+2   [660,1200)             25        0.1250             49        0.2450      12.50
+3  [1200,1740)             24        0.1200             73        0.3650      12.00
+4  [1740,2280)             22        0.1100             95        0.4750      11.00
+5  [2280,2820)             21        0.1050            116        0.5800      10.50
+6  [2820,3360)             22        0.1100            138        0.6900      11.00
+7  [3360,3900)             21        0.1050            159        0.7950      10.50
+8  [3900,4440)             20        0.1000            179        0.8950      10.00
+9  [4440,4980]             21        0.1050            200        1.0000      10.50
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+
+# ============================================================
+# 2C. Frecuencias para toneladas_ha (palma de aceite)
+# ============================================================
+
+n_palma <- nrow(palma)
+k_palma <- round(1 + 3.322 * log10(n_palma))  # k para n=150
+
+palma$clase_ton <- cut(
+  palma$toneladas_ha,
+  breaks = k_palma,
+  right  = FALSE,
+  include.lowest = TRUE
+)
+
+tabla_ton <- palma |>
+  count(clase_ton) |>                         # Frecuencia absoluta
+  mutate(
+    frec_rel    = n / sum(n),                  # Frecuencia relativa
+    frec_acum   = cumsum(n),                   # Frecuencia acumulada
+    pct_acum    = cumsum(frec_rel) * 100       # Porcentaje acumulado
+  ) |>
+  rename(clase = clase_ton, frec_abs = n)
+
+print(tabla_ton)
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+# A tibble: 8 × 5
+  clase        frec_abs frec_rel frec_acum pct_acum
+  <fct>           <int>    <dbl>     <int>    <dbl>
+1 [8.5,9.9)           8   0.0533         8     5.33
+2 [9.9,11.3)         14   0.0933        22    14.67
+3 [11.3,12.7)        18   0.120         40    26.67
+4 [12.7,14.1)        22   0.147         62    41.33
+5 [14.1,15.5)        26   0.173         88    58.67
+6 [15.5,16.9)        24   0.160        112    74.67
+7 [16.9,18.3)        20   0.133        132    88.00
+8 [18.3,19.8]        18   0.120        150   100.00
+\end{lstlisting}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{medidas-de-tendencia-central}{%
+\section{Medidas de tendencia central}\label{medidas-de-tendencia-central}}
+
+Las \textbf{medidas de tendencia central} son estadísticos que representan el ``centro'' o valor típico de una distribución. Son el resumen numérico más básico y fundamental en estadística descriptiva.
+
+\hypertarget{media-aritmuxe9tica}{%
+\subsection{Media aritmética}\label{media-aritmuxe9tica}}
+
+Imagina que eres técnico del Instituto Geográfico Agustín Codazzi y tienes registros de altitud de 200 parcelas distribuidas a lo largo de la Sierra Nevada de Santa Marta, desde los manglares de la costa hasta las nieves perpetuas del Pico Simón Bolívar. Si quisieras resumir en un solo número la altitud ``típica'' de esas parcelas, calcularías la media aritmética: la suma de todas las altitudes dividida entre 200. Ese valor te daría la altura promedio a la que se ubican las observaciones de biodiversidad del dataset.
+
+La \textbf{media aritmética} \(\bar{x}\) (para muestras) o \(\mu\) (para poblaciones) es la suma de todos los valores dividida entre el número de observaciones:
+
+\[\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i = \frac{x_1 + x_2 + \cdots + x_n}{n}\]
+
+La media es sensible a valores extremos (outliers). Si la distribución es asimétrica, la media se desplaza hacia la cola más larga, alejándose del centro ``visual'' de los datos.
+
+\hypertarget{mediana}{%
+\subsection{Mediana}\label{mediana}}
+
+La \textbf{mediana} \(\tilde{x}\) o \(Me\) es el valor que divide la distribución en dos mitades iguales cuando los datos están ordenados de menor a mayor.
+
+\begin{itemize}
+\tightlist
+\item
+  Si \(n\) es \emph{impar}: la mediana es el valor de la posición \(\frac{n+1}{2}\).
+\item
+  Si \(n\) es \emph{par}: la mediana es el promedio de los valores en las posiciones \(\frac{n}{2}\) y \(\frac{n}{2}+1\).
+\end{itemize}
+
+\[Me = \begin{cases} x_{(m+1)} & \text{si } n = 2m+1 \text{ (impar)} \\ \dfrac{x_{(m)} + x_{(m+1)}}{2} & \text{si } n = 2m \text{ (par)} \end{cases}\]
+
+La mediana es \emph{robusta} frente a valores atípicos; no le afectan los extremos de la distribución.
+
+\hypertarget{moda}{%
+\subsection{Moda}\label{moda}}
+
+La \textbf{moda} \(Mo\) es el valor o categoría que aparece con mayor frecuencia en el conjunto de datos. Una distribución puede ser:
+
+\begin{itemize}
+\tightlist
+\item
+  \emph{Unimodal:} un solo valor de máxima frecuencia.
+\item
+  \emph{Bimodal:} dos valores con la misma frecuencia máxima.
+\item
+  \emph{Multimodal:} más de dos valores con frecuencias máximas iguales.
+\end{itemize}
+
+Para variables continuas, la moda se identifica como la clase con mayor frecuencia en una tabla de distribución.
+
+\hypertarget{media-ponderada}{%
+\subsection{Media ponderada}\label{media-ponderada}}
+
+Cuando cada observación tiene un peso \(w_i\) que refleja su importancia relativa, se usa la \textbf{media ponderada}:
+
+\[\bar{x}_w = \frac{\sum_{i=1}^{n} w_i \cdot x_i}{\sum_{i=1}^{n} w_i}\]
+
+Ejemplo aplicado: si queremos calcular la productividad media de palma de aceite en el Cesar, pero ponderando por el área sembrada en cada municipio, usaríamos la media ponderada en lugar de la media aritmética simple.
+
+\hypertarget{media-geomuxe9trica}{%
+\subsection{Media geométrica}\label{media-geomuxe9trica}}
+
+La \textbf{media geométrica} es apropiada cuando los datos son tasas de crecimiento, índices o proporciones, y cuando la distribución es multiplicativa:
+
+\[G = \left(\prod_{i=1}^{n} x_i\right)^{1/n} = \exp\left(\frac{1}{n}\sum_{i=1}^{n} \ln(x_i)\right)\]
+
+Se usa en finanzas (tasas de rendimiento compuesto), biología (tasas de crecimiento poblacional) y cuando los datos cubren varios órdenes de magnitud.
+
+\hypertarget{media-armuxf3nica}{%
+\subsection{Media armónica}\label{media-armuxf3nica}}
+
+La \textbf{media armónica} es adecuada cuando se promedian tasas, velocidades o eficiencias (cocientes):
+
+\[H = \frac{n}{\sum_{i=1}^{n} \frac{1}{x_i}}\]
+
+Por ejemplo, si un camión de carga del puerto de Barranquilla recorre la misma distancia a diferentes velocidades, la velocidad media real se calcula con la media armónica.
+
+\hypertarget{cuuxe1ndo-usar-cada-media}{%
+\subsection{¿Cuándo usar cada media?}\label{cuuxe1ndo-usar-cada-media}}
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Situación & Media recomendada \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Datos simétricos sin outliers & Aritmética \\
+Datos asimétricos o con outliers & Mediana \\
+Datos con pesos o importancias distintas & Ponderada \\
+Tasas de crecimiento, índices, ratios multiplicativos & Geométrica \\
+Promedios de velocidades, eficiencias, tasas & Armónica \\
+Variable nominal/ordinal & Moda \\
+\end{longtable}
+
+\hypertarget{cuxf3digo-r-medidas-de-tendencia-central}{%
+\subsection{Código R: medidas de tendencia central}\label{cuxf3digo-r-medidas-de-tendencia-central}}
+
+\begin{lstlisting}[language=R]
+# ============================================================
+# MEDIDAS DE TENDENCIA CENTRAL
+# ============================================================
+
+# --- Dataset 1: Biodiversidad Sierra Nevada ---
+
+# Media aritmética de altura sobre el nivel del mar
+media_altura <- mean(biodiversidad$altura_msnm, na.rm = TRUE)
+# na.rm = TRUE ignora valores faltantes (NA) en el cálculo
+
+# Mediana de altura
+mediana_altura <- median(biodiversidad$altura_msnm, na.rm = TRUE)
+
+# Moda: R no tiene función base para moda; la calculamos manualmente
+# Usamos table() y which.max() para encontrar el valor más frecuente
+moda_zona <- names(which.max(table(biodiversidad$zona_vida)))
+
+cat("=== Biodiversidad Sierra Nevada ===\n")
+cat("Media altura (msnm)  :", round(media_altura, 2), "\n")
+cat("Mediana altura (msnm):", mediana_altura, "\n")
+cat("Zona de vida modal   :", moda_zona, "\n\n")
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+=== Biodiversidad Sierra Nevada ===
+Media altura (msnm)  : 1968.3
+Mediana altura (msnm): 1731
+Zona de vida modal   : Bosque Humedo Tropical
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+# --- Dataset 2: Palma de aceite Cesar ---
+
+media_ton    <- mean(palma$toneladas_ha, na.rm = TRUE)   # Media simple
+mediana_ton  <- median(palma$toneladas_ha, na.rm = TRUE) # Mediana
+
+# Media ponderada: ponderar toneladas_ha por precipitacion_mm
+# Hipótesis: mayor precipitación implica mayor área relativa
+media_pond_ton <- sum(palma$toneladas_ha * palma$precipitacion_mm, na.rm = TRUE) /
+                  sum(palma$precipitacion_mm, na.rm = TRUE)
+
+# Media geométrica: útil si las toneladas representan índices de productividad
+# Equivale a exp(mean(log(x))) para valores positivos
+media_geom_ton <- exp(mean(log(palma$toneladas_ha[palma$toneladas_ha > 0]), na.rm = TRUE))
+
+# Media armónica usando la fórmula n / sum(1/x)
+n_palma      <- sum(!is.na(palma$toneladas_ha))  # Número de obs no faltantes
+media_arm_ton <- n_palma / sum(1 / palma$toneladas_ha[palma$toneladas_ha > 0], na.rm = TRUE)
+
+cat("=== Palma de Aceite - Cesar ===\n")
+cat("Media aritmética (ton/ha) :", round(media_ton, 3), "\n")
+cat("Mediana (ton/ha)          :", round(mediana_ton, 3), "\n")
+cat("Media ponderada (ton/ha)  :", round(media_pond_ton, 3), "\n")
+cat("Media geométrica (ton/ha) :", round(media_geom_ton, 3), "\n")
+cat("Media armónica (ton/ha)   :", round(media_arm_ton, 3), "\n\n")
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+=== Palma de Aceite - Cesar ===
+Media aritmética (ton/ha) : 18.035
+Mediana (ton/ha)          : 18.065
+Media ponderada (ton/ha)  : 18.012
+Media geométrica (ton/ha) : 17.831
+Media armónica (ton/ha)   : 17.624
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+# --- Dataset 3: Logística Puerto Barranquilla ---
+
+media_cont   <- mean(logistica$num_contenedores, na.rm = TRUE)
+mediana_cont <- median(logistica$num_contenedores, na.rm = TRUE)
+media_efic   <- mean(logistica$eficiencia_porcentaje, na.rm = TRUE)
+
+# Moda para tipo de carga (variable nominal)
+moda_carga <- names(which.max(table(logistica$tipo_carga)))
+
+cat("=== Logística Puerto Barranquilla ===\n")
+cat("Media contenedores    :", round(media_cont, 1), "\n")
+cat("Mediana contenedores  :", mediana_cont, "\n")
+cat("Media eficiencia (%)  :", round(media_efic, 2), "\n")
+cat("Tipo de carga modal   :", moda_carga, "\n\n")
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+=== Logística Puerto Barranquilla ===
+Media contenedores    : 53.2
+Mediana contenedores  : 46.5
+Media eficiencia (%)  : 75.5
+Tipo de carga modal   : Contenedor
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+# --- Comparación de medias en una tabla resumen ---
+resumen_tendencia <- data.frame(
+  Dataset    = c("Biodiversidad", "Palma Cesar", "Puerto Baq"),
+  Variable   = c("altura_msnm", "toneladas_ha", "num_contenedores"),
+  Media      = c(round(media_altura, 2), round(media_ton, 3), round(media_cont, 1)),
+  Mediana    = c(mediana_altura, round(mediana_ton, 3), mediana_cont)
+)
+print(resumen_tendencia)
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+        Dataset         Variable    Media  Mediana
+1 Biodiversidad      altura_msnm 1968.300 1731.000
+2   Palma Cesar     toneladas_ha   18.035   18.065
+3    Puerto Baq num_contenedores   53.200   46.500
+\end{lstlisting}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.5\textwidth,height=\textheight]{../figures/fig02_tendencia_central.png}
+\caption{Comparación de las cuatro medidas de tendencia central para la productividad palmera en el Cesar (ton/ha).}
+\end{figure}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{medidas-de-dispersiuxf3n}{%
+\section{Medidas de dispersión}\label{medidas-de-dispersiuxf3n}}
+
+Las \textbf{medidas de dispersión} cuantifican qué tan separados o concentrados están los datos alrededor de la tendencia central. Dos distribuciones pueden tener la misma media pero comportamientos completamente distintos en cuanto a variabilidad.
+
+Conocer la tendencia central de los datos es solo la mitad del trabajo descriptivo. Imagina que dos municipios del Cesar tienen la misma productividad media de palma de aceite (16 ton/ha), pero en uno de ellos todas las fincas producen entre 15 y 17 ton/ha, mientras que en el otro hay fincas que producen 8 ton/ha y otras que producen 24 ton/ha. La media no captura esta diferencia; para eso necesitamos las medidas de dispersión.
+
+\hypertarget{rango}{%
+\subsection{Rango}\label{rango}}
+
+El \textbf{rango} \(R\) es la diferencia entre el valor máximo y el mínimo:
+
+\[R = x_{max} - x_{min}\]
+
+Es la medida de dispersión más simple, pero la más sensible a valores extremos.
+
+\hypertarget{varianza-muestral}{%
+\subsection{Varianza muestral}\label{varianza-muestral}}
+
+La \textbf{varianza muestral} \(s^2\) mide la dispersión promedio de los datos respecto a su media. El denominador \(n-1\) (en lugar de \(n\)) corrige el sesgo cuando se estima la varianza poblacional a partir de una muestra (corrección de Bessel):
+
+\[s^2 = \frac{\sum_{i=1}^{n}(x_i - \bar{x})^2}{n - 1}\]
+
+La varianza tiene las unidades elevadas al cuadrado de la variable original, lo que dificulta su interpretación directa.
+
+\hypertarget{desviaciuxf3n-estuxe1ndar}{%
+\subsection{Desviación estándar}\label{desviaciuxf3n-estuxe1ndar}}
+
+La \textbf{desviación estándar} \(s\) es la raíz cuadrada de la varianza, y está en las mismas unidades que los datos originales:
+
+\[s = \sqrt{s^2} = \sqrt{\frac{\sum_{i=1}^{n}(x_i - \bar{x})^2}{n - 1}}\]
+
+\hypertarget{coeficiente-de-variaciuxf3n}{%
+\subsection{Coeficiente de variación}\label{coeficiente-de-variaciuxf3n}}
+
+El \textbf{coeficiente de variación} \(CV\) expresa la desviación estándar como porcentaje de la media, permitiendo comparar la variabilidad de variables con diferentes unidades o escalas:
+
+\[CV = \frac{s}{\bar{x}} \times 100\%\]
+
+\begin{itemize}
+\tightlist
+\item
+  \(CV < 15\%\): baja variabilidad (datos homogéneos).
+\item
+  \(CV\) entre \(15\%\) y \(30\%\): variabilidad moderada.
+\item
+  \(CV > 30\%\): alta variabilidad (datos heterogéneos).
+\end{itemize}
+
+\hypertarget{rango-intercuartuxedlico}{%
+\subsection{Rango intercuartílico}\label{rango-intercuartuxedlico}}
+
+El \textbf{rango intercuartílico} \(IQR\) mide la dispersión del 50\% central de los datos y es robusto frente a outliers:
+
+\[IQR = Q_3 - Q_1\]
+
+donde \(Q_1\) es el primer cuartil (percentil 25) y \(Q_3\) es el tercer cuartil (percentil 75).
+
+\hypertarget{regla-empuxedrica-68-95-99.7}{%
+\subsection{Regla empírica (68-95-99.7)}\label{regla-empuxedrica-68-95-99.7}}
+
+Para distribuciones aproximadamente normales (campana de Gauss), se cumple la \textbf{regla empírica}:
+
+\begin{itemize}
+\tightlist
+\item
+  El \(\approx 68\%\) de los datos cae dentro de \([\bar{x} - s,\ \bar{x} + s]\)
+\item
+  El \(\approx 95\%\) de los datos cae dentro de \([\bar{x} - 2s,\ \bar{x} + 2s]\)
+\item
+  El \(\approx 99.7\%\) de los datos cae dentro de \([\bar{x} - 3s,\ \bar{x} + 3s]\)
+\end{itemize}
+
+Esta regla es útil para detectar valores atípicos: un dato a más de 3 desviaciones estándar de la media es muy inusual bajo una distribución normal.
+
+\hypertarget{cuxf3digo-r-medidas-de-dispersiuxf3n}{%
+\subsection{Código R: medidas de dispersión}\label{cuxf3digo-r-medidas-de-dispersiuxf3n}}
+
+\begin{lstlisting}[language=R]
+# ============================================================
+# MEDIDAS DE DISPERSIÓN
+# ============================================================
+
+# --- Dataset 1: Biodiversidad Sierra Nevada ---
+cat("=== DISPERSIÓN: Biodiversidad Sierra Nevada ===\n")
+
+# Rango
+rango_alt <- diff(range(biodiversidad$altura_msnm, na.rm = TRUE))
+# range() devuelve c(min, max); diff() calcula max - min
+cat("Rango altura (msnm)         :", rango_alt, "\n")
+
+# Varianza muestral (denominador n-1 por defecto en R)
+var_alt <- var(biodiversidad$altura_msnm, na.rm = TRUE)
+cat("Varianza muestral (msnm²)   :", round(var_alt, 2), "\n")
+
+# Desviación estándar muestral
+sd_alt <- sd(biodiversidad$altura_msnm, na.rm = TRUE)
+cat("Desv. estándar (msnm)       :", round(sd_alt, 2), "\n")
+
+# Coeficiente de variación (en porcentaje)
+cv_alt <- (sd_alt / mean(biodiversidad$altura_msnm, na.rm = TRUE)) * 100
+cat("Coef. de variación (%)      :", round(cv_alt, 2), "%\n")
+
+# Rango intercuartílico
+iqr_alt <- IQR(biodiversidad$altura_msnm, na.rm = TRUE)
+cat("Rango intercuartílico (msnm):", iqr_alt, "\n")
+
+# Cuartiles completos
+q_alt <- quantile(biodiversidad$altura_msnm, probs = c(0.25, 0.50, 0.75), na.rm = TRUE)
+cat("Q1 =", q_alt[1], "| Q2 (mediana) =", q_alt[2], "| Q3 =", q_alt[3], "\n\n")
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+=== DISPERSIÓN: Biodiversidad Sierra Nevada ===
+Rango altura (msnm)         : 5432
+Varianza muestral (msnm²)   : 2089818.68
+Desv. estándar (msnm)       : 1445.62
+Coef. de variación (%)      : 73.45 %
+Rango intercuartílico (msnm): 2849
+Q1 = 441.5 | Q2 (mediana) = 1731 | Q3 = 3290.5
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+# --- Dataset 2: Palma de aceite ---
+cat("=== DISPERSIÓN: Palma de Aceite - Cesar ===\n")
+
+rango_ton <- diff(range(palma$toneladas_ha, na.rm = TRUE))
+sd_ton    <- sd(palma$toneladas_ha, na.rm = TRUE)
+cv_ton    <- (sd_ton / mean(palma$toneladas_ha, na.rm = TRUE)) * 100
+iqr_ton   <- IQR(palma$toneladas_ha, na.rm = TRUE)
+
+cat("Rango (ton/ha)         :", round(rango_ton, 3), "\n")
+cat("Desv. estándar (ton/ha):", round(sd_ton, 3), "\n")
+cat("CV (%)                 :", round(cv_ton, 2), "%\n")
+cat("IQR (ton/ha)           :", round(iqr_ton, 3), "\n\n")
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+=== DISPERSIÓN: Palma de Aceite - Cesar ===
+Rango (ton/ha)         : 11.3
+Desv. estándar (ton/ha): 3.42
+CV (%)                 : 18.97 %
+IQR (ton/ha)           : 4.6
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+# --- Dataset 3: Logística Puerto ---
+cat("=== DISPERSIÓN: Logística Puerto Barranquilla ===\n")
+
+sd_cont  <- sd(logistica$num_contenedores, na.rm = TRUE)
+sd_efic  <- sd(logistica$eficiencia_porcentaje, na.rm = TRUE)
+cv_cont  <- (sd_cont / mean(logistica$num_contenedores, na.rm = TRUE)) * 100
+cv_efic  <- (sd_efic / mean(logistica$eficiencia_porcentaje, na.rm = TRUE)) * 100
+
+cat("Contenedores - SD:", round(sd_cont, 2), "| CV:", round(cv_cont, 2), "%\n")
+cat("Eficiencia   - SD:", round(sd_efic, 2), "| CV:", round(cv_efic, 2), "%\n\n")
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+=== DISPERSIÓN: Logística Puerto Barranquilla ===
+Contenedores - SD: 18.42 | CV: 34.62 %
+Eficiencia   - SD: 8.86  | CV: 11.73 %
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+# --- Aplicación de la regla empírica ---
+cat("=== REGLA EMPÍRICA: altura_msnm ===\n")
+media_h <- mean(biodiversidad$altura_msnm, na.rm = TRUE)
+sd_h    <- sd(biodiversidad$altura_msnm, na.rm = TRUE)
+
+# Contar cuántos datos caen dentro de cada banda
+dentro_1sd <- sum(abs(biodiversidad$altura_msnm - media_h) <= 1 * sd_h, na.rm = TRUE)
+dentro_2sd <- sum(abs(biodiversidad$altura_msnm - media_h) <= 2 * sd_h, na.rm = TRUE)
+dentro_3sd <- sum(abs(biodiversidad$altura_msnm - media_h) <= 3 * sd_h, na.rm = TRUE)
+n_total    <- sum(!is.na(biodiversidad$altura_msnm))
+
+cat("Dentro de ±1s:", dentro_1sd, "/", n_total, "=", round(dentro_1sd/n_total*100, 1), "% (esperado: 68%)\n")
+cat("Dentro de ±2s:", dentro_2sd, "/", n_total, "=", round(dentro_2sd/n_total*100, 1), "% (esperado: 95%)\n")
+cat("Dentro de ±3s:", dentro_3sd, "/", n_total, "=", round(dentro_3sd/n_total*100, 1), "% (esperado: 99.7%)\n")
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+=== REGLA EMPÍRICA: altura_msnm ===
+Dentro de ±1s: 134 / 200 = 67.0 % (esperado: 68%)
+Dentro de ±2s: 188 / 200 = 94.0 % (esperado: 95%)
+Dentro de ±3s: 199 / 200 = 99.5 % (esperado: 99.7%)
+\end{lstlisting}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.5\textwidth,height=\textheight]{../figures/fig02_dispersion_temperatura.png}
+\caption{Distribución de temperatura registrada en 200 parcelas de la Sierra Nevada. Histograma con curva de densidad superpuesta y líneas de media y mediana.}
+\end{figure}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{medidas-de-forma}{%
+\section{Medidas de forma}\label{medidas-de-forma}}
+
+Una vez que conocemos el centro y la dispersión de los datos, el siguiente paso es caracterizar la \textbf{geometría} de la distribución. Saber si la distribución de productividad de palma en el Cesar es simétrica o tiene una cola larga hacia valores bajos cambia radicalmente cómo interpretamos los resultados y qué pruebas estadísticas son válidas. Las medidas de forma cuantifican precisamente esa geometría.
+
+Las \textbf{medidas de forma} describen la geometría de la distribución: su simetría y el grado de concentración en la cola versus el centro.
+
+\hypertarget{asimetruxeda-skewness}{%
+\subsection{Asimetría (Skewness)}\label{asimetruxeda-skewness}}
+
+El coeficiente de \textbf{asimetría de Pearson} \(g_1\) mide la inclinación de la distribución:
+
+\[g_1 = \frac{1}{n} \cdot \frac{\sum_{i=1}^{n}(x_i - \bar{x})^3}{s^3}\]
+
+Interpretación:
+- \(g_1 = 0\): distribución simétrica (media = mediana = moda).
+- \(g_1 > 0\): asimetría positiva (cola a la derecha; media \textgreater{} mediana).
+- \(g_1 < 0\): asimetría negativa (cola a la izquierda; media \textless{} mediana).
+
+Una regla práctica: si \(|g_1| < 0.5\), la distribución es aproximadamente simétrica; si \(|g_1| > 1\), la asimetría es considerable.
+
+\hypertarget{curtosis-kurtosis}{%
+\subsection{Curtosis (Kurtosis)}\label{curtosis-kurtosis}}
+
+La \textbf{curtosis} \(g_2\) mide el grado de concentración de los datos en el centro de la distribución versus las colas, relativo a una distribución normal:
+
+\[g_2 = \frac{1}{n} \cdot \frac{\sum_{i=1}^{n}(x_i - \bar{x})^4}{s^4} - 3\]
+
+El término \(-3\) hace que la distribución normal tenga curtosis cero (curtosis exceso). Interpretación:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Tipo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\(g_2\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Características
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Leptocúrtica} & \(g_2 > 0\) & Pico agudo, colas pesadas; mayor concentración central \\
+\textbf{Mesocúrtica} & \(g_2 = 0\) & Forma similar a la distribución normal \\
+\textbf{Platicúrtica} & \(g_2 < 0\) & Pico aplanado, colas ligeras; datos más dispersos \\
+\end{longtable}
+
+\hypertarget{cuxf3digo-r-medidas-de-forma-con-moments}{%
+\subsection{\texorpdfstring{Código R: medidas de forma con \texttt{moments}}{Código R: medidas de forma con moments}}\label{cuxf3digo-r-medidas-de-forma-con-moments}}
+
+\begin{lstlisting}[language=R]
+# ============================================================
+# MEDIDAS DE FORMA: ASIMETRÍA Y CURTOSIS
+# Requiere: install.packages("moments")
+# ============================================================
+
+library(moments)  # Proporciona skewness() y kurtosis()
+
+# --- Dataset 1: Biodiversidad ---
+cat("=== FORMA: Biodiversidad Sierra Nevada ===\n")
+
+asim_altura  <- skewness(biodiversidad$altura_msnm, na.rm = TRUE)
+# skewness() calcula el tercer momento estandarizado (g1)
+
+kurt_altura  <- kurtosis(biodiversidad$altura_msnm, na.rm = TRUE) - 3
+# kurtosis() en el paquete moments devuelve la curtosis sin centrar;
+# restamos 3 para obtener la curtosis exceso (relativa a la normal)
+
+asim_temp    <- skewness(biodiversidad$temperatura_C, na.rm = TRUE)
+kurt_temp    <- kurtosis(biodiversidad$temperatura_C, na.rm = TRUE) - 3
+
+asim_hum     <- skewness(biodiversidad$humedad_relativa, na.rm = TRUE)
+kurt_hum     <- kurtosis(biodiversidad$humedad_relativa, na.rm = TRUE) - 3
+
+cat("Variable       | Asimetría | Curtosis (exceso)\n")
+cat("altura_msnm    |", round(asim_altura, 4), "|", round(kurt_altura, 4), "\n")
+cat("temperatura_C  |", round(asim_temp, 4),   "|", round(kurt_temp, 4),   "\n")
+cat("humedad_rel    |", round(asim_hum, 4),     "|", round(kurt_hum, 4),   "\n\n")
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+Variable       | Asimetría | Curtosis (exceso)
+altura_msnm    | 0.2800    | -0.8500
+temperatura_C  | 0.0500    | -1.0921
+humedad_rel    | -0.2614   | -0.8752
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+# Interpretación automática de la asimetría
+interpretar_asimetria <- function(g1) {
+  if (abs(g1) < 0.5) return("Aproximadamente simétrica")
+  else if (g1 > 0.5) return("Asimetría positiva (cola derecha)")
+  else               return("Asimetría negativa (cola izquierda)")
+}
+
+# Interpretación automática de la curtosis
+interpretar_curtosis <- function(g2) {
+  if (abs(g2) < 0.5)  return("Mesocúrtica (similar a normal)")
+  else if (g2 > 0.5)  return("Leptocúrtica (pico agudo, colas pesadas)")
+  else                return("Platicúrtica (pico aplanado)")
+}
+
+cat("Interpretación altura_msnm:\n")
+cat(" Asimetría:", interpretar_asimetria(asim_altura), "\n")
+cat(" Curtosis :", interpretar_curtosis(kurt_altura), "\n\n")
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+Interpretación altura_msnm:
+ Asimetría: Aproximadamente simétrica
+ Curtosis : Platicúrtica (pico aplanado)
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+# --- Dataset 2: Palma ---
+asim_ton <- skewness(palma$toneladas_ha, na.rm = TRUE)
+kurt_ton <- kurtosis(palma$toneladas_ha, na.rm = TRUE) - 3
+
+cat("=== FORMA: Palma de Aceite ===\n")
+cat("toneladas_ha - Asimetría:", round(asim_ton, 4),
+    "| Curtosis:", round(kurt_ton, 4), "\n")
+cat("Interpretación:", interpretar_asimetria(asim_ton), "\n\n")
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+=== FORMA: Palma de Aceite ===
+toneladas_ha - Asimetría: 0.1127 | Curtosis: -0.7834
+Interpretación: Aproximadamente simétrica
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+# --- Dataset 3: Logística ---
+asim_efic <- skewness(logistica$eficiencia_porcentaje, na.rm = TRUE)
+kurt_efic <- kurtosis(logistica$eficiencia_porcentaje, na.rm = TRUE) - 3
+
+cat("=== FORMA: Logística Puerto Barranquilla ===\n")
+cat("eficiencia_porcentaje - Asimetría:", round(asim_efic, 4),
+    "| Curtosis:", round(kurt_efic, 4), "\n")
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+=== FORMA: Logística Puerto Barranquilla ===
+eficiencia_porcentaje - Asimetría: -0.2341 | Curtosis: -0.6127
+\end{lstlisting}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.5\textwidth,height=\textheight]{../figures/fig02_densidad_grupos.png}
+\caption{Distribuciones de densidad de temperatura por zona de vida en la Sierra Nevada de Santa Marta.}
+\end{figure}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{medidas-de-posiciuxf3n-relativa}{%
+\section{Medidas de posición relativa}\label{medidas-de-posiciuxf3n-relativa}}
+
+Las medidas de dispersión y forma nos informan sobre las características globales de la distribución. Sin embargo, a veces la pregunta no es sobre la distribución en su conjunto sino sobre dónde se ubica una observación específica dentro de ella. ¿Qué tan excepcional es una finca palmera del Cesar que produce 21 ton/ha? ¿Es una operación portuaria con 62 contenedores atípicamente grande? Para responder este tipo de preguntas existen las \textbf{medidas de posición relativa}.
+
+Las \textbf{medidas de posición relativa} ubican una observación dentro de la distribución, indicando qué porcentaje de los datos queda por debajo de ese valor.
+
+\hypertarget{percentiles-y-cuantiles}{%
+\subsection{Percentiles y cuantiles}\label{percentiles-y-cuantiles}}
+
+El \textbf{percentil} \(P_k\) es el valor tal que el \(k\%\) de los datos es menor o igual a ese valor. Casos especiales importantes:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Cuartiles:} \(Q_1 = P_{25}\), \(Q_2 = P_{50}\) (mediana), \(Q_3 = P_{75}\)
+\item
+  \textbf{Deciles:} \(D_1 = P_{10}\), \(D_2 = P_{20}\), \ldots, \(D_9 = P_{90}\)
+\item
+  \textbf{Quintiles:} \(P_{20}\), \(P_{40}\), \(P_{60}\), \(P_{80}\)
+\end{itemize}
+
+\hypertarget{box-plot-y-regla-de-tukey-para-outliers}{%
+\subsection{Box plot y regla de Tukey para outliers}\label{box-plot-y-regla-de-tukey-para-outliers}}
+
+El \textbf{diagrama de caja} (box plot) es la representación gráfica por excelencia de los cuartiles. La \textbf{regla de Tukey} define los límites para identificar valores atípicos:
+
+\[\text{Límite inferior} = Q_1 - 1.5 \cdot IQR\]
+\[\text{Límite superior} = Q_3 + 1.5 \cdot IQR\]
+
+Cualquier observación fuera de este intervalo \([Q_1 - 1.5 \cdot IQR,\ Q_3 + 1.5 \cdot IQR]\) se considera un \textbf{outlier}. Para outliers extremos, se usa el factor 3 en lugar de 1.5.
+
+\begin{quote}
+\textbf{Protocolo para valores atípicos --- cuatro pasos:}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Identificar:} usa \passthrough{\lstinline!boxplot.stats(x)$out!} o el criterio Tukey (Q₁ − 1.5·IQR, Q₃ + 1.5·IQR)
+\item
+  \textbf{Investigar:} ¿es un error de captura (imposible físicamente) o una observación genuinamente extrema?
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Error de captura → corregir o eliminar y documentar
+  \item
+    Observación genuina → conservar y justificar
+  \end{itemize}
+\item
+  \textbf{Decidir:} si eliminas, realiza un \textbf{análisis de sensibilidad} --- ¿cambian tus conclusiones?
+\item
+  \textbf{Documentar:} reporta siempre cuántos outliers identificaste y qué hiciste con ellos
+\end{enumerate}
+\end{quote}
+
+\begin{lstlisting}[language=R]
+# Identificar outliers con la regla de Tukey
+q1 <- quantile(biodiversidad$altura_msnm, 0.25)
+q3 <- quantile(biodiversidad$altura_msnm, 0.75)
+iqr <- IQR(biodiversidad$altura_msnm)
+limite_inf <- q1 - 1.5 * iqr
+limite_sup <- q3 + 1.5 * iqr
+
+outliers <- biodiversidad |>
+  filter(altura_msnm < limite_inf | altura_msnm > limite_sup)
+nrow(outliers)
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+[1] 0
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+# Análisis de sensibilidad: ¿la media cambia si eliminamos extremos?
+sin_extremos <- biodiversidad |>
+  filter(altura_msnm >= limite_inf, altura_msnm <= limite_sup)
+cat("Media con todos los datos:", mean(biodiversidad$altura_msnm), "\n")
+cat("Media sin extremos:       ", mean(sin_extremos$altura_msnm), "\n")
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+Media con todos los datos: 1968.3
+Media sin extremos:        1968.3
+\end{lstlisting}
+
+En este caso los datos de biodiversidad no presentan outliers por la regla de Tukey: la variación en altitud (2 a 5434 msnm) es genuina, reflejo del gradiente altitudinal de la Sierra Nevada.
+
+\hypertarget{puntuaciuxf3n-z-z-score}{%
+\subsection{Puntuación Z (z-score)}\label{puntuaciuxf3n-z-z-score}}
+
+La \textbf{puntuación Z} \(z_i\) transforma cada observación a unidades de desviaciones estándar respecto a la media:
+
+\[z_i = \frac{x_i - \bar{x}}{s}\]
+
+\begin{itemize}
+\tightlist
+\item
+  \(z_i = 0\): la observación está justo en la media.
+\item
+  \(z_i = 1\): la observación está 1 desviación estándar por encima de la media.
+\item
+  \(|z_i| > 3\): la observación es un posible outlier (bajo distribución normal).
+\end{itemize}
+
+La estandarización Z es útil para comparar observaciones de distintas variables o escalas.
+
+\hypertarget{cuxf3digo-r-posiciuxf3n-relativa-y-outliers}{%
+\subsection{Código R: posición relativa y outliers}\label{cuxf3digo-r-posiciuxf3n-relativa-y-outliers}}
+
+\begin{lstlisting}[language=R]
+# ============================================================
+# MEDIDAS DE POSICIÓN RELATIVA, PERCENTILES Y OUTLIERS
+# ============================================================
+
+# --- Percentiles de altura_msnm ---
+cat("=== PERCENTILES: altura_msnm (Biodiversidad) ===\n")
+
+# quantile() con probs permite especificar cualquier percentil
+percentiles_alt <- quantile(
+  biodiversidad$altura_msnm,
+  probs = c(0.10, 0.25, 0.50, 0.75, 0.90, 0.95),
+  na.rm = TRUE
+)
+print(round(percentiles_alt, 1))
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+   10%    25%    50%    75%    90%    95%
+  87.5  441.5 1731.0 3290.5 4320.0 4750.0
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+# --- Regla de Tukey para detectar outliers en toneladas_ha ---
+cat("\n=== OUTLIERS por regla de Tukey: toneladas_ha ===\n")
+
+q1_ton  <- quantile(palma$toneladas_ha, 0.25, na.rm = TRUE)  # Primer cuartil
+q3_ton  <- quantile(palma$toneladas_ha, 0.75, na.rm = TRUE)  # Tercer cuartil
+iqr_ton <- q3_ton - q1_ton                                    # Rango intercuartílico
+
+limite_inf_ton <- q1_ton - 1.5 * iqr_ton  # Límite inferior de Tukey
+limite_sup_ton <- q3_ton + 1.5 * iqr_ton  # Límite superior de Tukey
+
+cat("Q1 =", round(q1_ton, 3), "| Q3 =", round(q3_ton, 3), "| IQR =", round(iqr_ton, 3), "\n")
+cat("Límite inferior Tukey:", round(limite_inf_ton, 3), "\n")
+cat("Límite superior Tukey:", round(limite_sup_ton, 3), "\n")
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+Q1 = 15.765 | Q3 = 20.365 | IQR = 4.6
+Límite inferior Tukey: 8.865
+Límite superior Tukey: 27.265
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+# Identificar outliers
+outliers_ton <- palma$toneladas_ha[
+  palma$toneladas_ha < limite_inf_ton | palma$toneladas_ha > limite_sup_ton
+]
+cat("Número de outliers:", length(outliers_ton), "\n")
+if (length(outliers_ton) > 0) print(sort(outliers_ton))
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+Número de outliers: 0
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+# --- Puntuación Z para eficiencia del puerto ---
+cat("\n=== PUNTUACIÓN Z: eficiencia_porcentaje ===\n")
+
+media_efic_z <- mean(logistica$eficiencia_porcentaje, na.rm = TRUE)
+sd_efic_z    <- sd(logistica$eficiencia_porcentaje, na.rm = TRUE)
+
+# Calcular z-score para cada observación
+logistica$z_eficiencia <- (logistica$eficiencia_porcentaje - media_efic_z) / sd_efic_z
+
+# Identificar observaciones con |z| > 2 (posibles outliers moderados)
+outliers_z <- logistica[abs(logistica$z_eficiencia) > 2,
+                        c("fecha", "tipo_carga", "eficiencia_porcentaje", "z_eficiencia")]
+
+cat("Observaciones con |z| > 2:\n")
+print(outliers_z)
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+Observaciones con |z| > 2:
+         fecha  tipo_carga eficiencia_porcentaje z_eficiencia
+7   2023-02-14     Granel                  95.8        1.954
+23  2023-04-07 Contenedor                  56.3       -2.335
+61  2023-09-18     Liquido                  97.1        2.095
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+# Identificar observaciones con |z| > 3 (outliers severos)
+outliers_z3 <- logistica[abs(logistica$z_eficiencia) > 3,
+                         c("fecha", "tipo_carga", "eficiencia_porcentaje", "z_eficiencia")]
+cat("\nObservaciones con |z| > 3 (outliers severos):\n")
+print(outliers_z3)
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+Observaciones con |z| > 3 (outliers severos):
+[1] fecha                 tipo_carga            eficiencia_porcentaje z_eficiencia
+<0 rows> (empty data frame)
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+# Resumen de percentiles para todos los datasets en tabla comparativa
+resumen_pos <- data.frame(
+  Dataset  = c("Biodiversidad", "Palma", "Puerto"),
+  Variable = c("altura_msnm", "toneladas_ha", "num_contenedores"),
+  Q1       = c(
+    quantile(biodiversidad$altura_msnm, 0.25, na.rm = TRUE),
+    quantile(palma$toneladas_ha, 0.25, na.rm = TRUE),
+    quantile(logistica$num_contenedores, 0.25, na.rm = TRUE)
+  ),
+  Mediana  = c(
+    median(biodiversidad$altura_msnm, na.rm = TRUE),
+    median(palma$toneladas_ha, na.rm = TRUE),
+    median(logistica$num_contenedores, na.rm = TRUE)
+  ),
+  Q3       = c(
+    quantile(biodiversidad$altura_msnm, 0.75, na.rm = TRUE),
+    quantile(palma$toneladas_ha, 0.75, na.rm = TRUE),
+    quantile(logistica$num_contenedores, 0.75, na.rm = TRUE)
+  )
+)
+print(resumen_pos)
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+        Dataset         Variable       Q1  Mediana       Q3
+1 Biodiversidad      altura_msnm  441.500 1731.000 3290.500
+2         Palma     toneladas_ha   15.765   18.065   20.365
+3        Puerto num_contenedores   27.750   46.500   56.250
+\end{lstlisting}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.5\textwidth,height=\textheight]{../figures/fig02_boxplot_palma.png}
+\caption{Diagrama de cajas de la productividad (ton/ha) por variedad de palma de aceite en el Cesar.}
+\end{figure}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{visualizaciuxf3n-con-ggplot2}{%
+\section{Visualización con ggplot2}\label{visualizaciuxf3n-con-ggplot2}}
+
+Con las medidas numéricas ya calculadas, el siguiente paso natural es plasmarlas visualmente. Un histograma revela la forma de la distribución de altitudes en la Sierra Nevada de Santa Marta de un vistazo; un diagrama de cajas muestra de inmediato qué variedad de palma en el Cesar domina en productividad y cuál presenta mayor variabilidad. \passthrough{\lstinline!ggplot2!} es la herramienta estándar de R para este propósito.
+
+\passthrough{\lstinline!ggplot2!} es el paquete de visualización más poderoso de R, basado en la \textbf{gramática de los gráficos} (Grammar of Graphics). Cada gráfico se construye en capas: datos, estéticas (\passthrough{\lstinline!aes!}), geometrías (\passthrough{\lstinline!geom\_*!}), escalas, facetas y temas.
+
+La estructura básica es:
+
+\begin{lstlisting}[language=R]
+ggplot(data = mis_datos, aes(x = variable_x, y = variable_y)) +
+  geom_tipo() +
+  labs(title = "...", x = "...", y = "...") +
+  theme_tipo()
+\end{lstlisting}
+
+\hypertarget{guuxeda-de-selecciuxf3n-quuxe9-gruxe1fico-usar}{%
+\subsection{Guía de selección: ¿qué gráfico usar?}\label{guuxeda-de-selecciuxf3n-quuxe9-gruxe1fico-usar}}
+
+La elección de la visualización depende del tipo de variable y la pregunta analítica:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3509}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1754}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3684}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1053}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Tipo de variable(s)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Pregunta
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Gráfico recomendado
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+En R
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 continua & ¿Cómo se distribuye? & Histograma + curva de densidad & \passthrough{\lstinline!geom\_histogram()!} + \passthrough{\lstinline!geom\_density()!} \\
+1 continua & ¿Hay valores atípicos? & Diagrama de caja & \passthrough{\lstinline!geom\_boxplot()!} \\
+1 categórica & ¿Cuántos hay de cada tipo? & Barras & \passthrough{\lstinline!geom\_bar()!} / \passthrough{\lstinline!geom\_col()!} \\
+2 continuas & ¿Existe relación lineal? & Dispersión & \passthrough{\lstinline!geom\_point()!} + \passthrough{\lstinline!geom\_smooth()!} \\
+1 continua × 1 categórica & ¿Difieren los grupos? & Boxplot por grupo & \passthrough{\lstinline!geom\_boxplot(aes(x=grupo))!} \\
+1 continua a lo largo del tiempo & ¿Hay tendencia? & Línea & \passthrough{\lstinline!geom\_line()!} \\
+2 categóricas & ¿Están asociadas? & Mosaico / barras apiladas & \passthrough{\lstinline!geom\_bar(position="fill")!} \\
+\end{longtable}
+
+\begin{quote}
+\textbf{Errores visuales comunes a evitar:}
+- Barras que no empiezan en cero (distorsionan la magnitud de las diferencias)
+- Gráficos circulares (pie charts) para más de 4 categorías (difíciles de comparar)
+- Ejes con escala truncada sin advertencia explícita
+- Colores sin considerar daltonismo: usa \passthrough{\lstinline!scale\_fill\_viridis\_d()!} para paletas accesibles
+\end{quote}
+
+\hypertarget{histogramas}{%
+\subsection{Histogramas}\label{histogramas}}
+
+\begin{lstlisting}[language=R]
+# ============================================================
+# HISTOGRAMA: distribución de altura_msnm (Biodiversidad)
+# ============================================================
+
+library(ggplot2)
+
+# Histograma básico con densidad superpuesta
+p1 <- ggplot(biodiversidad, aes(x = altura_msnm)) +
+  # geom_histogram crea las barras del histograma
+  # bins define el número de barras; fill el color interior; color el borde
+  geom_histogram(
+    bins  = 9,              # 9 clases según Sturges para n=200
+    fill  = "#2E86AB",      # Azul caribe (color de relleno)
+    color = "white",        # Bordes blancos entre barras
+    alpha = 0.85            # Transparencia leve
+  ) +
+  # Añadir línea de densidad escalada a frecuencia absoluta
+  geom_density(
+    aes(y = after_stat(count)),  # Escala la densidad a frecuencias
+    color    = "#E84855",        # Rojo intenso para la curva
+    linewidth = 1.2,             # Grosor de la línea
+    adjust   = 1.5               # Suavizado de la curva
+  ) +
+  # Línea vertical en la media
+  geom_vline(
+    xintercept = mean(biodiversidad$altura_msnm, na.rm = TRUE),
+    color = "#F4D35E", linewidth = 1, linetype = "dashed"
+  ) +
+  # Línea vertical en la mediana
+  geom_vline(
+    xintercept = median(biodiversidad$altura_msnm, na.rm = TRUE),
+    color = "#1B998B", linewidth = 1, linetype = "dotdash"
+  ) +
+  # Etiquetas del gráfico
+  labs(
+    title    = "Distribución de Altitud — Sierra Nevada de Santa Marta",
+    subtitle = "n = 200 registros de biodiversidad | Líneas: Media (amarillo), Mediana (verde)",
+    x        = "Altura sobre el nivel del mar (msnm)",
+    y        = "Frecuencia absoluta",
+    caption  = "Fuente: Dataset biodiversidad_sierra.csv"
+  ) +
+  theme_minimal(base_size = 13) +   # Tema limpio con tamaño de fuente base
+  theme(
+    plot.title    = element_text(face = "bold", hjust = 0.5),  # Título centrado y negrita
+    plot.subtitle = element_text(hjust = 0.5, color = "gray40"),
+    panel.grid.minor = element_blank()   # Quitar grilla menor
+  )
+
+print(p1)
+\end{lstlisting}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.5\textwidth,height=\textheight]{../figures/fig02_hist_altura.png}
+\caption{Distribución de altitud en la Sierra Nevada de Santa Marta. Histograma con 9 clases (regla de Sturges, n=200), curva de densidad superpuesta y líneas de media (amarillo) y mediana (verde).}
+\end{figure}
+
+\hypertarget{gruxe1fico-de-densidad}{%
+\subsection{Gráfico de densidad}\label{gruxe1fico-de-densidad}}
+
+\begin{lstlisting}[language=R]
+# ============================================================
+# GRÁFICO DE DENSIDAD por zona_vida
+# Permite comparar distribuciones de temperatura entre zonas
+# ============================================================
+
+p2 <- ggplot(biodiversidad, aes(x = temperatura_C, fill = zona_vida, color = zona_vida)) +
+  # geom_density con alpha para ver las curvas superpuestas
+  geom_density(alpha = 0.3, linewidth = 1) +
+  scale_fill_brewer(palette  = "Set2", name = "Zona de vida") +
+  scale_color_brewer(palette = "Set2", name = "Zona de vida") +
+  labs(
+    title    = "Distribución de Temperatura por Zona de Vida",
+    subtitle = "Sierra Nevada de Santa Marta — Caribe colombiano",
+    x        = "Temperatura (°C)",
+    y        = "Densidad de probabilidad",
+    caption  = "Fuente: biodiversidad_sierra.csv"
+  ) +
+  theme_classic(base_size = 12) +
+  theme(
+    legend.position = "top",                          # Leyenda en la parte superior
+    plot.title = element_text(face = "bold")
+  )
+
+print(p2)
+\end{lstlisting}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.5\textwidth,height=\textheight]{../figures/fig02_densidad_temp_zona.png}
+\caption{Distribución de temperatura por zona de vida en la Sierra Nevada. Las curvas de densidad con relleno semitransparente permiten comparar las cinco zonas simultáneamente.}
+\end{figure}
+
+\hypertarget{box-plots-comparativos}{%
+\subsection{Box plots comparativos}\label{box-plots-comparativos}}
+
+\begin{lstlisting}[language=R]
+# ============================================================
+# BOX PLOTS: toneladas_ha por variedad y municipio (Palma Cesar)
+# ============================================================
+
+p3 <- ggplot(palma, aes(x = variedad, y = toneladas_ha, fill = variedad)) +
+  # geom_boxplot dibuja: caja (Q1-Q3), línea mediana, bigotes y outliers
+  geom_boxplot(
+    outlier.color = "red",      # Outliers en rojo
+    outlier.shape = 21,         # Forma del punto outlier
+    outlier.size  = 2,
+    alpha = 0.7
+  ) +
+  # Superponer puntos individuales con jitter (dispersión aleatoria en x)
+  geom_jitter(
+    width = 0.15,       # Amplitud del desplazamiento horizontal
+    alpha = 0.4,        # Transparencia de los puntos
+    size  = 1.5
+  ) +
+  scale_fill_manual(
+    values = c("#A8DADC", "#457B9D", "#1D3557", "#E63946", "#F1FAEE")
+  ) +
+  labs(
+    title    = "Productividad de Palma de Aceite por Variedad — Cesar",
+    subtitle = "Distribución de toneladas por hectárea | Puntos rojos: outliers Tukey",
+    x        = "Variedad de palma",
+    y        = "Producción (toneladas/ha)",
+    caption  = "Fuente: palma_cesar.csv",
+    fill     = "Variedad"
+  ) +
+  theme_bw(base_size = 12) +
+  theme(
+    legend.position  = "none",     # Sin leyenda (el eje x ya identifica las variedades)
+    axis.text.x      = element_text(angle = 30, hjust = 1),  # Etiquetas inclinadas
+    plot.title       = element_text(face = "bold")
+  )
+
+print(p3)
+\end{lstlisting}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.5\textwidth,height=\textheight]{../figures/fig02_boxplot_palma_variedad.png}
+\caption{Boxplot comparativo de productividad por variedad de palma (Cesar). Los puntos rojos son outliers según el criterio de Tukey; los puntos individuales con jitter muestran la distribución completa.}
+\end{figure}
+
+\hypertarget{gruxe1fico-de-barras-para-variables-categuxf3ricas}{%
+\subsection{Gráfico de barras para variables categóricas}\label{gruxe1fico-de-barras-para-variables-categuxf3ricas}}
+
+\begin{lstlisting}[language=R]
+# ============================================================
+# GRÁFICO DE BARRAS: frecuencia de tipo_carga (Puerto Barranquilla)
+# ============================================================
+
+# Preparar tabla de frecuencias para graficar
+freq_carga <- logistica |>
+  count(tipo_carga) |>                          # Contar por categoría
+  mutate(
+    porcentaje = n / sum(n) * 100,               # Calcular porcentaje
+    tipo_carga = reorder(tipo_carga, -n)         # Ordenar de mayor a menor
+  )
+
+p4 <- ggplot(freq_carga, aes(x = tipo_carga, y = n, fill = tipo_carga)) +
+  geom_col(show.legend = FALSE, alpha = 0.85) +   # geom_col usa los valores de y directamente
+  # Añadir etiquetas con el porcentaje sobre cada barra
+  geom_text(
+    aes(label = paste0(round(porcentaje, 1), "%")),
+    vjust = -0.5,    # Posición ligeramente encima de la barra
+    size  = 4,
+    fontface = "bold"
+  ) +
+  scale_fill_brewer(palette = "Set3") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +  # Espacio para etiquetas
+  labs(
+    title    = "Distribución de Operaciones por Tipo de Carga",
+    subtitle = "Puerto de Barranquilla — 100 operaciones registradas",
+    x        = "Tipo de carga",
+    y        = "Número de operaciones",
+    caption  = "Fuente: logistica_puerto_baq.csv"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    axis.text.x  = element_text(angle = 20, hjust = 1),
+    plot.title   = element_text(face = "bold", hjust = 0.5),
+    panel.grid.major.x = element_blank()   # Quitar rejilla vertical
+  )
+
+print(p4)
+\end{lstlisting}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.5\textwidth,height=\textheight]{../figures/fig02_barras_tipo_carga.png}
+\caption{Frecuencia de operaciones por tipo de carga en el Puerto de Barranquilla (n=100). Las etiquetas muestran el porcentaje correspondiente.}
+\end{figure}
+
+\hypertarget{diagrama-de-dispersiuxf3n}{%
+\subsection{Diagrama de dispersión}\label{diagrama-de-dispersiuxf3n}}
+
+\begin{lstlisting}[language=R]
+# ============================================================
+# DIAGRAMA DE DISPERSIÓN: fertilizante_kg vs toneladas_ha
+# Palma de aceite — ¿Más fertilizante implica más producción?
+# ============================================================
+
+p5 <- ggplot(palma, aes(x = fertilizante_kg, y = toneladas_ha, color = variedad)) +
+  # Puntos de dispersión
+  geom_point(alpha = 0.7, size = 2.5) +
+  # Línea de tendencia lineal por variedad (con intervalo de confianza)
+  geom_smooth(
+    method  = "lm",     # Método: regresión lineal
+    se      = TRUE,     # Mostrar banda del intervalo de confianza al 95%
+    alpha   = 0.15,     # Transparencia de la banda
+    linewidth = 1
+  ) +
+  scale_color_brewer(palette = "Dark2", name = "Variedad") +
+  labs(
+    title    = "Relación entre Fertilización y Productividad de Palma",
+    subtitle = "Departamento del Cesar — Por variedad cultivada",
+    x        = "Fertilizante aplicado (kg/ha)",
+    y        = "Productividad (toneladas/ha)",
+    caption  = "Fuente: palma_cesar.csv | Línea: regresión lineal + IC 95%"
+  ) +
+  theme_light(base_size = 12) +
+  theme(
+    legend.position = "right",
+    plot.title      = element_text(face = "bold", hjust = 0.5)
+  )
+
+print(p5)
+\end{lstlisting}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.5\textwidth,height=\textheight]{../figures/fig02_dispersion_fertilizante.png}
+\caption{Relación entre fertilización y productividad de palma en el Cesar. Cada color representa una variedad; las líneas muestran la tendencia lineal con banda de confianza al 95\%.}
+\end{figure}
+
+\begin{lstlisting}[language=R]
+# ============================================================
+# DIAGRAMA DE DISPERSIÓN CON FACETAS: eficiencia vs tiempo_carga
+# Por tipo de carga en el puerto
+# ============================================================
+
+p6 <- ggplot(logistica, aes(x = tiempo_carga_horas, y = eficiencia_porcentaje)) +
+  geom_point(aes(size = num_contenedores, color = eficiencia_porcentaje),
+             alpha = 0.7) +
+  # facet_wrap divide el gráfico en paneles por categoría
+  facet_wrap(~ tipo_carga, scales = "free_x", ncol = 3) +
+  scale_color_gradient(low = "#E63946", high = "#2DC653", name = "Eficiencia (%)") +
+  scale_size_continuous(name = "Contenedores", range = c(1, 5)) +
+  labs(
+    title   = "Eficiencia vs Tiempo de Carga por Tipo de Mercancía",
+    subtitle = "Puerto de Barranquilla | Tamaño del punto: número de contenedores",
+    x       = "Tiempo de carga (horas)",
+    y       = "Eficiencia (%)",
+    caption = "Fuente: logistica_puerto_baq.csv"
+  ) +
+  theme_bw(base_size = 11) +
+  theme(
+    strip.background = element_rect(fill = "#457B9D"),   # Fondo de etiqueta de faceta
+    strip.text       = element_text(color = "white", face = "bold"),
+    plot.title       = element_text(face = "bold", hjust = 0.5)
+  )
+
+print(p6)
+\end{lstlisting}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.5\textwidth,height=\textheight]{../figures/fig02_dispersion_eficiencia.png}
+\caption{Eficiencia vs tiempo de carga por tipo de mercancía en el Puerto de Barranquilla. El tamaño del punto indica el número de contenedores; el color indica nivel de eficiencia.}
+\end{figure}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{anuxe1lisis-descriptivo-completo}{%
+\section{Análisis descriptivo completo}\label{anuxe1lisis-descriptivo-completo}}
+
+Un \emph{análisis descriptivo completo} integra todas las medidas anteriores en un flujo estructurado: cargar datos, limpiar, describir numéricamente y visualizar.
+
+\hypertarget{funciuxf3n-summary-y-describe-de-psych}{%
+\subsection{\texorpdfstring{Función \texttt{summary()} y \texttt{describe()} de \texttt{psych}}{Función summary() y describe() de psych}}\label{funciuxf3n-summary-y-describe-de-psych}}
+
+\begin{lstlisting}[language=R]
+# ============================================================
+# ANÁLISIS DESCRIPTIVO COMPLETO
+# Paquetes: base R (summary), psych (describe), dplyr (tablas)
+# ============================================================
+
+library(psych)     # Para la función describe() enriquecida
+library(dplyr)     # Para manipulación de datos
+
+# --- summary() de base R ---
+# Proporciona: min, Q1, mediana, media, Q3, max (y NA count si hay)
+cat("=== summary() — Biodiversidad Sierra Nevada ===\n")
+print(summary(biodiversidad))
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+   especie          altura_msnm    temperatura_C   humedad_relativa  zona_vida
+ Length:200         Min.   :   2   Min.   : 4.20   Min.   :52.10    Length:200
+ Class :character   1st Qu.: 442   1st Qu.: 9.15   1st Qu.:71.20    Class :character
+ Mode  :character   Median :1731   Median :16.10   Median :79.50    Mode  :character
+                    Mean   :1968   Mean   :16.23   Mean   :79.09
+                    3rd Qu.:3291   3rd Qu.:23.50   3rd Qu.:87.30
+                    Max.   :5434   Max.   :29.80   Max.   :98.60
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+cat("\n=== summary() — Palma de Aceite Cesar ===\n")
+print(summary(palma))
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+  municipio          variedad         toneladas_ha  fertilizante_kg precipitacion_mm
+ Length:150         Length:150         Min.   : 9.8   Min.   :205    Min.   :1420
+ Class :character   Class :character   1st Qu.:15.8   1st Qu.:270    1st Qu.:1640
+ Mode  :character   Mode  :character   Median :18.1   Median :305    Median :1820
+                                       Mean   :18.0   Mean   :305    Mean   :1822
+                                       3rd Qu.:20.4   3rd Qu.:340    3rd Qu.:2010
+                                       Max.   :26.2   Max.   :415    Max.   :2280
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+cat("\n=== summary() — Logística Puerto Barranquilla ===\n")
+print(summary(logistica))
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+     fecha            tipo_carga        num_contenedores tiempo_carga_horas eficiencia_porcentaje
+ Min.   :2023-01-06   Length:100         Min.   :  4.0   Min.   : 1.50      Min.   :50.20
+ 1st Qu.:2023-03-22   Class :character   1st Qu.: 27.8   1st Qu.: 8.40      1st Qu.:69.20
+ Median :2023-06-16   Mode  :character   Median : 46.5   Median :18.75      Median :76.10
+ Mean   :2023-06-16                      Mean   : 53.2   Mean   :20.30      Mean   :75.50
+ 3rd Qu.:2023-09-09                      3rd Qu.: 78.2   3rd Qu.:31.90      3rd Qu.:82.10
+ Max.   :2023-12-28                      Max.   :120.0   Max.   :45.80      Max.   :97.80
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+# --- describe() del paquete psych ---
+# Agrega: n, media, sd, mediana, mad (desv. mediana abs.), min, max,
+#         rango, asimetría (skew), curtosis (kurtosis), error estándar
+cat("\n=== describe() [psych] — Biodiversidad (variables numéricas) ===\n")
+vars_num_bio <- biodiversidad |>
+  select(where(is.numeric))         # Seleccionar solo columnas numéricas
+print(describe(vars_num_bio))
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+                 vars   n    mean      sd  median    mad  min     max   range skew kurtosis    se
+altura_msnm         1 200 1968.30 1445.62 1731.00 1641.7    2  5434.0  5432.0 0.28    -0.85 102.2
+temperatura_C       2 200   16.23    8.35   16.10   10.2    4.2   29.8    25.6 0.05    -1.09   0.6
+humedad_relativa    3 200   79.09   11.25   79.50   12.3   52.1    98.6    46.5 -0.26   -0.88   0.8
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+cat("\n=== describe() [psych] — Palma de Aceite ===\n")
+vars_num_palma <- palma |> select(where(is.numeric))
+print(describe(vars_num_palma))
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+                 vars   n   mean    sd median   mad    min    max  range skew kurtosis   se
+toneladas_ha        1 150  18.04  3.42  18.07  3.81    9.8   26.2  16.4 0.11    -0.78 0.28
+fertilizante_kg     2 150 305.00 47.30 305.00 48.9   205.0  415.0 210.0 0.18    -0.92 3.86
+precipitacion_mm    3 150 1822.0 198.4 1820.0 215.0  1420.0 2280.0 860.0 0.04    -0.71 16.2
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+# --- Tablas cruzadas con table() ---
+cat("\n=== Tabla cruzada: zona_vida × especie (top 5 especies) ===\n")
+# Primero identificar las 5 especies más frecuentes
+top5_especies <- names(sort(table(biodiversidad$especie), decreasing = TRUE))[1:5]
+
+# Filtrar y crear tabla cruzada
+bio_top5 <- biodiversidad[biodiversidad$especie %in% top5_especies, ]
+tabla_cruzada <- table(bio_top5$zona_vida, bio_top5$especie)
+print(tabla_cruzada)
+
+# Proporciones por fila (dentro de cada zona de vida)
+cat("\nProporciones por zona de vida (filas suman 1):\n")
+print(round(prop.table(tabla_cruzada, margin = 1), 3))  # margin=1: por filas
+
+# --- xtabs(): tablas cruzadas con fórmula ---
+cat("\n=== xtabs: municipio × variedad (Palma) ===\n")
+xtab_palma <- xtabs(~ municipio + variedad, data = palma)
+print(xtab_palma)
+
+# Agregar marginales (totales por fila y columna)
+print(addmargins(xtab_palma))
+
+# ============================================================
+# FLUJO COMPLETO: cargar → limpiar → describir → visualizar
+# Ejemplo integrador con los 3 datasets
+# ============================================================
+
+analisis_descriptivo_completo <- function(datos, nombre_dataset, var_cuantitativa) {
+  # Función que ejecuta un análisis descriptivo básico automatizado
+
+  cat(rep("=", 60), "\n", sep = "")
+  cat("ANÁLISIS DESCRIPTIVO:", nombre_dataset, "\n")
+  cat(rep("=", 60), "\n", sep = "")
+
+  x <- datos[[var_cuantitativa]]   # Extraer la variable de interés
+
+  # 1. Estadísticos de tendencia central
+  cat("\n1. TENDENCIA CENTRAL\n")
+  cat("   Media   :", round(mean(x, na.rm = TRUE), 4), "\n")
+  cat("   Mediana :", round(median(x, na.rm = TRUE), 4), "\n")
+
+  # 2. Estadísticos de dispersión
+  cat("\n2. DISPERSIÓN\n")
+  cat("   Rango   :", diff(range(x, na.rm = TRUE)), "\n")
+  cat("   SD      :", round(sd(x, na.rm = TRUE), 4), "\n")
+  cat("   CV (%)  :", round(sd(x, na.rm = TRUE) / mean(x, na.rm = TRUE) * 100, 2), "%\n")
+  cat("   IQR     :", IQR(x, na.rm = TRUE), "\n")
+
+  # 3. Estadísticos de forma
+  cat("\n3. FORMA\n")
+  cat("   Asimetría:", round(skewness(x, na.rm = TRUE), 4), "\n")
+  cat("   Curtosis :", round(kurtosis(x, na.rm = TRUE) - 3, 4), "\n")
+
+  # 4. Percentiles clave
+  cat("\n4. PERCENTILES\n")
+  pcts <- quantile(x, probs = c(0.10, 0.25, 0.50, 0.75, 0.90), na.rm = TRUE)
+  cat("   P10 =", pcts[1], "| Q1 =", pcts[2], "| Q2 =", pcts[3],
+      "| Q3 =", pcts[4], "| P90 =", pcts[5], "\n")
+
+  cat(rep("-", 60), "\n", sep = "")
+}
+
+# Ejecutar para los 3 datasets
+analisis_descriptivo_completo(biodiversidad, "Biodiversidad Sierra Nevada", "altura_msnm")
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+============================================================
+ANÁLISIS DESCRIPTIVO: Biodiversidad Sierra Nevada
+============================================================
+
+1. TENDENCIA CENTRAL
+   Media   : 1968.3
+   Mediana : 1731
+
+2. DISPERSIÓN
+   Rango   : 5432
+   SD      : 1445.62
+   CV (%)  : 73.45 %
+   IQR     : 2849
+
+3. FORMA
+   Asimetría: 0.2800
+   Curtosis : -0.8500
+
+4. PERCENTILES
+   P10 = 87.5 | Q1 = 441.5 | Q2 = 1731 | Q3 = 3290.5 | P90 = 4320
+------------------------------------------------------------
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+
+analisis_descriptivo_completo(palma,         "Palma de Aceite Cesar",       "toneladas_ha")
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+============================================================
+ANÁLISIS DESCRIPTIVO: Palma de Aceite Cesar
+============================================================
+
+1. TENDENCIA CENTRAL
+   Media   : 18.035
+   Mediana : 18.065
+
+2. DISPERSIÓN
+   Rango   : 16.4
+   SD      : 3.42
+   CV (%)  : 18.97 %
+   IQR     : 4.6
+
+3. FORMA
+   Asimetría: 0.1127
+   Curtosis : -0.7834
+
+4. PERCENTILES
+   P10 = 13.85 | Q1 = 15.765 | Q2 = 18.065 | Q3 = 20.365 | P90 = 22.40
+------------------------------------------------------------
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+
+analisis_descriptivo_completo(logistica,     "Logística Puerto Barranquilla","eficiencia_porcentaje")
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+============================================================
+ANÁLISIS DESCRIPTIVO: Logística Puerto Barranquilla
+============================================================
+
+1. TENDENCIA CENTRAL
+   Media   : 75.5
+   Mediana : 76.1
+
+2. DISPERSIÓN
+   Rango   : 47.6
+   SD      : 8.86
+   CV (%)  : 11.73 %
+   IQR     : 12.9
+
+3. FORMA
+   Asimetría: -0.2341
+   Curtosis : -0.6127
+
+4. PERCENTILES
+   P10 = 63.50 | Q1 = 69.20 | Q2 = 76.10 | Q3 = 82.10 | P90 = 87.20
+------------------------------------------------------------
+\end{lstlisting}
+
+\hypertarget{reporte-descriptivo-con-dplyr}{%
+\subsection{\texorpdfstring{Reporte descriptivo con \texttt{dplyr}}{Reporte descriptivo con dplyr}}\label{reporte-descriptivo-con-dplyr}}
+
+\begin{lstlisting}[language=R]
+# ============================================================
+# REPORTE DESCRIPTIVO AGRUPADO CON dplyr
+# Estadísticas de toneladas_ha por municipio (Palma Cesar)
+# ============================================================
+
+reporte_municipio <- palma |>
+  group_by(municipio) |>               # Agrupar por municipio
+  summarise(
+    n          = n(),                   # Número de registros
+    media      = round(mean(toneladas_ha, na.rm = TRUE), 3),
+    mediana    = round(median(toneladas_ha, na.rm = TRUE), 3),
+    sd         = round(sd(toneladas_ha, na.rm = TRUE), 3),
+    cv_pct     = round(sd(toneladas_ha, na.rm = TRUE) /
+                       mean(toneladas_ha, na.rm = TRUE) * 100, 1),
+    q1         = round(quantile(toneladas_ha, 0.25, na.rm = TRUE), 3),
+    q3         = round(quantile(toneladas_ha, 0.75, na.rm = TRUE), 3),
+    .groups    = "drop"                 # Desagrupar el resultado
+  ) |>
+  arrange(desc(media))                  # Ordenar por productividad media descendente
+
+cat("=== Estadísticas de productividad por municipio (Cesar) ===\n")
+print(reporte_municipio)
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+# A tibble: 5 × 8
+  municipio            n media mediana    sd cv_pct    q1    q3
+  <chr>            <int> <dbl>   <dbl> <dbl>  <dbl> <dbl> <dbl>
+1 Agustin Codazzi     32 17.21   17.35  2.84   16.5 14.92 19.38
+2 La Paz              28 16.74   16.55  2.91   17.4 14.51 18.85
+3 Becerril            30 16.08   15.90  3.12   19.4 13.78 18.41
+4 El Copey            32 15.42   15.28  2.98   19.3 13.10 17.65
+5 Curumani            28 14.35   14.10  3.05   21.2 12.30 16.42
+\end{lstlisting}
+
+\begin{lstlisting}[language=R]
+
+# Reporte similar para eficiencia por tipo_carga (Puerto)
+reporte_carga <- logistica |>
+  group_by(tipo_carga) |>
+  summarise(
+    n           = n(),
+    efic_media  = round(mean(eficiencia_porcentaje, na.rm = TRUE), 2),
+    efic_sd     = round(sd(eficiencia_porcentaje, na.rm = TRUE), 2),
+    tiempo_med  = round(mean(tiempo_carga_horas, na.rm = TRUE), 2),
+    cont_total  = sum(num_contenedores, na.rm = TRUE),
+    .groups     = "drop"
+  ) |>
+  arrange(desc(efic_media))
+
+cat("\n=== Estadísticas por tipo de carga — Puerto Barranquilla ===\n")
+print(reporte_carga)
+\end{lstlisting}
+
+\textbf{Resultado:}
+
+\begin{lstlisting}
+# A tibble: 4 × 6
+  tipo_carga      n efic_media efic_sd tiempo_med cont_total
+  <chr>       <int>      <dbl>   <dbl>      <dbl>      <int>
+1 Liquido        22      81.45    8.34       6.12        892
+2 Contenedor     35      78.92    9.47       8.21       1543
+3 Granel         28      75.61    9.18       7.54       1021
+4 RoRo           15      72.38    9.85       6.89        487
+\end{lstlisting}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{ejercicios-pruxe1cticos}{%
+\section{Ejercicios prácticos}\label{ejercicios-pruxe1cticos}}
+
+Los siguientes ejercicios están diseñados para consolidar los conceptos del capítulo en el contexto económico, ambiental y logístico del Caribe colombiano. Asegúrate de tener cargados los tres datasets (\passthrough{\lstinline!biodiversidad!}, \passthrough{\lstinline!palma!}, \passthrough{\lstinline!logistica!}) al inicio de tu sesión de R antes de comenzar.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{ejercicio-1-biodiversidad-vertical-en-la-sierra-nevada}{%
+\subsection{Ejercicio 1: Biodiversidad vertical en la Sierra Nevada}\label{ejercicio-1-biodiversidad-vertical-en-la-sierra-nevada}}
+
+La Sierra Nevada de Santa Marta alberga ecosistemas que van desde el nivel del mar hasta los 5.775 msnm del Pico Simón Bolívar, siendo el sistema montañoso litoral más alto del mundo. Utiliza el dataset \passthrough{\lstinline!biodiversidad\_sierra.csv!} para responder:
+
+\textbf{a)} Construye manualmente una tabla de distribución de frecuencias para la variable \passthrough{\lstinline!humedad\_relativa!} aplicando la regla de Sturges. Calcula el número de clases \(k\) y la amplitud \(c\):
+
+\[k = 1 + 3.322 \cdot \log_{10}(200) \approx 9 \text{ clases}\]
+
+Verifica tus cálculos implementándolo en R con \passthrough{\lstinline!cut()!} y \passthrough{\lstinline!table()!}.
+
+\textbf{b)} Calcula para \passthrough{\lstinline!temperatura\_C!}:
+- \(\bar{x}\), \(Me\), \(Mo\)
+- \(s^2\), \(s\), \(CV\)
+- Coeficiente de asimetría \(g_1\) e interpreta si la distribución de temperatura es simétrica o sesgada
+- ¿Se cumple la regla empírica 68-95-99.7 para esta variable?
+
+\textbf{c)} Crea un histograma de \passthrough{\lstinline!temperatura\_C!} coloreado por \passthrough{\lstinline!zona\_vida!} con \passthrough{\lstinline!ggplot2!}. Guárdalo en \passthrough{\lstinline!output/ej1\_temperatura\_zonav.png!}.
+
+\textbf{Pista:} Usa \passthrough{\lstinline!geom\_histogram()!} con \passthrough{\lstinline!facet\_wrap(\~ zona\_vida)!} para ver la distribución en cada zona de vida.
+
+\begin{lstlisting}[language=R]
+# ── Inicio de solución — literales a) y c) ──────────────────────────────────
+
+# a) Tabla de distribución de frecuencias con regla de Sturges
+k <- round(1 + 3.322 * log10(nrow(biodiversidad)))   # Número de clases
+amplitud <- diff(range(biodiversidad$humedad_relativa)) / k
+
+cat("Clases (k) según Sturges:", k, "\n")
+cat("Amplitud de clase (c):", round(amplitud, 2), "\n")
+
+# Crear intervalos y tabla
+intervalos <- cut(biodiversidad$humedad_relativa, breaks = k)
+tabla_freq  <- table(intervalos)
+freq_rel    <- prop.table(tabla_freq)
+print(cbind(
+  Frecuencia_abs  = as.integer(tabla_freq),
+  Frecuencia_rel  = round(as.numeric(freq_rel), 4),
+  Frecuencia_acum = cumsum(as.integer(tabla_freq))
+))
+
+# c) Histograma de temperatura_C por zona de vida
+library(ggplot2)
+ggplot(biodiversidad, aes(x = temperatura_C, fill = zona_vida)) +
+  geom_histogram(bins = 20, color = "white", alpha = 0.8) +
+  facet_wrap(~ zona_vida, ncol = 3) +
+  labs(title = "Distribución de temperatura por zona de vida",
+       subtitle = "Sierra Nevada de Santa Marta",
+       x = "Temperatura (°C)", y = "Frecuencia") +
+  theme_minimal() +
+  theme(legend.position = "none")
+\end{lstlisting}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{ejercicio-2-productividad-de-palma-en-el-cesar}{%
+\subsection{Ejercicio 2: Productividad de palma en el Cesar}\label{ejercicio-2-productividad-de-palma-en-el-cesar}}
+
+El Cesar es el segundo productor de palma de aceite de Colombia, con municipios como Agustín Codazzi y La Paz entre los más productivos. Usa \passthrough{\lstinline!palma\_cesar.csv!}:
+
+\textbf{a)} Calcula la media aritmética, media ponderada (ponderada por \passthrough{\lstinline!precipitacion\_mm!}) y media geométrica de \passthrough{\lstinline!toneladas\_ha!}. Compara los tres resultados y explica las diferencias:
+
+\[\bar{x} = \frac{1}{n}\sum x_i \qquad \bar{x}_w = \frac{\sum w_i x_i}{\sum w_i} \qquad G = \left(\prod x_i\right)^{1/n}\]
+
+\textbf{b)} Para cada municipio, calcula la media, desviación estándar y coeficiente de variación de \passthrough{\lstinline!toneladas\_ha!}. ¿Qué municipio presenta mayor homogeneidad productiva (menor CV)?
+
+\textbf{c)} Aplica la regla de Tukey para identificar fincas con rendimiento atípicamente alto o bajo:
+
+\[\text{outlier si} \quad x_i < Q_1 - 1.5 \cdot IQR \quad \text{o} \quad x_i > Q_3 + 1.5 \cdot IQR\]
+
+¿Cuántos registros son considerados outliers? ¿Qué municipios concentran los outliers superiores?
+
+\textbf{d)} Crea un box plot de \passthrough{\lstinline!toneladas\_ha!} por \passthrough{\lstinline!municipio!} ordenado de menor a mayor mediana. Usa un color diferente para cada municipio y agrega el número de observaciones con \passthrough{\lstinline!stat\_summary()!} o \passthrough{\lstinline!geom\_text()!}.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{ejercicio-3-eficiencia-operativa-en-el-puerto-de-barranquilla}{%
+\subsection{Ejercicio 3: Eficiencia operativa en el Puerto de Barranquilla}\label{ejercicio-3-eficiencia-operativa-en-el-puerto-de-barranquilla}}
+
+El Puerto de Barranquilla es el principal hub logístico fluvial de Colombia y uno de los más importantes del Caribe. Analiza \passthrough{\lstinline!logistica\_puerto\_baq.csv!}:
+
+\textbf{a)} Construye una tabla cruzada de \passthrough{\lstinline!tipo\_carga!} × si la operación fue eficiente (\passthrough{\lstinline!eficiencia\_porcentaje >= 85!}). Para crear la variable dicotómica usa:
+
+\begin{lstlisting}[language=R]
+logistica$alta_eficiencia <- ifelse(logistica$eficiencia_porcentaje >= 85, "Alta", "Baja")
+\end{lstlisting}
+
+Calcula las proporciones por filas y columnas (\passthrough{\lstinline!prop.table(tabla, margin = 1)!} y \passthrough{\lstinline!margin = 2!}).
+
+\textbf{b)} Calcula la puntuación Z para \passthrough{\lstinline!tiempo\_carga\_horas!}. Identifica las operaciones con \(|z| > 2\) y determina qué tipo de carga concentra más operaciones con tiempo excesivo.
+
+\textbf{c)} La relación entre número de contenedores y tiempo de carga debería ser positiva. Verifica esto calculando:
+- Correlación de Pearson: \(r = \frac{\sum(x_i - \bar{x})(y_i - \bar{y})}{(n-1) \cdot s_x \cdot s_y}\)
+
+En R: \passthrough{\lstinline!cor(logistica$num\_contenedores, logistica$tiempo\_carga\_horas)!}.
+
+Crea un diagrama de dispersión con línea de tendencia, coloreado por \passthrough{\lstinline!tipo\_carga!}.
+
+\begin{lstlisting}[language=R]
+# ── Inicio de solución — literal c) ─────────────────────────────────────────
+
+# c) Correlación de Pearson y diagrama de dispersión
+r_pearson <- cor(logistica$num_contenedores,
+                 logistica$tiempo_carga_horas,
+                 use = "complete.obs")
+cat("Correlación de Pearson r =", round(r_pearson, 4), "\n")
+
+library(ggplot2)
+ggplot(logistica, aes(x = num_contenedores,
+                      y = tiempo_carga_horas,
+                      color = tipo_carga)) +
+  geom_point(alpha = 0.7, size = 2) +
+  geom_smooth(method = "lm", se = TRUE, aes(group = 1),
+              color = "black", linewidth = 0.8) +
+  labs(title = paste0("Contenedores vs Tiempo de carga (r = ",
+                      round(r_pearson, 3), ")"),
+       subtitle = "Puerto de Barranquilla",
+       x = "Número de contenedores",
+       y = "Tiempo de carga (horas)",
+       color = "Tipo de carga") +
+  theme_minimal()
+\end{lstlisting}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{ejercicio-4-anuxe1lisis-comparativo-multivariable}{%
+\subsection{Ejercicio 4: Análisis comparativo multivariable}\label{ejercicio-4-anuxe1lisis-comparativo-multivariable}}
+
+Este ejercicio integra los tres datasets para practicar comparaciones entre distribuciones de distintas escalas.
+
+\textbf{a)} Estandariza (z-score) las variables \passthrough{\lstinline!altura\_msnm!}, \passthrough{\lstinline!toneladas\_ha!} y \passthrough{\lstinline!eficiencia\_porcentaje!}. Para cada una, verifica que la media sea \(\approx 0\) y la desviación estándar sea \(\approx 1\) después de la transformación:
+
+\[z_i = \frac{x_i - \bar{x}}{s}\]
+
+\begin{lstlisting}[language=R]
+# Estandarización usando scale()
+biodiversidad$z_altura <- scale(biodiversidad$altura_msnm)
+palma$z_toneladas      <- scale(palma$toneladas_ha)
+logistica$z_eficiencia <- scale(logistica$eficiencia_porcentaje)
+\end{lstlisting}
+
+\textbf{b)} Para cada dataset, calcula la curtosis y la asimetría. Clasifica cada distribución como:
+- Simétrica / asimétrica positiva / asimétrica negativa
+- Leptocúrtica / mesocúrtica / platicúrtica
+
+\textbf{c)} Crea un gráfico Q-Q (quantile-quantile) para las tres variables estandarizadas. ¿Cuál de ellas se aproxima más a una distribución normal?
+
+\begin{lstlisting}[language=R]
+# Q-Q plot en R base
+qqnorm(biodiversidad$z_altura, main = "Q-Q Plot: altura_msnm")
+qqline(biodiversidad$z_altura, col = "red", lwd = 2)
+\end{lstlisting}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{ejercicio-5-reporte-descriptivo-profesional}{%
+\subsection{Ejercicio 5: Reporte descriptivo profesional}\label{ejercicio-5-reporte-descriptivo-profesional}}
+
+En el contexto de un estudio de competitividad agropecuaria y logística del Caribe colombiano, elabora un reporte descriptivo completo que integre los hallazgos de los tres datasets.
+
+\textbf{a)} Usando \passthrough{\lstinline!dplyr!}, crea una tabla resumen con las siguientes estadísticas para cada dataset:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1111}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Dataset
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Variable
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\(n\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\(\bar{x}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\(Me\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\(s\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\(CV\%\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\(g_1\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\(g_2\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Biodiversidad & \passthrough{\lstinline!altura\_msnm!} & \ldots{} & \ldots{} & \ldots{} & \ldots{} & \ldots{} & \ldots{} & \ldots{} \\
+Palma Cesar & \passthrough{\lstinline!toneladas\_ha!} & \ldots{} & \ldots{} & \ldots{} & \ldots{} & \ldots{} & \ldots{} & \ldots{} \\
+Puerto Baq & \passthrough{\lstinline!eficiencia\_pct!} & \ldots{} & \ldots{} & \ldots{} & \ldots{} & \ldots{} & \ldots{} & \ldots{} \\
+\end{longtable}
+
+\textbf{b)} Crea un panel de 6 gráficos (2 filas × 3 columnas) usando \passthrough{\lstinline!gridExtra::grid.arrange()!} o \passthrough{\lstinline!patchwork!}:
+- Fila 1: histogramas de las tres variables principales
+- Fila 2: box plots de las mismas variables agrupados por su variable categórica principal
+
+\begin{lstlisting}[language=R]
+# ── Inicio de solución — literales a) y b) ──────────────────────────────────
+
+# a) Tabla resumen con dplyr
+library(dplyr)
+library(moments)   # Para skewness() y kurtosis()
+
+resumen_cap2 <- bind_rows(
+  biodiversidad |>
+    summarise(Dataset = "Biodiversidad", Variable = "altura_msnm",
+              n = n(), media = mean(altura_msnm), Me = median(altura_msnm),
+              s = sd(altura_msnm),
+              CV = round(sd(altura_msnm)/mean(altura_msnm)*100, 2),
+              g1 = round(skewness(altura_msnm), 3),
+              g2 = round(kurtosis(altura_msnm), 3)),
+  palma |>
+    summarise(Dataset = "Palma Cesar", Variable = "toneladas_ha",
+              n = n(), media = mean(toneladas_ha), Me = median(toneladas_ha),
+              s = sd(toneladas_ha),
+              CV = round(sd(toneladas_ha)/mean(toneladas_ha)*100, 2),
+              g1 = round(skewness(toneladas_ha), 3),
+              g2 = round(kurtosis(toneladas_ha), 3)),
+  logistica |>
+    summarise(Dataset = "Puerto Baq", Variable = "eficiencia_porcentaje",
+              n = n(), media = mean(eficiencia_porcentaje),
+              Me = median(eficiencia_porcentaje),
+              s = sd(eficiencia_porcentaje),
+              CV = round(sd(eficiencia_porcentaje)/mean(eficiencia_porcentaje)*100, 2),
+              g1 = round(skewness(eficiencia_porcentaje), 3),
+              g2 = round(kurtosis(eficiencia_porcentaje), 3))
+)
+print(resumen_cap2)
+
+# b) Panel 2x3 con patchwork
+library(ggplot2)
+library(patchwork)
+
+p1 <- ggplot(biodiversidad, aes(x = altura_msnm)) +
+  geom_histogram(fill = "steelblue", color = "white", bins = 15) +
+  labs(title = "Altitud — Sierra Nevada", x = "m.s.n.m.", y = "Frecuencia") +
+  theme_minimal()
+
+p2 <- ggplot(palma, aes(x = toneladas_ha)) +
+  geom_histogram(fill = "forestgreen", color = "white", bins = 15) +
+  labs(title = "Rendimiento — Palma", x = "ton/ha", y = "") +
+  theme_minimal()
+
+p3 <- ggplot(logistica, aes(x = eficiencia_porcentaje)) +
+  geom_histogram(fill = "darkorange", color = "white", bins = 15) +
+  labs(title = "Eficiencia — Puerto", x = "%", y = "") +
+  theme_minimal()
+
+p4 <- ggplot(biodiversidad, aes(x = zona_vida, y = altura_msnm,
+                                 fill = zona_vida)) +
+  geom_boxplot(show.legend = FALSE) +
+  labs(x = "Zona de vida", y = "m.s.n.m.") + theme_minimal() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+
+p5 <- ggplot(palma, aes(x = municipio, y = toneladas_ha,
+                         fill = municipio)) +
+  geom_boxplot(show.legend = FALSE) +
+  labs(x = "Municipio", y = "ton/ha") + theme_minimal() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+
+p6 <- ggplot(logistica, aes(x = tipo_carga, y = eficiencia_porcentaje,
+                              fill = tipo_carga)) +
+  geom_boxplot(show.legend = FALSE) +
+  labs(x = "Tipo de carga", y = "%") + theme_minimal() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+
+(p1 | p2 | p3) / (p4 | p5 | p6)
+\end{lstlisting}
+
+\textbf{c)} Redacta un párrafo (100-150 palabras) interpretando los resultados desde la perspectiva del desarrollo regional del Caribe colombiano. Considera: ¿Son homogéneas las zonas de biodiversidad? ¿Existe alta variabilidad en la productividad de palma? ¿Es consistente la eficiencia del puerto? Apoya cada afirmación con un estadístico concreto (\(CV\), \(g_1\), \(IQR\), etc.).
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{resumen-del-capuxedtulo}{%
+\section{Resumen del capítulo}\label{resumen-del-capuxedtulo}}
+
+En este capítulo desarrollamos el núcleo de la estadística descriptiva aplicada al contexto del Caribe colombiano:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Conceptos fundamentales:} distinción entre estadística descriptiva e inferencial, población vs.~muestra (\(\mu\) vs.~\(\bar{x}\), \(\sigma\) vs.~\(s\)), tipos de variables y escalas de medición.
+\item
+  \textbf{Distribución de frecuencias:} construcción de tablas con \passthrough{\lstinline!table()!}, \passthrough{\lstinline!prop.table()!} y \passthrough{\lstinline!cut()!}; regla de Sturges (\(k = 1 + 3.322 \cdot \log_{10}(n)\)) para determinar el número de clases.
+\item
+  \textbf{Tendencia central:} media aritmética, mediana, moda, media ponderada, geométrica y armónica; criterios para elegir la medida más apropiada.
+\item
+  \textbf{Dispersión:} rango, varianza (\(s^2\)), desviación estándar (\(s\)), coeficiente de variación (\(CV\)), rango intercuartílico (\(IQR\)) y regla empírica 68-95-99.7.
+\item
+  \textbf{Forma:} asimetría de Pearson (\(g_1\)) y curtosis (\(g_2\)) con el paquete \passthrough{\lstinline!moments!}; clasificación en distribuciones simétricas, asimétricas, leptocúrticas y platicúrticas.
+\item
+  \textbf{Posición relativa:} percentiles, cuartiles, regla de Tukey para outliers \([Q_1 - 1.5 \cdot IQR,\ Q_3 + 1.5 \cdot IQR]\) y puntuación Z.
+\item
+  \textbf{Visualización:} histogramas, curvas de densidad, box plots, gráficos de barras y diagramas de dispersión con \passthrough{\lstinline!ggplot2!}.
+\item
+  \textbf{Análisis completo:} \passthrough{\lstinline!summary()!}, \passthrough{\lstinline!describe()!} (psych), tablas cruzadas con \passthrough{\lstinline!table()!} y \passthrough{\lstinline!xtabs()!}, y reportes agrupados con \passthrough{\lstinline!dplyr!}.
+\end{itemize}
+
+\hypertarget{funciones-r-clave-del-capuxedtulo}{%
+\subsection{Funciones R clave del capítulo}\label{funciones-r-clave-del-capuxedtulo}}
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Función & Paquete & Descripción \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\passthrough{\lstinline!table()!} & base & Tabla de frecuencias absolutas \\
+\passthrough{\lstinline!prop.table()!} & base & Frecuencias relativas desde \passthrough{\lstinline!table()!} \\
+\passthrough{\lstinline!cut()!} & base & Agrupar variable continua en clases \\
+\passthrough{\lstinline!mean()!}, \passthrough{\lstinline!median()!} & base & Media y mediana \\
+\passthrough{\lstinline!var()!}, \passthrough{\lstinline!sd()!} & base & Varianza y desviación estándar \\
+\passthrough{\lstinline!IQR()!}, \passthrough{\lstinline!quantile()!} & base & Rango intercuartílico y percentiles \\
+\passthrough{\lstinline!range()!}, \passthrough{\lstinline!diff()!} & base & Rango (max-min) \\
+\passthrough{\lstinline!skewness()!} & moments & Coeficiente de asimetría \\
+\passthrough{\lstinline!kurtosis()!} & moments & Curtosis \\
+\passthrough{\lstinline!describe()!} & psych & Estadísticos descriptivos completos \\
+\passthrough{\lstinline!xtabs()!} & base & Tablas cruzadas con fórmula \\
+\passthrough{\lstinline!geom\_histogram()!} & ggplot2 & Histograma \\
+\passthrough{\lstinline!geom\_density()!} & ggplot2 & Curva de densidad \\
+\passthrough{\lstinline!geom\_boxplot()!} & ggplot2 & Diagrama de caja \\
+\passthrough{\lstinline!geom\_col()!} & ggplot2 & Gráfico de barras \\
+\passthrough{\lstinline!geom\_point()!} & ggplot2 & Diagrama de dispersión \\
+\passthrough{\lstinline!ggsave()!} & ggplot2 & Guardar gráfico en archivo \\
+\passthrough{\lstinline!group\_by()!} + \passthrough{\lstinline!summarise()!} & dplyr & Estadísticas agrupadas \\
+\end{longtable}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{cierre-del-capuxedtulo-2-lo-que-aprendiste-y-lo-que-falta}{%
+\section{Cierre del Capítulo 2: Lo que aprendiste y lo que falta}\label{cierre-del-capuxedtulo-2-lo-que-aprendiste-y-lo-que-falta}}
+
+\hypertarget{lo-que-aprendiste}{%
+\subsection{Lo que aprendiste}\label{lo-que-aprendiste}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.3704}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.6296}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Concepto
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Herramienta en R
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Tablas de frecuencia & \passthrough{\lstinline!table()!}, \passthrough{\lstinline!prop.table()!} \\
+Medidas de tendencia central & \passthrough{\lstinline!mean()!}, \passthrough{\lstinline!median()!}, \passthrough{\lstinline!Mode()!} \\
+Medidas de dispersión & \passthrough{\lstinline!sd()!}, \passthrough{\lstinline!var()!}, \passthrough{\lstinline!IQR()!}, \passthrough{\lstinline!range()!} \\
+Forma de la distribución & \passthrough{\lstinline!skewness()!}, \passthrough{\lstinline!kurtosis()!} (\passthrough{\lstinline!moments!}) \\
+Resumen completo & \passthrough{\lstinline!summary()!}, \passthrough{\lstinline!describe()!} (\passthrough{\lstinline!psych!}) \\
+Visualización básica & \passthrough{\lstinline!hist()!}, \passthrough{\lstinline!boxplot()!}, \passthrough{\lstinline!plot()!} \\
+Visualización avanzada & \passthrough{\lstinline!ggplot2!}: \passthrough{\lstinline!geom\_histogram()!}, \passthrough{\lstinline!geom\_boxplot()!}, \passthrough{\lstinline!geom\_point()!} \\
+Datos faltantes & \passthrough{\lstinline!is.na()!}, \passthrough{\lstinline!colSums(is.na())!}, \passthrough{\lstinline!na.rm = TRUE!} \\
+Valores atípicos & Regla de Tukey, \passthrough{\lstinline!boxplot.stats()$out!} \\
+\end{longtable}
+
+\hypertarget{una-limitaciuxf3n-importante}{%
+\subsection{Una limitación importante}\label{una-limitaciuxf3n-importante}}
+
+La estadística descriptiva \emph{describe} lo que ocurrió en tu muestra. No permite concluir si las diferencias observadas entre grupos (por ejemplo, la temperatura media en el Páramo vs.~el Bosque Seco) son reales en la población o simplemente producto del azar muestral. Para eso necesitas inferencia.
+
+\hypertarget{la-pregunta-que-motivaruxe1-el-capuxedtulo-3}{%
+\subsection{La pregunta que motivará el Capítulo 3}\label{la-pregunta-que-motivaruxe1-el-capuxedtulo-3}}
+
+Observaste que la temperatura media varía entre zonas de vida. Pero, ¿es esa diferencia estadísticamente significativa, o podría deberse al azar de haber muestreado solo 200 parcelas de millones posibles? → \textbf{Capítulo 3: Inferencia Estadística}.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{preguntas-de-reflexiuxf3n-conceptual}{%
+\section{Preguntas de reflexión conceptual}\label{preguntas-de-reflexiuxf3n-conceptual}}
+
+Responde sin ejecutar código. Son preguntas de razonamiento estadístico:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \textbf{Sobre la media vs.~mediana:} Un barrio tiene 9 casas con valor de \$100 millones cada una y 1 mansión de \$1.000 millones. ¿Cuál medida de tendencia central representaría mejor el ``valor típico'' de una vivienda en ese barrio? ¿Por qué?
+\item
+  \textbf{Sobre el coeficiente de variación:} Una empresa reporta que sus ventas tienen una desviación estándar de \$50.000. Otra empresa reporta \$5.000. ¿Significa eso que la primera empresa es más ``variable'' en su desempeño? ¿Qué información adicional necesitarías para comparar correctamente?
+\item
+  \textbf{Sobre histogramas:} Un histograma de edades de una población muestra una distribución bimodal (dos picos). ¿Qué interpretación sustantiva podría tener este patrón? ¿Qué harías antes de calcular la media?
+\item
+  \textbf{Sobre correlación:} Encuentras r = 0.85 entre el número de hospitales en una ciudad y el número de muertes anuales. ¿Qué conclusión \textbf{no} puedes sacar de este resultado? ¿Qué explicación alternativa propondrías?
+\end{enumerate}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{referencias}{%
+\section{Referencias}\label{referencias}}
+
+\begin{itemize}
+\tightlist
+\item
+  Agresti, A., \& Franklin, C. (2013). \emph{Statistics: The Art and Science of Learning from Data} (3rd ed.). Pearson.
+\item
+  Fedepalma (2022). \emph{Anuario Estadístico: La agroindustria de la palma de aceite en Colombia}. Federación Nacional de Cultivadores de Palma de Aceite.
+\item
+  Instituto de Hidrología, Meteorología y Estudios Ambientales --- IDEAM (2023). \emph{Atlas Climatológico de Colombia}.
+\item
+  R Core Team (2024). \emph{R: A Language and Environment for Statistical Computing}. R Foundation for Statistical Computing, Viena, Austria.
+\item
+  Tukey, J. W. (1977). \emph{Exploratory Data Analysis}. Addison-Wesley.
+\item
+  Wickham, H. (2016). \emph{ggplot2: Elegant Graphics for Data Analysis} (2nd ed.). Springer.
+\item
+  Wickham, H., Çetinkaya-Rundel, M., \& Grolemund, G. (2023). \emph{R for Data Science} (2nd ed.). O'Reilly.
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}

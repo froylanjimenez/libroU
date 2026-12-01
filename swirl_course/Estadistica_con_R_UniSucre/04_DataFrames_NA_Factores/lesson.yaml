@@ -1,0 +1,108 @@
+- Class: meta
+  Course: Estadistica_con_R_UniSucre
+  Lesson: Data Frames NA y Factores
+  Author: Liliana Vitola Garrido
+  Type: Standard
+  Organization: Universidad de Sucre
+  Version: 1.0.0
+
+- Class: text
+  Output: "Esta lección cubre las estructuras de datos más usadas en análisis estadístico: el data frame (tabla con tipos mixtos), los valores NA (datos faltantes) y los factores (variables categóricas). Se han cargado dos objetos: 'parcelas' (5 parcelas de la Sierra Nevada) y 'temperatura_campo' (con algunos NA)."
+
+- Class: text
+  Output: "El data frame es LA estructura central del análisis estadístico en R. A diferencia de una matriz, cada columna puede ser de un tipo diferente: texto, número, fecha, factor. Cuando lees un CSV con read_csv(), el resultado es un data frame (tibble)."
+
+- Class: cmd_question
+  Output: "Usa str() para explorar la estructura del objeto parcelas. str() muestra el número de filas, columnas y el tipo de cada variable."
+  CorrectAnswer: "str(parcelas)"
+  AnswerTests: omnitest(correctExpr='str(parcelas)')
+  Hint: "str(nombre_dataframe) muestra la estructura interna del objeto."
+
+- Class: cmd_question
+  Output: "Usa nrow() para ver cuántas filas (observaciones) tiene parcelas."
+  CorrectAnswer: "nrow(parcelas)"
+  AnswerTests: omnitest(correctVal=5)
+  Hint: "nrow() cuenta las filas de un data frame. Para columnas usa ncol()."
+
+- Class: cmd_question
+  Output: "Accede a la columna temperatura_C del data frame parcelas usando el operador $."
+  CorrectAnswer: "parcelas$temperatura_C"
+  AnswerTests: omnitest(correctVal=c(26.9, 20.7, 14.2, 8.0, 2.0))
+  Hint: "El operador $ accede a una columna por nombre: dataframe$columna"
+
+- Class: cmd_question
+  Output: "Calcula la temperatura media de las 5 parcelas usando mean() y el operador $."
+  CorrectAnswer: "mean(parcelas$temperatura_C)"
+  AnswerTests: omnitest(correctVal=14.36)
+  Hint: "Combina mean() con la notación $: mean(parcelas$temperatura_C)"
+
+- Class: cmd_question
+  Output: "Filtra las parcelas con altura mayor a 2000 metros usando corchetes y el operador $. Escribe: parcelas[parcelas$altura_msnm > 2000, ]"
+  CorrectAnswer: "parcelas[parcelas$altura_msnm > 2000, ]"
+  AnswerTests: omnitest(correctExpr='parcelas[parcelas$altura_msnm > 2000, ]')
+  Hint: "La coma después de la condición es importante: indica que quieres TODAS las columnas de las filas que cumplen la condición."
+
+- Class: cmd_question
+  Output: "Agrega una columna llamada temp_fahrenheit al data frame parcelas con la fórmula: temperatura_C * 9/5 + 32"
+  CorrectAnswer: "parcelas$temp_fahrenheit <- parcelas$temperatura_C * 9/5 + 32"
+  AnswerTests: expr_creates_var('parcelas$temp_fahrenheit')
+  Hint: "Para crear una nueva columna usa: dataframe$nueva_col <- valores"
+
+- Class: text
+  Output: "NA (Not Available) representa datos faltantes en R. Son peligrosos: la mayoría de funciones estadísticas devuelven NA si hay algún NA en los datos, a menos que uses na.rm = TRUE. Siempre verifica NAs antes de analizar."
+
+- Class: cmd_question
+  Output: "Usa is.na() junto con sum() para contar cuántos NA tiene el vector temperatura_campo."
+  CorrectAnswer: "sum(is.na(temperatura_campo))"
+  AnswerTests: omnitest(correctVal=2)
+  Hint: "is.na() devuelve TRUE/FALSE para cada elemento. sum() cuenta los TRUE (los NA)."
+
+- Class: cmd_question
+  Output: "Intenta calcular la media de temperatura_campo con mean(). Observa el resultado."
+  CorrectAnswer: "mean(temperatura_campo)"
+  AnswerTests: omnitest(correctVal=NA)
+  Hint: "mean(temperatura_campo) devuelve NA cuando hay valores faltantes, como advertencia."
+
+- Class: cmd_question
+  Output: "Ahora calcula la media ignorando los NA con na.rm = TRUE."
+  CorrectAnswer: "mean(temperatura_campo, na.rm = TRUE)"
+  AnswerTests: omnitest(correctVal=17.26667, tol=0.001)
+  Hint: "Agrega na.rm = TRUE: mean(temperatura_campo, na.rm = TRUE)"
+
+- Class: mult_question
+  Output: "Antes de cualquier análisis estadístico, ¿qué debes verificar siempre?"
+  AnswerChoices: "Que el archivo sea CSV;Los valores NA con colSums(is.na(datos));Que R esté actualizado;El número de columnas"
+  CorrectAnswer: "Los valores NA con colSums(is.na(datos))"
+  AnswerTests: omnitest(correctVal='Los valores NA con colSums(is.na(datos))')
+  Hint: "colSums(is.na(datos)) muestra el número de NA por columna. Un NA ignorado puede sesgar todo el análisis."
+
+- Class: text
+  Output: "Los factores representan variables categóricas con niveles definidos. Sin factores, R ordenaria 'Bosque Seco Tropical', 'Bosque Nublado' y 'Paramo' alfabéticamente. Con un factor ordinal, podemos darle el orden ecológico correcto (de menor a mayor altitud)."
+
+- Class: cmd_question
+  Output: "Crea un factor llamado zona con los valores c('Paramo', 'Seco', 'Nublado', 'Seco'), definiendo levels = c('Seco', 'Nublado', 'Paramo')."
+  CorrectAnswer: "zona <- factor(c('Paramo', 'Seco', 'Nublado', 'Seco'), levels = c('Seco', 'Nublado', 'Paramo'))"
+  AnswerTests: omnitest(correctExpr="zona <- factor(c('Paramo', 'Seco', 'Nublado', 'Seco'), levels = c('Seco', 'Nublado', 'Paramo'))")
+  Hint: "factor(valores, levels = orden_deseado). Los levels definen el orden de las categorías."
+
+- Class: cmd_question
+  Output: "Usa table() para ver la tabla de frecuencias del factor zona que acabas de crear."
+  CorrectAnswer: "table(zona)"
+  AnswerTests: omnitest(correctExpr='table(zona)')
+  Hint: "table(factor) cuenta cuántas veces aparece cada nivel."
+
+- Class: cmd_question
+  Output: "Usa nlevels() para saber cuántos niveles distintos tiene el factor zona."
+  CorrectAnswer: "nlevels(zona)"
+  AnswerTests: omnitest(correctVal=3)
+  Hint: "nlevels() devuelve el número de niveles de un factor."
+
+- Class: mult_question
+  Output: "¿En qué se diferencia un data frame de una matriz en R?"
+  AnswerChoices: "No hay diferencia práctica;El data frame permite tipos distintos por columna; la matriz exige el mismo tipo;La matriz es más rápida para todo tipo de análisis;El data frame solo puede tener columnas numéricas"
+  CorrectAnswer: "El data frame permite tipos distintos por columna; la matriz exige el mismo tipo"
+  AnswerTests: omnitest(correctVal='El data frame permite tipos distintos por columna; la matriz exige el mismo tipo')
+  Hint: "Un data frame puede tener una columna de texto, otra de números y otra de fechas. Una matriz no."
+
+- Class: text
+  Output: "¡Perfecto! Dominas las estructuras de datos avanzadas de R: data frames para tablas mixtas, NA para datos faltantes y factores para categorías. En la última lección aprenderás a controlar el flujo de tu programa con if/else y bucles, la familia apply y cómo escribir tus propias funciones."

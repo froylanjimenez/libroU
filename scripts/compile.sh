@@ -78,7 +78,7 @@ convert_md_to_tex() {
     log_info "Convirtiendo: $(basename $src) → $(basename $dst)"
 
     pandoc "$src" \
-      --from=markdown+tex_math_dollars+raw_tex \
+      --from=markdown+tex_math_dollars+raw_tex+gfm_auto_identifiers \
       --to=latex \
       --template="${LATEX_DIR}/pandoc_template.tex" \
       --listings \

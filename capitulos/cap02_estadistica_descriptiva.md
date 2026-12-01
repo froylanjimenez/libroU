@@ -25,21 +25,21 @@ Al finalizar este capítulo, el estudiante será capaz de:
 ## Tabla de contenidos
 
 0. [Preparación del entorno](#sección-0--preparación-del-entorno)
-1. [¿Qué es la estadística descriptiva?](#1-qué-es-la-estadística-descriptiva)
-2. [Distribución de frecuencias](#2-distribución-de-frecuencias)
-3. [Medidas de tendencia central](#3-medidas-de-tendencia-central)
-4. [Medidas de dispersión](#4-medidas-de-dispersión)
-5. [Medidas de forma](#5-medidas-de-forma)
-6. [Medidas de posición relativa](#6-medidas-de-posición-relativa)
-7. [Visualización con ggplot2](#7-visualización-con-ggplot2)
-8. [Análisis descriptivo completo](#8-análisis-descriptivo-completo)
-9. [Ejercicios prácticos](#9-ejercicios-prácticos)
+1. [¿Qué es la estadística descriptiva?](#qué-es-la-estadística-descriptiva)
+2. [Distribución de frecuencias](#distribución-de-frecuencias)
+3. [Medidas de tendencia central](#medidas-de-tendencia-central)
+4. [Medidas de dispersión](#medidas-de-dispersión)
+5. [Medidas de forma](#medidas-de-forma)
+6. [Medidas de posición relativa](#medidas-de-posición-relativa)
+7. [Visualización con ggplot2](#visualización-con-ggplot2)
+8. [Análisis descriptivo completo](#análisis-descriptivo-completo)
+9. [Ejercicios prácticos](#ejercicios-prácticos)
 
 ---
 
 ## Sección 0 — Preparación del entorno
 
-Cargamos los paquetes y datasets **una sola vez** al inicio del capítulo. El código de cada sección asume que estos objetos están disponibles en la sesión de R.
+Cargamos los paquetes y datasets *una sola vez* al inicio del capítulo. El código de cada sección asume que estos objetos están disponibles en la sesión de R.
 
 ```r
 # ============================================================
@@ -52,9 +52,11 @@ library(moments)    # skewness() y kurtosis()
 library(psych)      # describe() enriquecida
 
 # Cargar los tres datasets del proyecto
-biodiversidad <- read_csv("https://raw.githubusercontent.com/froylanjimenez/libroU/main/data/biodiversidad_sierra.csv")
-palma         <- read_csv("https://raw.githubusercontent.com/froylanjimenez/libroU/main/data/palma_cesar.csv")
-logistica     <- read_csv("https://raw.githubusercontent.com/froylanjimenez/libroU/main/data/logistica_puerto_baq.csv")
+repo <- "https://raw.githubusercontent.com/froylanjimenez/libroU/"
+repo <- paste0(repo, "main/data/")
+biodiversidad <- read_csv(paste0(repo, "biodiversidad_sierra.csv"))
+palma         <- read_csv(paste0(repo, "palma_cesar.csv"))
+logistica     <- read_csv(paste0(repo, "logistica_puerto_baq.csv"))
 
 cat("Datasets cargados:\n")
 cat(" biodiversidad:", nrow(biodiversidad), "obs\n")
@@ -463,20 +465,20 @@ La media es sensible a valores extremos (outliers). Si la distribución es asim�
 
 La **mediana** $\tilde{x}$ o $Me$ es el valor que divide la distribución en dos mitades iguales cuando los datos están ordenados de menor a mayor.
 
-- Si $n$ es **impar**: la mediana es el valor de la posición $\frac{n+1}{2}$.
-- Si $n$ es **par**: la mediana es el promedio de los valores en las posiciones $\frac{n}{2}$ y $\frac{n}{2}+1$.
+- Si $n$ es *impar*: la mediana es el valor de la posición $\frac{n+1}{2}$.
+- Si $n$ es *par*: la mediana es el promedio de los valores en las posiciones $\frac{n}{2}$ y $\frac{n}{2}+1$.
 
 $$Me = \begin{cases} x_{(m+1)} & \text{si } n = 2m+1 \text{ (impar)} \\ \dfrac{x_{(m)} + x_{(m+1)}}{2} & \text{si } n = 2m \text{ (par)} \end{cases}$$
 
-La mediana es **robusta** frente a valores atípicos; no le afectan los extremos de la distribución.
+La mediana es *robusta* frente a valores atípicos; no le afectan los extremos de la distribución.
 
 ### Moda
 
 La **moda** $Mo$ es el valor o categoría que aparece con mayor frecuencia en el conjunto de datos. Una distribución puede ser:
 
-- **Unimodal:** un solo valor de máxima frecuencia.
-- **Bimodal:** dos valores con la misma frecuencia máxima.
-- **Multimodal:** más de dos valores con frecuencias máximas iguales.
+- *Unimodal:* un solo valor de máxima frecuencia.
+- *Bimodal:* dos valores con la misma frecuencia máxima.
+- *Multimodal:* más de dos valores con frecuencias máximas iguales.
 
 Para variables continuas, la moda se identifica como la clase con mayor frecuencia en una tabla de distribución.
 
@@ -631,7 +633,7 @@ print(resumen_tendencia)
 3    Puerto Baq num_contenedores   53.200   46.500
 ```
 
-![Figura 2.1: Comparación de las cuatro medidas de tendencia central para la productividad palmera en el Cesar (ton/ha).](../figures/fig02_tendencia_central.png){ width=50% }
+![Comparación de las cuatro medidas de tendencia central para la productividad palmera en el Cesar (ton/ha).](../figures/fig02_tendencia_central.png){ width=50% }
 
 ---
 
@@ -807,7 +809,7 @@ Dentro de ±2s: 188 / 200 = 94.0 % (esperado: 95%)
 Dentro de ±3s: 199 / 200 = 99.5 % (esperado: 99.7%)
 ```
 
-![Figura 2.2: Distribución de temperatura registrada en 200 parcelas de la Sierra Nevada. Histograma con curva de densidad superpuesta y líneas de media y mediana.](../figures/fig02_dispersion_temperatura.png){ width=50% }
+![Distribución de temperatura registrada en 200 parcelas de la Sierra Nevada. Histograma con curva de densidad superpuesta y líneas de media y mediana.](../figures/fig02_dispersion_temperatura.png){ width=50% }
 
 ---
 
@@ -945,7 +947,7 @@ cat("eficiencia_porcentaje - Asimetría:", round(asim_efic, 4),
 eficiencia_porcentaje - Asimetría: -0.2341 | Curtosis: -0.6127
 ```
 
-![Figura 2.3: Distribuciones de densidad de temperatura por zona de vida en la Sierra Nevada de Santa Marta.](../figures/fig02_densidad_grupos.png){ width=50% }
+![Distribuciones de densidad de temperatura por zona de vida en la Sierra Nevada de Santa Marta.](../figures/fig02_densidad_grupos.png){ width=50% }
 
 ---
 
@@ -1163,7 +1165,7 @@ print(resumen_pos)
 3        Puerto num_contenedores   27.750   46.500   56.250
 ```
 
-![Figura 2.4: Diagrama de cajas de la productividad (ton/ha) por variedad de palma de aceite en el Cesar.](../figures/fig02_boxplot_palma.png){ width=50% }
+![Diagrama de cajas de la productividad (ton/ha) por variedad de palma de aceite en el Cesar.](../figures/fig02_boxplot_palma.png){ width=50% }
 
 ---
 
@@ -1256,7 +1258,7 @@ p1 <- ggplot(biodiversidad, aes(x = altura_msnm)) +
 print(p1)
 ```
 
-![Figura 2.5: Distribución de altitud en la Sierra Nevada de Santa Marta. Histograma con 9 clases (regla de Sturges, n=200), curva de densidad superpuesta y líneas de media (amarillo) y mediana (verde).](../figures/fig02_hist_altura.png){ width=50% }
+![Distribución de altitud en la Sierra Nevada de Santa Marta. Histograma con 9 clases (regla de Sturges, n=200), curva de densidad superpuesta y líneas de media (amarillo) y mediana (verde).](../figures/fig02_hist_altura.png){ width=50% }
 
 ### Gráfico de densidad
 
@@ -1273,7 +1275,7 @@ p2 <- ggplot(biodiversidad, aes(x = temperatura_C, fill = zona_vida, color = zon
   scale_color_brewer(palette = "Set2", name = "Zona de vida") +
   labs(
     title    = "Distribución de Temperatura por Zona de Vida",
-    subtitle = "Sierra Nevada de Santa Marta — Caribe Colombiano",
+    subtitle = "Sierra Nevada de Santa Marta — Caribe colombiano",
     x        = "Temperatura (°C)",
     y        = "Densidad de probabilidad",
     caption  = "Fuente: biodiversidad_sierra.csv"
@@ -1287,7 +1289,7 @@ p2 <- ggplot(biodiversidad, aes(x = temperatura_C, fill = zona_vida, color = zon
 print(p2)
 ```
 
-![Figura 2.6: Distribución de temperatura por zona de vida en la Sierra Nevada. Las curvas de densidad con relleno semitransparente permiten comparar las cinco zonas simultáneamente.](../figures/fig02_densidad_temp_zona.png){ width=50% }
+![Distribución de temperatura por zona de vida en la Sierra Nevada. Las curvas de densidad con relleno semitransparente permiten comparar las cinco zonas simultáneamente.](../figures/fig02_densidad_temp_zona.png){ width=50% }
 
 ### Box plots comparativos
 
@@ -1331,7 +1333,7 @@ p3 <- ggplot(palma, aes(x = variedad, y = toneladas_ha, fill = variedad)) +
 print(p3)
 ```
 
-![Figura 2.7: Boxplot comparativo de productividad por variedad de palma (Cesar). Los puntos rojos son outliers según el criterio de Tukey; los puntos individuales con jitter muestran la distribución completa.](../figures/fig02_boxplot_palma_variedad.png){ width=50% }
+![Boxplot comparativo de productividad por variedad de palma (Cesar). Los puntos rojos son outliers según el criterio de Tukey; los puntos individuales con jitter muestran la distribución completa.](../figures/fig02_boxplot_palma_variedad.png){ width=50% }
 
 ### Gráfico de barras para variables categóricas
 
@@ -1376,7 +1378,7 @@ p4 <- ggplot(freq_carga, aes(x = tipo_carga, y = n, fill = tipo_carga)) +
 print(p4)
 ```
 
-![Figura 2.8: Frecuencia de operaciones por tipo de carga en el Puerto de Barranquilla (n=100). Las etiquetas muestran el porcentaje correspondiente.](../figures/fig02_barras_tipo_carga.png){ width=50% }
+![Frecuencia de operaciones por tipo de carga en el Puerto de Barranquilla (n=100). Las etiquetas muestran el porcentaje correspondiente.](../figures/fig02_barras_tipo_carga.png){ width=50% }
 
 ### Diagrama de dispersión
 
@@ -1413,7 +1415,7 @@ p5 <- ggplot(palma, aes(x = fertilizante_kg, y = toneladas_ha, color = variedad)
 print(p5)
 ```
 
-![Figura 2.9: Relación entre fertilización y productividad de palma en el Cesar. Cada color representa una variedad; las líneas muestran la tendencia lineal con banda de confianza al 95%.](../figures/fig02_dispersion_fertilizante.png){ width=50% }
+![Relación entre fertilización y productividad de palma en el Cesar. Cada color representa una variedad; las líneas muestran la tendencia lineal con banda de confianza al 95%.](../figures/fig02_dispersion_fertilizante.png){ width=50% }
 
 ```r
 # ============================================================
@@ -1445,13 +1447,13 @@ p6 <- ggplot(logistica, aes(x = tiempo_carga_horas, y = eficiencia_porcentaje)) 
 print(p6)
 ```
 
-![Figura 2.10: Eficiencia vs tiempo de carga por tipo de mercancía en el Puerto de Barranquilla. El tamaño del punto indica el número de contenedores; el color indica nivel de eficiencia.](../figures/fig02_dispersion_eficiencia.png){ width=50% }
+![Eficiencia vs tiempo de carga por tipo de mercancía en el Puerto de Barranquilla. El tamaño del punto indica el número de contenedores; el color indica nivel de eficiencia.](../figures/fig02_dispersion_eficiencia.png){ width=50% }
 
 ---
 
 ## Análisis descriptivo completo
 
-Un **análisis descriptivo completo** integra todas las medidas anteriores en un flujo estructurado: cargar datos, limpiar, describir numéricamente y visualizar.
+Un *análisis descriptivo completo* integra todas las medidas anteriores en un flujo estructurado: cargar datos, limpiar, describir numéricamente y visualizar.
 
 ### Función `summary()` y `describe()` de `psych`
 
@@ -1770,7 +1772,7 @@ print(reporte_carga)
 
 ## Ejercicios prácticos
 
-Los siguientes ejercicios están diseñados para consolidar los conceptos del capítulo en el contexto económico, ambiental y logístico del Caribe Colombiano. Se recomienda resolverlos en RStudio después de haber cargado los tres datasets del proyecto.
+Los siguientes ejercicios están diseñados para consolidar los conceptos del capítulo en el contexto económico, ambiental y logístico del Caribe colombiano. Asegúrate de tener cargados los tres datasets (`biodiversidad`, `palma`, `logistica`) al inicio de tu sesión de R antes de comenzar.
 
 ---
 
@@ -1793,6 +1795,38 @@ Verifica tus cálculos implementándolo en R con `cut()` y `table()`.
 **c)** Crea un histograma de `temperatura_C` coloreado por `zona_vida` con `ggplot2`. Guárdalo en `output/ej1_temperatura_zonav.png`.
 
 **Pista:** Usa `geom_histogram()` con `facet_wrap(~ zona_vida)` para ver la distribución en cada zona de vida.
+
+```r
+# ── Inicio de solución — literales a) y c) ──────────────────────────────────
+
+# a) Tabla de distribución de frecuencias con regla de Sturges
+k <- round(1 + 3.322 * log10(nrow(biodiversidad)))   # Número de clases
+amplitud <- diff(range(biodiversidad$humedad_relativa)) / k
+
+cat("Clases (k) según Sturges:", k, "\n")
+cat("Amplitud de clase (c):", round(amplitud, 2), "\n")
+
+# Crear intervalos y tabla
+intervalos <- cut(biodiversidad$humedad_relativa, breaks = k)
+tabla_freq  <- table(intervalos)
+freq_rel    <- prop.table(tabla_freq)
+print(cbind(
+  Frecuencia_abs  = as.integer(tabla_freq),
+  Frecuencia_rel  = round(as.numeric(freq_rel), 4),
+  Frecuencia_acum = cumsum(as.integer(tabla_freq))
+))
+
+# c) Histograma de temperatura_C por zona de vida
+library(ggplot2)
+ggplot(biodiversidad, aes(x = temperatura_C, fill = zona_vida)) +
+  geom_histogram(bins = 20, color = "white", alpha = 0.8) +
+  facet_wrap(~ zona_vida, ncol = 3) +
+  labs(title = "Distribución de temperatura por zona de vida",
+       subtitle = "Sierra Nevada de Santa Marta",
+       x = "Temperatura (°C)", y = "Frecuencia") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
 
 ---
 
@@ -1837,6 +1871,31 @@ En R: `cor(logistica$num_contenedores, logistica$tiempo_carga_horas)`.
 
 Crea un diagrama de dispersión con línea de tendencia, coloreado por `tipo_carga`.
 
+```r
+# ── Inicio de solución — literal c) ─────────────────────────────────────────
+
+# c) Correlación de Pearson y diagrama de dispersión
+r_pearson <- cor(logistica$num_contenedores,
+                 logistica$tiempo_carga_horas,
+                 use = "complete.obs")
+cat("Correlación de Pearson r =", round(r_pearson, 4), "\n")
+
+library(ggplot2)
+ggplot(logistica, aes(x = num_contenedores,
+                      y = tiempo_carga_horas,
+                      color = tipo_carga)) +
+  geom_point(alpha = 0.7, size = 2) +
+  geom_smooth(method = "lm", se = TRUE, aes(group = 1),
+              color = "black", linewidth = 0.8) +
+  labs(title = paste0("Contenedores vs Tiempo de carga (r = ",
+                      round(r_pearson, 3), ")"),
+       subtitle = "Puerto de Barranquilla",
+       x = "Número de contenedores",
+       y = "Tiempo de carga (horas)",
+       color = "Tipo de carga") +
+  theme_minimal()
+```
+
 ---
 
 ### Ejercicio 4: Análisis comparativo multivariable
@@ -1870,7 +1929,7 @@ qqline(biodiversidad$z_altura, col = "red", lwd = 2)
 
 ### Ejercicio 5: Reporte descriptivo profesional
 
-En el contexto de un estudio de competitividad agropecuaria y logística del Caribe Colombiano, elabora un reporte descriptivo completo que integre los hallazgos de los tres datasets.
+En el contexto de un estudio de competitividad agropecuaria y logística del Caribe colombiano, elabora un reporte descriptivo completo que integre los hallazgos de los tres datasets.
 
 **a)** Usando `dplyr`, crea una tabla resumen con las siguientes estadísticas para cada dataset:
 
@@ -1885,17 +1944,85 @@ En el contexto de un estudio de competitividad agropecuaria y logística del Car
 - Fila 2: box plots de las mismas variables agrupados por su variable categórica principal
 
 ```r
-library(patchwork)  # Combinar gráficos ggplot2
-# (p1 | p2 | p3) / (p4 | p5 | p6)   — sintaxis de patchwork
+# ── Inicio de solución — literales a) y b) ──────────────────────────────────
+
+# a) Tabla resumen con dplyr
+library(dplyr)
+library(moments)   # Para skewness() y kurtosis()
+
+resumen_cap2 <- bind_rows(
+  biodiversidad |>
+    summarise(Dataset = "Biodiversidad", Variable = "altura_msnm",
+              n = n(), media = mean(altura_msnm), Me = median(altura_msnm),
+              s = sd(altura_msnm),
+              CV = round(sd(altura_msnm)/mean(altura_msnm)*100, 2),
+              g1 = round(skewness(altura_msnm), 3),
+              g2 = round(kurtosis(altura_msnm), 3)),
+  palma |>
+    summarise(Dataset = "Palma Cesar", Variable = "toneladas_ha",
+              n = n(), media = mean(toneladas_ha), Me = median(toneladas_ha),
+              s = sd(toneladas_ha),
+              CV = round(sd(toneladas_ha)/mean(toneladas_ha)*100, 2),
+              g1 = round(skewness(toneladas_ha), 3),
+              g2 = round(kurtosis(toneladas_ha), 3)),
+  logistica |>
+    summarise(Dataset = "Puerto Baq", Variable = "eficiencia_porcentaje",
+              n = n(), media = mean(eficiencia_porcentaje),
+              Me = median(eficiencia_porcentaje),
+              s = sd(eficiencia_porcentaje),
+              CV = round(sd(eficiencia_porcentaje)/mean(eficiencia_porcentaje)*100, 2),
+              g1 = round(skewness(eficiencia_porcentaje), 3),
+              g2 = round(kurtosis(eficiencia_porcentaje), 3))
+)
+print(resumen_cap2)
+
+# b) Panel 2x3 con patchwork
+library(ggplot2)
+library(patchwork)
+
+p1 <- ggplot(biodiversidad, aes(x = altura_msnm)) +
+  geom_histogram(fill = "steelblue", color = "white", bins = 15) +
+  labs(title = "Altitud — Sierra Nevada", x = "m.s.n.m.", y = "Frecuencia") +
+  theme_minimal()
+
+p2 <- ggplot(palma, aes(x = toneladas_ha)) +
+  geom_histogram(fill = "forestgreen", color = "white", bins = 15) +
+  labs(title = "Rendimiento — Palma", x = "ton/ha", y = "") +
+  theme_minimal()
+
+p3 <- ggplot(logistica, aes(x = eficiencia_porcentaje)) +
+  geom_histogram(fill = "darkorange", color = "white", bins = 15) +
+  labs(title = "Eficiencia — Puerto", x = "%", y = "") +
+  theme_minimal()
+
+p4 <- ggplot(biodiversidad, aes(x = zona_vida, y = altura_msnm,
+                                 fill = zona_vida)) +
+  geom_boxplot(show.legend = FALSE) +
+  labs(x = "Zona de vida", y = "m.s.n.m.") + theme_minimal() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+
+p5 <- ggplot(palma, aes(x = municipio, y = toneladas_ha,
+                         fill = municipio)) +
+  geom_boxplot(show.legend = FALSE) +
+  labs(x = "Municipio", y = "ton/ha") + theme_minimal() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+
+p6 <- ggplot(logistica, aes(x = tipo_carga, y = eficiencia_porcentaje,
+                              fill = tipo_carga)) +
+  geom_boxplot(show.legend = FALSE) +
+  labs(x = "Tipo de carga", y = "%") + theme_minimal() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+
+(p1 | p2 | p3) / (p4 | p5 | p6)
 ```
 
-**c)** Redacta un párrafo (100-150 palabras) interpretando los resultados desde la perspectiva del desarrollo regional del Caribe Colombiano. Considera: ¿Son homogéneas las zonas de biodiversidad? ¿Existe alta variabilidad en la productividad de palma? ¿Es consistente la eficiencia del puerto? Apoya cada afirmación con un estadístico concreto ($CV$, $g_1$, $IQR$, etc.).
+**c)** Redacta un párrafo (100-150 palabras) interpretando los resultados desde la perspectiva del desarrollo regional del Caribe colombiano. Considera: ¿Son homogéneas las zonas de biodiversidad? ¿Existe alta variabilidad en la productividad de palma? ¿Es consistente la eficiencia del puerto? Apoya cada afirmación con un estadístico concreto ($CV$, $g_1$, $IQR$, etc.).
 
 ---
 
 ## Resumen del capítulo
 
-En este capítulo desarrollamos el núcleo de la estadística descriptiva aplicada al contexto del Caribe Colombiano:
+En este capítulo desarrollamos el núcleo de la estadística descriptiva aplicada al contexto del Caribe colombiano:
 
 - **Conceptos fundamentales:** distinción entre estadística descriptiva e inferencial, población vs. muestra ($\mu$ vs. $\bar{x}$, $\sigma$ vs. $s$), tipos de variables y escalas de medición.
 - **Distribución de frecuencias:** construcción de tablas con `table()`, `prop.table()` y `cut()`; regla de Sturges ($k = 1 + 3.322 \cdot \log_{10}(n)$) para determinar el número de clases.
@@ -1949,7 +2076,7 @@ En este capítulo desarrollamos el núcleo de la estadística descriptiva aplica
 
 ### Una limitación importante
 
-La estadística descriptiva *describe* lo que ocurrió en tu muestra. No permite concluir si las diferencias observadas entre grupos (por ejemplo, la temperatura media en el Páramo vs. el Bosque Seco) son **reales en la población** o simplemente producto del azar muestral. Para eso necesitas inferencia.
+La estadística descriptiva *describe* lo que ocurrió en tu muestra. No permite concluir si las diferencias observadas entre grupos (por ejemplo, la temperatura media en el Páramo vs. el Bosque Seco) son reales en la población o simplemente producto del azar muestral. Para eso necesitas inferencia.
 
 ### La pregunta que motivará el Capítulo 3
 
@@ -1968,6 +2095,18 @@ Responde sin ejecutar código. Son preguntas de razonamiento estadístico:
 3. **Sobre histogramas:** Un histograma de edades de una población muestra una distribución bimodal (dos picos). ¿Qué interpretación sustantiva podría tener este patrón? ¿Qué harías antes de calcular la media?
 
 4. **Sobre correlación:** Encuentras r = 0.85 entre el número de hospitales en una ciudad y el número de muertes anuales. ¿Qué conclusión **no** puedes sacar de este resultado? ¿Qué explicación alternativa propondrías?
+
+---
+
+## Referencias
+
+- Agresti, A., & Franklin, C. (2013). *Statistics: The Art and Science of Learning from Data* (3rd ed.). Pearson.
+- Fedepalma (2022). *Anuario Estadístico: La agroindustria de la palma de aceite en Colombia*. Federación Nacional de Cultivadores de Palma de Aceite.
+- Instituto de Hidrología, Meteorología y Estudios Ambientales — IDEAM (2023). *Atlas Climatológico de Colombia*.
+- R Core Team (2024). *R: A Language and Environment for Statistical Computing*. R Foundation for Statistical Computing, Viena, Austria.
+- Tukey, J. W. (1977). *Exploratory Data Analysis*. Addison-Wesley.
+- Wickham, H. (2016). *ggplot2: Elegant Graphics for Data Analysis* (2nd ed.). Springer.
+- Wickham, H., Çetinkaya-Rundel, M., & Grolemund, G. (2023). *R for Data Science* (2nd ed.). O'Reilly.
 
 ---
 

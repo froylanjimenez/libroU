@@ -33,7 +33,7 @@ Al finalizar este capítulo, el estudiante será capaz de:
 
 ## Sección 0 — Preparación del entorno
 
-Cargamos las librerías y los tres datasets del proyecto **una sola vez** aquí, antes de comenzar. El código de las secciones siguientes asume que estos objetos ya están disponibles en la sesión de R. Si es la primera vez que abres este libro y aún no tienes R instalado, ve a la [sección Instalación del entorno](#instalación-del-entorno) y regresa aquí antes de ejecutar cualquier bloque de código.
+Cargamos las librerías y los tres datasets del proyecto *una sola vez* aquí, antes de comenzar. El código de las secciones siguientes asume que estos objetos ya están disponibles en la sesión de R. Si es la primera vez que abres este libro y aún no tienes R instalado, ve a la [sección Instalación del entorno](#instalación-del-entorno) y regresa aquí antes de ejecutar cualquier bloque de código.
 
 ```r
 # ============================================================
@@ -44,9 +44,11 @@ Cargamos las librerías y los tres datasets del proyecto **una sola vez** aquí,
 library(tidyverse)   # dplyr, ggplot2, readr, tibble, etc.
 
 # Cargar los tres datasets del proyecto
-biodiversidad <- read_csv("https://raw.githubusercontent.com/froylanjimenez/libroU/main/data/biodiversidad_sierra.csv")
-palma         <- read_csv("https://raw.githubusercontent.com/froylanjimenez/libroU/main/data/palma_cesar.csv")
-logistica     <- read_csv("https://raw.githubusercontent.com/froylanjimenez/libroU/main/data/logistica_puerto_baq.csv")
+repo <- "https://raw.githubusercontent.com/froylanjimenez/libroU/"
+repo <- paste0(repo, "main/data/")
+biodiversidad <- read_csv(paste0(repo, "biodiversidad_sierra.csv"))
+palma         <- read_csv(paste0(repo, "palma_cesar.csv"))
+logistica     <- read_csv(paste0(repo, "logistica_puerto_baq.csv"))
 
 cat("Datasets cargados:\n")
 cat(" biodiversidad:", nrow(biodiversidad), "obs\n")
@@ -88,6 +90,7 @@ La siguiente tabla resume las diferencias más relevantes para un estudiante o i
 | Integración LaTeX/PDF | Nativa | Mediante Jupyter | No | No |
 
 R no es simplemente un lenguaje de programación: es un **ecosistema estadístico**. Cada función, cada paquete, fue diseñado pensando en el análisis de datos. Donde otros lenguajes añaden estadística, R *es* estadística. A lo largo de este libro aprenderás a usarlo para analizar datos reales del Caribe colombiano: biodiversidad en la Sierra Nevada de Santa Marta, productividad de palma de aceite en el Cesar, y eficiencia operacional en el Puerto de Barranquilla.
+
 
 ### El ecosistema Tidyverse
 
@@ -141,6 +144,7 @@ Cuando ejecutes esta línea, R cargará los ocho paquetes de una vez. A lo largo
 Descargar el instalador desde [https://cran.r-project.org](https://cran.r-project.org) y ejecutarlo con opciones por defecto.
 
 **Ubuntu / Debian Linux:**
+
 ```bash
 # Agregar repositorio oficial CRAN
 sudo apt update
@@ -151,6 +155,7 @@ R --version
 ```
 
 **Fedora / RHEL / Rocky Linux:**
+
 ```bash
 sudo dnf install R
 ```
@@ -340,13 +345,13 @@ Nota que `as.integer(3.9)` devuelve 3, no 4: trunca hacia abajo, no redondea. Es
 
 ## Tipos de objetos en R
 
-![Figura 1.1: Jerarquía de estructuras de datos en R, de menor a mayor complejidad: vector atómico → matriz → data frame / lista.](../figures/fig01_01_jerarquia_r.png){ width=50% }
+![Jerarquía de estructuras de datos en R, de menor a mayor complejidad: vector atómico → matriz → data frame / lista.](../figures/fig01_01_jerarquia_r.png){ width=50% }
 
 ### Vectores
 
 Un vector en R es análogo a una columna de una tabla de Excel: es una secuencia ordenada de valores del mismo tipo. Si tienes diez mediciones de temperatura, esas diez temperaturas forman un vector. Si tienes los nombres de ocho municipios del Caribe, esos nombres forman un vector de caracteres. La clave es que todos los elementos de un vector deben ser del mismo tipo; si mezclas un número con un texto, R convierte todo a texto automáticamente (lo llama "coerción").
 
-El vector es la estructura fundamental de R. **Todo en R es un vector**: un escalar (un número solo) es simplemente un vector de longitud 1. Esto explica el `[1]` que aparece en todos los resultados que hemos visto hasta ahora.
+El vector es la estructura fundamental de R. *Todo en R es un vector*: un escalar (un número solo) es simplemente un vector de longitud 1. Esto explica el `[1]` que aparece en todos los resultados que hemos visto hasta ahora.
 
 ```r
 # Crear vectores con c() — "combine" o "concatenate"
@@ -438,7 +443,7 @@ Estos siete valores cuentan la historia climática de la Sierra Nevada de abajo 
 
 ### Matrices
 
-Una matriz es un vector bidimensional donde **todos los elementos son del mismo tipo**. Puedes pensar en ella como una tabla de Excel en la que todas las celdas son números: tiene filas y columnas, y se accede a cada celda mediante dos índices (fila, columna). En estadística, las matrices son el lenguaje nativo del álgebra lineal: los coeficientes de una regresión, las correlaciones entre variables, los datos de covarianza — todo se expresa en forma matricial.
+Una matriz es un vector bidimensional donde *todos los elementos son del mismo tipo*. Puedes pensar en ella como una tabla de Excel en la que todas las celdas son números: tiene filas y columnas, y se accede a cada celda mediante dos índices (fila, columna). En estadística, las matrices son el lenguaje nativo del álgebra lineal: los coeficientes de una regresión, las correlaciones entre variables, los datos de covarianza — todo se expresa en forma matricial.
 
 Para el análisis de biodiversidad en la Sierra Nevada, podríamos organizar los datos de cuatro parcelas en una matriz donde cada fila es una parcela y cada columna es una variable ambiental. Esto nos permite aplicar operaciones matriciales a todo el conjunto de datos simultáneamente.
 
@@ -497,7 +502,7 @@ La inversa de una matriz $A$ es la matriz $A^{-1}$ tal que $A \cdot A^{-1} = I$ 
 
 ### Data Frames
 
-El data frame es **la estructura central del análisis estadístico en R**. Imagínalo como una tabla de Excel con superpoderes: tiene filas (observaciones) y columnas (variables), pero a diferencia de una matriz, cada columna puede ser de un tipo diferente. En un dataset de biodiversidad, la columna `especie` es texto, la columna `altura_msnm` es número, la columna `zona_vida` es un factor ordenado y la columna `fecha_muestreo` es una fecha. Un data frame almacena todo esto de forma coherente.
+El data frame es *la estructura central del análisis estadístico en R*. Imagínalo como una tabla de Excel con superpoderes: tiene filas (observaciones) y columnas (variables), pero a diferencia de una matriz, cada columna puede ser de un tipo diferente. En un dataset de biodiversidad, la columna `especie` es texto, la columna `altura_msnm` es número, la columna `zona_vida` es un factor ordenado y la columna `fecha_muestreo` es una fecha. Un data frame almacena todo esto de forma coherente.
 
 El data frame es el objeto que recibirás cuando leas un archivo CSV, el que devolverán las funciones de importación del Tidyverse, y el que pasarás a casi todas las funciones estadísticas del libro. Dominar su manejo es dominar R para análisis de datos.
 
@@ -694,7 +699,9 @@ tamano[1] < tamano[2]   # ¿Mediana < Grande?
 
 ```r
 # En los datos de palma del Cesar
-palma <- read_csv("https://raw.githubusercontent.com/froylanjimenez/libroU/main/data/palma_cesar.csv")
+repo <- "https://raw.githubusercontent.com/froylanjimenez/libroU/"
+repo <- paste0(repo, "main/data/")
+palma <- read_csv(paste0(repo, "palma_cesar.csv"))
 
 palma$variedad <- factor(palma$variedad,
                          levels = c("Dura", "Tenera", "Hibrido OxG"))
@@ -711,7 +718,7 @@ Las variedades de palma de aceite cultivadas en el Cesar tienen diferencias impo
 
 ### Listas
 
-Las listas son el contenedor más flexible de R: pueden almacenar objetos de **cualquier tipo y tamaño** en el mismo objeto. Una lista puede contener un número, un vector, un data frame y otra lista, todo al mismo tiempo. Pueden parecer caóticas, pero tienen una razón de ser fundamental: **los modelos estadísticos en R devuelven listas**.
+Las listas son el contenedor más flexible de R: pueden almacenar objetos de *cualquier tipo y tamaño* en el mismo objeto. Una lista puede contener un número, un vector, un data frame y otra lista, todo al mismo tiempo. Pueden parecer caóticas, pero tienen una razón de ser fundamental: *los modelos estadísticos en R devuelven listas*.
 
 Cuando calculas una regresión lineal con `lm()`, el resultado es una lista con más de doce elementos: los coeficientes, los residuos, los valores ajustados, información sobre el modelo, y más. Saber navegar listas es saber extraer resultados de los modelos. Empecemos con un ejemplo concreto: la información de la estación meteorológica de Minca, un pueblo a 650 metros de altitud en el piedemonte de la Sierra Nevada, famoso entre los observadores de aves y los amantes del café de origen.
 
@@ -920,7 +927,7 @@ cat("Se necesitaron", intentos, "intentos para obtener muestra >= 20\n")
 Se necesitaron 3 intentos para obtener muestra >= 20
 ```
 
-**Nota importante:** En R, los bucles son relativamente lentos comparados con operaciones vectorizadas. Para calcular estadísticos por grupo, es mucho más eficiente usar `tapply()` o `dplyr::summarise()` que un bucle `for`:
+**Nota importante:** En R, los bucles son relativamente lentos comparados con operaciones vectorizadas. Para calcular estadísticos por grupo, es *mucho* más eficiente usar `tapply()` o `dplyr::summarise()` que un bucle `for`:
 
 ```r
 # Equivalente vectorizado: mucho más eficiente que un bucle
@@ -1036,7 +1043,7 @@ nombre_funcion <- function(argumento1, argumento2, argumento_con_default = valor
 
 ### Principios de buenas funciones
 
-Una función debe hacer **una sola cosa** y hacerla bien. Debe tener:
+Una función debe hacer *una sola cosa* y hacerla bien. Debe tener:
 - Nombre descriptivo en `snake_case` (palabras en minúsculas separadas por guión bajo)
 - Argumentos con nombres claros y auto-explicativos
 - Valores por defecto para parámetros opcionales (evita errores cuando el usuario olvida un argumento)
@@ -1253,7 +1260,9 @@ rm(list = ls())       # limpiar el entorno antes de empezar
 library(tidyverse)
 
 # Cargar dataset de biodiversidad
-biodiversidad <- read_csv("https://raw.githubusercontent.com/froylanjimenez/libroU/main/data/biodiversidad_sierra.csv")
+repo <- "https://raw.githubusercontent.com/froylanjimenez/libroU/"
+repo <- paste0(repo, "main/data/")
+biodiversidad <- read_csv(paste0(repo, "biodiversidad_sierra.csv"))
 
 # ── 1. Estructura y calidad de datos ──────────────────────────────────────────
 cat("=== ESTRUCTURA DEL DATASET ===\n")
@@ -1352,14 +1361,16 @@ grafico_dispersion <- ggplot(biodiversidad,
 print(grafico_dispersion)
 ```
 
-![Figura 1.2: Gradiente térmico altitudinal de la Sierra Nevada de Santa Marta. Los puntos representan las 200 parcelas coloreadas por zona de vida; la línea punteada es la regresión lineal global.](../figures/fig01_02_gradiente_termico.png){ width=50% }
+![Gradiente térmico altitudinal de la Sierra Nevada de Santa Marta. Los puntos representan las 200 parcelas coloreadas por zona de vida; la línea punteada es la regresión lineal global.](../figures/fig01_02_gradiente_termico.png){ width=50% }
 
 ### Análisis de productividad palmera en el Cesar
 
 El Cesar es el segundo departamento productor de palma de aceite de Colombia. Los municipios de Codazzi, La Paz, Becerril y El Copey concentran la mayor parte de las plantaciones. El dataset `palma_cesar.csv` registra la productividad en toneladas de fruto fresco por hectárea (ton/ha) de fincas de tres variedades.
 
 ```r
-palma <- read_csv("https://raw.githubusercontent.com/froylanjimenez/libroU/main/data/palma_cesar.csv")
+repo <- "https://raw.githubusercontent.com/froylanjimenez/libroU/"
+repo <- paste0(repo, "main/data/")
+palma <- read_csv(paste0(repo, "palma_cesar.csv"))
 
 # Clasificar productividad según estándares de Fedepalma
 palma$categoria_productividad <- ifelse(
@@ -1404,7 +1415,9 @@ El municipio de El Copey lidera la productividad con 22.3 ton/ha, por encima del
 El Puerto de Barranquilla es el único puerto fluviomarítimo de Colombia y el más importante del Caribe colombiano. Maneja carga contenerizada, gráneles sólidos y líquidos, y materiales de construcción. La eficiencia operacional (porcentaje de tiempo productivo sobre tiempo total de operación) es el indicador clave para los operadores portuarios.
 
 ```r
-logistica <- read_csv("https://raw.githubusercontent.com/froylanjimenez/libroU/main/data/logistica_puerto_baq.csv")
+repo <- "https://raw.githubusercontent.com/froylanjimenez/libroU/"
+repo <- paste0(repo, "main/data/")
+logistica <- read_csv(paste0(repo, "logistica_puerto_baq.csv"))
 logistica$fecha <- as.Date(logistica$fecha)
 
 # Función personalizada para clasificar nivel de eficiencia
@@ -1445,7 +1458,7 @@ La tabla muestra la eficiencia mensual desglosada por tipo de carga. El manejo d
 
 ## Ejercicios prácticos
 
-Los ejercicios utilizan los datasets del proyecto. Se recomienda resolver cada uno en un script R independiente dentro de la carpeta `scripts/`.
+Los ejercicios utilizan los datasets del proyecto. Asegúrate de tener cargados los tres datasets (`biodiversidad`, `palma`, `logistica`) al inicio de tu sesión de R antes de comenzar.
 
 ---
 
@@ -1538,6 +1551,33 @@ c) Usando `lapply()`, calcula la media de todas las columnas numéricas de cada 
 
 d) ¿Cuál es la variable numérica con mayor coeficiente de variación $CV = (s/\bar{x}) \times 100$ entre todos los datasets?
 
+```r
+# ── Inicio de solución — literales a) y c) ──────────────────────────────────
+
+# a) Lista con los tres datasets
+datasets <- list(
+  biodiversidad = biodiversidad,
+  palma         = palma,
+  logistica     = logistica
+)
+
+# b) Bucle for — inspección de cada dataset
+for (nombre in names(datasets)) {
+  df <- datasets[[nombre]]
+  cat("Dataset:", nombre,
+      "| filas:", nrow(df),
+      "| columnas:", ncol(df), "\n")
+  cat("  Variables:", paste(names(df), collapse = ", "), "\n\n")
+}
+
+# c) Media de columnas numéricas con lapply()
+medias_lista <- lapply(datasets, function(df) {
+  cols_num <- df[ , sapply(df, is.numeric)]   # Seleccionar solo numéricas
+  sapply(cols_num, mean, na.rm = TRUE)         # Media de cada columna
+})
+print(medias_lista)
+```
+
 ---
 
 ### Ejercicio 4 — Data frames y dplyr
@@ -1582,6 +1622,64 @@ Las fórmulas a implementar son:
 
 $$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i \qquad s = \sqrt{\frac{\sum_{i=1}^{n}(x_i - \bar{x})^2}{n-1}} \qquad CV = \frac{s}{\bar{x}} \times 100$$
 
+```r
+# ── Inicio de solución — literales a) y c) ──────────────────────────────────
+
+resumen_estadistico <- function(datos, variable, grupo = NULL, verbose = FALSE) {
+
+  # a) Validar que la variable existe y es numérica
+  if (!variable %in% names(datos))
+    stop("La variable '", variable, "' no existe en el data frame.")
+  if (!is.numeric(datos[[variable]]))
+    stop("La variable '", variable, "' no es numérica.")
+
+  # Función interna: calcula estadísticos de un vector numérico
+  calcular <- function(x) {
+    x <- x[!is.na(x)]
+    media <- mean(x)
+    list(
+      n      = length(x),
+      media  = round(media, 3),
+      Me     = round(median(x), 3),
+      s      = round(sd(x), 3),
+      CV     = round(sd(x) / media * 100, 2),
+      minimo = round(min(x), 3),
+      maximo = round(max(x), 3),
+      IQR    = round(IQR(x), 3)
+    )
+  }
+
+  # c) Con grupo: aplicar calcular() a cada nivel
+  if (!is.null(grupo)) {
+    if (!grupo %in% names(datos))
+      stop("El grupo '", grupo, "' no existe en el data frame.")
+    niveles <- split(datos[[variable]], datos[[grupo]])
+    resultado <- lapply(niveles, calcular)
+    if (verbose) {
+      for (niv in names(resultado)) {
+        r <- resultado[[niv]]
+        cat("Grupo:", niv, "| n =", r$n,
+            "| x̄ =", r$media, "| s =", r$s,
+            "| CV =", r$CV, "%\n")
+      }
+    }
+    return(invisible(resultado))
+  }
+
+  # b) Sin grupo
+  resultado <- calcular(datos[[variable]])
+  if (verbose) {
+    cat("Variable:", variable, "\n")
+    cat("  n =", resultado$n, "| x̄ =", resultado$media,
+        "| Me =", resultado$Me, "| s =", resultado$s,
+        "| CV =", resultado$CV, "%\n")
+    cat("  Mín =", resultado$minimo, "| Máx =", resultado$maximo,
+        "| IQR =", resultado$IQR, "\n")
+  }
+  invisible(resultado)
+}
+```
+
 **Ejemplo de uso esperado:**
 
 ```r
@@ -1620,10 +1718,10 @@ Ya puedes cargar y manipular los datos de biodiversidad de la Sierra Nevada. Aho
 
 ## Referencias
 
-- Ihaka, R., & Gentleman, R. (1996). R: A language for data analysis and graphics. *Journal of Computational and Graphical Statistics*, 5(3), 299-314.
+- Ihaka, R., & Gentleman, R. (1996). R: A language for data analysis and graphics. *Journal of Computational and Graphical Statistics*, 5(3), 299–314.
 - Wickham, H., et al. (2019). Welcome to the Tidyverse. *Journal of Open Source Software*, 4(43), 1686.
 - Holdridge, L. R. (1967). *Life Zone Ecology*. Tropical Science Center, San José.
 - Fedepalma (2022). *Anuario Estadístico: La agroindustria de la palma de aceite en Colombia*. Federación Nacional de Cultivadores de Palma de Aceite.
-- R Core Team (2024). *R: A Language and Environment for Statistical Computing*. R Foundation for Statistical Computing, Vienna, Austria.
+- R Core Team (2024). *R: A Language and Environment for Statistical Computing*. R Foundation for Statistical Computing, Viena, Austria.
 
 ---

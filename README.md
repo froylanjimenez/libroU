@@ -1,129 +1,81 @@
-# Estadística con R: Fundamentos y Aplicaciones
+# Introducción al Lenguaje de Programación Estadístico
 
-> Un libro práctico de estadística aplicada usando el lenguaje R, diseñado para estudiantes y profesionales que buscan dominar el análisis de datos desde los fundamentos hasta técnicas avanzadas.
+**Aplicado a Estadística Descriptiva e Inferencial**
 
----
+Liliana Margarita Vitola Garrido · Froylan José Jiménez Sánchez
+Universidad de Sucre · Primera edición 2026
 
-## Contenido
-
-| Capítulo | Tema | Estado |
-|----------|------|--------|
-| 1 | Estadística Descriptiva | En desarrollo |
-| 2 | Probabilidad y Distribuciones | Pendiente |
-| 3 | Inferencia Estadística | Pendiente |
-| 4 | Regresión y Modelos | Pendiente |
+> **¿Por dónde empiezo?** Lea la [Guía de uso del libro (PDF)](guias/Guia_de_uso_del_libro.pdf). Explica qué material trae cada capítulo y enlaza cada archivo.
 
 ---
 
-## Estructura del Repositorio
+## Descargas rápidas
 
+| Recurso | Enlace |
+|---|---|
+| Libro completo (PDF, 324 págs.) | [Introduccion_Lenguaje_Estadistico_libro_completo.pdf](libro/Introduccion_Lenguaje_Estadistico_libro_completo.pdf) |
+| Guía de uso | [Guia_de_uso_del_libro.pdf](guias/Guia_de_uso_del_libro.pdf) |
+| Todo el repositorio (ZIP) | [libroU-main.zip](https://github.com/froylanjimenez/libroU/archive/refs/heads/main.zip) |
+
+## Material por capítulo
+
+| Capítulo | PDF | Texto y código | Diapositivas | Scripts R |
+|---|---|---|---|---|
+| 1. Introducción a R | [PDF](libro/capitulos/Cap01_Introduccion_a_R.pdf) | [cap01](capitulos/cap01_introduccion_r.md) | [Parte 1](diapositivas/slides_cap01_parte1.pdf) · [Parte 2](diapositivas/slides_cap01_parte2.pdf) | [graficos_cap1.R](scripts/graficos_cap1.R) · [curso swirl](swirl_course/) |
+| 2. Estadística descriptiva | [PDF](libro/capitulos/Cap02_Estadistica_Descriptiva.pdf) | [cap02](capitulos/cap02_estadistica_descriptiva.md) | [Parte 1](diapositivas/slides_cap02_parte1.pdf) · [Parte 2](diapositivas/slides_cap02_parte2.pdf) | [graficos_cap2.R](scripts/graficos_cap2.R) |
+| 3. Inferencia estadística | [PDF](libro/capitulos/Cap03_Inferencia_Estadistica.pdf) | [cap03](capitulos/cap03_inferencia_estadistica.md) | [Parte 1](diapositivas/slides_cap03_parte1.pdf) · [Parte 2](diapositivas/slides_cap03_parte2.pdf) | [graficos_cap3.R](scripts/graficos_cap3.R) |
+| 4. Regresión y modelos | [PDF](libro/capitulos/Cap04_Regresion_y_Modelos.pdf) | [cap04](capitulos/cap04_regresion_modelos.md) | (sin diapositivas) | [cap04_modelo_multiple_palma.R](scripts/cap04_modelo_multiple_palma.R) · [graficos_cap4.R](scripts/graficos_cap4.R) |
+| Apéndices | [PDF](libro/capitulos/Apendices_Tablas_Referencias_Glosario.pdf) | [Bibliografía](capitulos/apendice_bibliografia.md) · [Glosario](capitulos/apendice_glosario.md) | | |
+
+## Bases de datos
+
+| Archivo | Registros | Variables |
+|---|---|---|
+| [biodiversidad_sierra.csv](data/biodiversidad_sierra.csv) | 200 | especie, altura_msnm, temperatura_C, humedad_relativa, zona_vida |
+| [palma_cesar.csv](data/palma_cesar.csv) | 150 | municipio, variedad, toneladas_ha, fertilizante_kg, precipitacion_mm |
+| [logistica_puerto_baq.csv](data/logistica_puerto_baq.csv) | 100 | fecha, tipo_carga, num_contenedores, tiempo_carga_horas, eficiencia_porcentaje |
+
+Puede cargarlas en R directamente desde GitHub:
+
+```r
+library(readr)
+repo <- "https://raw.githubusercontent.com/froylanjimenez/libroU/main/data/"
+biodiversidad <- read_csv(paste0(repo, "biodiversidad_sierra.csv"))
+palma         <- read_csv(paste0(repo, "palma_cesar.csv"))
+logistica     <- read_csv(paste0(repo, "logistica_puerto_baq.csv"))
 ```
-.
-├── README.md
-├── capitulos/          # Contenido de cada capítulo en Markdown
-│   ├── cap01_descriptiva.md
-│   ├── cap02_probabilidad.md
-│   ├── cap03_inferencia.md
-│   └── cap04_regresion.md
-├── data/               # Datasets en formato CSV
-│   └── *.csv
-├── scripts/            # Scripts R por capítulo
-│   ├── cap01_descriptiva.R
-│   ├── cap02_probabilidad.R
-│   ├── cap03_inferencia.R
-│   └── cap04_regresion.R
-├── latex/              # Archivos fuente LaTeX
-│   ├── main.tex
-│   └── capitulos/
-└── output/             # PDF compilado
-    └── libro_estadistica_r.pdf
-```
-
----
 
 ## Requisitos
 
-### R y paquetes
+- R ≥ 4.2 y RStudio Desktop
+- Paquetes: `install.packages(c("tidyverse", "moments", "psych", "car", "lmtest", "corrplot", "swirl"))`
 
-```r
-# R >= 4.2.0
-install.packages(c(
-  "tidyverse",   # Manipulación y visualización de datos
-  "ggplot2",     # Gráficos avanzados
-  "dplyr",       # Transformación de datos
-  "readr",       # Importación de datos
-  "broom",       # Modelos estadísticos ordenados
-  "knitr",       # Generación de reportes
-  "MASS",        # Funciones estadísticas clásicas
-  "car"          # Regresión y diagnóstico
-))
+## Estructura del repositorio
+
+```
+libro/          PDF del libro completo y un PDF por capítulo
+capitulos/      Texto fuente de cada capítulo (Markdown, legible en GitHub)
+data/           Bases de datos en CSV
+diapositivas/   Presentaciones en PDF (caps. 1–3); fuentes Beamer en latex/
+scripts/        Scripts de R (datos, figuras, ejemplos) y compile.sh
+swirl_course/   Curso interactivo de swirl para el Capítulo 1
+guias/          Guía de uso del libro y guía de instalación de swirl
+figures/        Figuras usadas en el libro
+latex/          Fuentes LaTeX del libro y de las diapositivas
 ```
 
-### LaTeX (para compilar el PDF)
+## Compilar el libro desde las fuentes
 
-- TeX Live >= 2022 (Linux/macOS) o MiKTeX (Windows)
-- Paquetes: `babel`, `inputenc`, `geometry`, `listings`, `hyperref`, `booktabs`
-
----
-
-## Compilar el libro en PDF
+Requiere TeX Live 2023 o posterior con LuaLaTeX:
 
 ```bash
 cd latex
-pdflatex main.tex
-pdflatex main.tex   # Segunda pasada para referencias cruzadas
+lualatex introduccion_lenguaje_estadistico.tex   # ejecutar 3 veces para índice y enlaces
 ```
 
-El PDF resultante se guarda en `output/libro_estadistica_r.pdf`.
+Las fuentes Beamer de las diapositivas (`slides_cap0N_parteM.tex`) están en `latex/`.
+Guía de uso: `lualatex Guia_de_uso_del_libro.tex` dentro de `guias/`.
 
----
+## Erratas y sugerencias
 
-## Uso de los scripts R
-
-Cada capítulo tiene su script R correspondiente. Ejecutar desde la raíz del proyecto:
-
-```r
-source("scripts/cap01_descriptiva.R")
-```
-
-Los datasets requeridos se encuentran en `data/` y los scripts los cargan con rutas relativas.
-
----
-
-## Capítulos
-
-### Capítulo 1 — Estadística Descriptiva
-Medidas de tendencia central, dispersión, forma. Tablas de frecuencia y visualizaciones con `ggplot2`.
-
-### Capítulo 2 — Probabilidad y Distribuciones
-Fundamentos de probabilidad, distribuciones discretas y continuas, simulación en R.
-
-### Capítulo 3 — Inferencia Estadística
-Estimación puntual e intervalar, pruebas de hipótesis, errores tipo I y II, valor p.
-
-### Capítulo 4 — Regresión y Modelos
-Regresión lineal simple y múltiple, diagnóstico de modelos, interpretación de resultados.
-
----
-
-## Convenciones del código R
-
-- Estilo: [tidyverse style guide](https://style.tidyverse.org/)
-- Nombres de variables: `snake_case`
-- Cada script inicia con limpieza del entorno: `rm(list = ls())`
-- Los gráficos se guardan en `output/` con `ggsave()`
-
----
-
-## Licencia
-
-Este trabajo está bajo la licencia [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
-
-Puedes compartir y adaptar el material siempre que des crédito apropiado al autor.
-
----
-
-## Autor
-
-Desarrollado con R y escrito en LaTeX y Markdown.
-Contribuciones y sugerencias son bienvenidas via [Issues](../../issues).
+Abra un [issue](https://github.com/froylanjimenez/libroU/issues).

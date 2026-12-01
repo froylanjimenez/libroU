@@ -1,0 +1,836 @@
+% ============================================================
+% SLIDES — Capítulo 2 (Segunda Mitad)
+% Estadística Descriptiva
+% Profesora: Liliana Vitola Garrido
+% Universidad de Sucre
+% ============================================================
+\documentclass[10pt, aspectratio=169]{beamer}
+
+% ---------- Tema y colores ----------
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+
+\definecolor{sucreazul}{RGB}{0,56,120}
+\definecolor{sucreverde}{RGB}{0,120,60}
+\definecolor{sucregris}{RGB}{80,80,80}
+
+\setbeamercolor{frametitle}{bg=sucreazul, fg=white}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{subtitle}{fg=white!80!sucreazul}
+\setbeamercolor{author}{fg=white}
+\setbeamercolor{institute}{fg=white!80}
+\setbeamercolor{date}{fg=white!80}
+\setbeamercolor{titlelike}{parent=structure, fg=sucreazul}
+\setbeamercolor{block title}{bg=sucreazul!90, fg=white}
+\setbeamercolor{block body}{bg=sucreazul!8}
+\setbeamercolor{block title alerted}{bg=sucreverde!80, fg=white}
+\setbeamercolor{block body alerted}{bg=sucreverde!8}
+\setbeamercolor{palette primary}{bg=sucreazul}
+\setbeamercolor{palette secondary}{bg=sucreazul!80}
+\setbeamercolor{palette tertiary}{bg=sucreazul!60}
+
+% ---------- Fuentes ----------
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont[Scale=0.88]{Courier New}
+
+% ---------- Idioma ----------
+\usepackage[spanish, es-tabla]{babel}
+
+% ---------- Paquetes ----------
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{fontawesome5}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{amsmath}
+
+% ---------- Estilo de código R ----------
+\lstdefinestyle{Rstyle}{
+  language=R,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{sucreazul}\bfseries,
+  commentstyle=\color{sucregris}\itshape,
+  stringstyle=\color{sucreverde},
+  numbers=none,
+  backgroundcolor=\color{black!5},
+  frame=single,
+  rulecolor=\color{black!20},
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=2,
+  morekeywords={library, c, seq, rep, print, cat, class, length,
+                sqrt, abs, log, log10, round, sum, mean, max, min,
+                var, sd, IQR, quantile, median, range,
+                skewness, kurtosis, describe,
+                ggplot, aes, geom_histogram, geom_boxplot,
+                geom_density, geom_point, labs, theme_minimal,
+                facet_wrap, scale_fill_manual, filter, select,
+                mutate, group_by, summarise, arrange, read_csv,
+                nrow, ncol, names, glimpse}
+}
+\lstset{style=Rstyle}
+
+\newtcolorbox{Routput}{
+  colback=black!4, colframe=black!25,
+  boxrule=0.4pt, arc=2pt,
+  fontupper=\ttfamily\scriptsize,
+  left=4pt, right=4pt, top=2pt, bottom=2pt
+}
+
+% ---------- Navegación ----------
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.33\paperwidth, ht=2.25ex, dp=1ex, center]{author in head/foot}%
+      \usebeamerfont{author in head/foot}\insertshortauthor
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.34\paperwidth, ht=2.25ex, dp=1ex, center]{title in head/foot}%
+      \usebeamerfont{title in head/foot}\insertshorttitle
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.33\paperwidth, ht=2.25ex, dp=1ex, right]{date in head/foot}%
+      \usebeamerfont{date in head/foot}\insertframenumber{} / \inserttotalframenumber\hspace*{2ex}
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% ============================================================
+\title[Cap. 2: Estadística Descriptiva]{Capítulo 2\\Estadística Descriptiva}
+\subtitle{Segunda parte: Dispersión, forma, posición y visualización con ggplot2}
+\author[L. Vitola Garrido]{Mg. Liliana Vitola Garrido}
+\institute[UniSucre]{Universidad de Sucre\\Facultad de Ciencias Exactas y Naturales}
+\date{2026}
+
+% ============================================================
+\begin{document}
+
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+}
+
+\begin{frame}{Contenido — Segunda parte}
+  \tableofcontents
+\end{frame}
+
+% ============================================================
+\section{Medidas de dispersión}
+% ============================================================
+
+\begin{frame}{¿Por qué necesitamos medidas de dispersión?}
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+      \begin{alertblock}{Tres distribuciones con la misma media}
+        \small Imagina tres fincas palmeras con $\bar{x} = 18$ ton/ha:\\[4pt]
+        \textbf{Finca A:} 18, 18, 18, 18, 18 \\
+        \textbf{Finca B:} 15, 16, 18, 20, 21 \\
+        \textbf{Finca C:} 8, 12, 18, 24, 28 \\[4pt]
+        Las tres tienen la misma media, pero \textbf{comportamientos muy distintos}.
+      \end{alertblock}
+    \column{0.47\textwidth}
+      \begin{block}{Medidas de dispersión}
+        \begin{itemize}
+          \item \textbf{Rango}: $x_{max} - x_{min}$
+          \item \textbf{Varianza muestral} $s^2$
+          \item \textbf{Desviación estándar} $s$
+          \item \textbf{Coeficiente de variación} $CV$
+          \item \textbf{Rango intercuartílico} $IQR$
+        \end{itemize}
+      \end{block}
+      \begin{block}{}
+        \small La dispersión cuantifica \textbf{qué tan lejos} se alejan los datos de la media o de la mediana. Sin dispersión, la media es información incompleta.
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Varianza y desviación estándar — Fórmulas}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{block}{Varianza muestral $s^2$}
+        $$s^2 = \frac{1}{n-1}\sum_{i=1}^{n}(x_i - \bar{x})^2$$
+        Se divide por $n-1$ (corrección de Bessel) para obtener un estimador \textbf{insesgado} de $\sigma^2$.
+      \end{block}
+      \vspace{4pt}
+      \begin{block}{Desviación estándar muestral $s$}
+        $$s = \sqrt{s^2} = \sqrt{\frac{1}{n-1}\sum_{i=1}^{n}(x_i - \bar{x})^2}$$
+        Mismas unidades que la variable original.
+      \end{block}
+    \column{0.42\textwidth}
+      \begin{alertblock}{¿Por qué $n-1$ y no $n$?}
+        Al usar $\bar{x}$ (calculado de los mismos datos) en lugar de $\mu$ (desconocido), se pierde un grado de libertad.\\[6pt]
+        Con $n$: el estimador \textbf{subestima} $\sigma^2$ sistemáticamente.\\
+        Con $n-1$: el estimador es \textbf{insesgado}.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Varianza y desviación estándar en R}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+# Dispersión de temperatura (Sierra Nevada)
+temp <- biodiversidad$temperatura_C
+
+varianza_temp <- var(temp)    # s^2
+desvest_temp  <- sd(temp)     # s
+rango_temp    <- diff(range(temp)) # max - min
+
+cat("Varianza:          ", round(varianza_temp, 4), "\n")
+cat("Desviacion estandar:", round(desvest_temp, 4), "\n")
+cat("Rango:             ", round(rango_temp, 2), "grados C\n")
+
+# Calculo manual de la varianza
+n    <- length(temp)
+xbar <- mean(temp)
+s2_manual <- sum((temp - xbar)^2) / (n - 1)
+cat("s^2 manual:", round(s2_manual, 4), "\n")
+      \end{lstlisting}
+    \column{0.42\textwidth}
+      \begin{Routput}
+Varianza:\ \ \ \ \ \ \ \ \ \ \ 38.2413\\
+Desviacion estandar: \ 6.1840\\
+Rango:\ \ \ \ \ \ \ \ \ \ \ \ \ 23.00 grados C\\
+s\^{}2 manual: 38.2413
+      \end{Routput}
+      \vspace{4pt}
+      \begin{block}{Interpretación}
+        \small La temperatura varía en promedio $\pm6.18$°C respecto a la media de 16.23°C. El rango va de 5.5°C (páramo) a 28.5°C (costa), cubriendo todos los pisos térmicos de la Sierra Nevada.
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Coeficiente de variación — Comparar dispersión entre variables}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      $$CV = \frac{s}{\bar{x}} \times 100\%$$
+      \small Mide la dispersión \textbf{relativa} a la media. Permite comparar variables con distintas unidades o magnitudes.\\[6pt]
+      \begin{block}{Interpretación}
+        $CV < 15\%$: dispersión baja (homogéneo)\\
+        $15\% \leq CV < 30\%$: dispersión moderada\\
+        $CV \geq 30\%$: dispersión alta (heterogéneo)
+      \end{block}
+      \begin{lstlisting}
+# CV para las variables numericas del dataset palma
+palma %>%
+  summarise(
+    CV_ton  = sd(toneladas_ha) /
+              mean(toneladas_ha) * 100,
+    CV_fert = sd(fertilizante_kg) /
+              mean(fertilizante_kg) * 100,
+    CV_prec = sd(precipitacion_mm) /
+              mean(precipitacion_mm) * 100
+  ) %>% round(2)
+      \end{lstlisting}
+    \column{0.42\textwidth}
+      \begin{Routput}
+\ \ CV\_ton\ \ CV\_fert\ \ CV\_prec\\
+1\ \ 15.24\ \ \ 18.73\ \ \ \ 22.31
+      \end{Routput}
+      \vspace{6pt}
+      \begin{alertblock}{Comparación}
+        \small \textbf{Rendimiento} (CV=15.2\%): dispersión moderada-baja. Los agricultores del Cesar tienen rendimientos relativamente homogéneos.\\[4pt]
+        \textbf{Precipitación} (CV=22.3\%): mayor variabilidad, reflejando la diversidad climática entre municipios del Cesar.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Rango intercuartílico (IQR) — Dispersión robusta}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      $$IQR = Q_3 - Q_1 = P_{75} - P_{25}$$
+      \small El IQR mide la extensión del 50\% central de los datos. Es \textbf{robusto} ante valores extremos, a diferencia de $s$ que se ve afectada por \textit{outliers}.
+      \begin{lstlisting}
+# IQR para temperatura en biodiversidad
+temp <- biodiversidad$temperatura_C
+
+Q1  <- quantile(temp, 0.25)
+Q3  <- quantile(temp, 0.75)
+iqr <- IQR(temp)
+
+cat("Q1 (P25):", round(Q1, 2), "grados C\n")
+cat("Q3 (P75):", round(Q3, 2), "grados C\n")
+cat("IQR:     ", round(iqr, 2), "grados C\n")
+cat("s (desv. est.):", round(sd(temp), 2), "\n")
+      \end{lstlisting}
+      \begin{Routput}
+Q1 (P25): 12.30 grados C\\
+Q3 (P75): 21.20 grados C\\
+IQR:\ \ \ \ \ \ 8.90 grados C\\
+s (desv. est.): 6.18
+      \end{Routput}
+    \column{0.42\textwidth}
+      \begin{block}{Regla de Tukey para \textit{outliers}}
+        Un dato es sospechoso de ser atípico si:
+        $$x < Q_1 - 1.5 \cdot IQR$$
+        $$x > Q_3 + 1.5 \cdot IQR$$
+      \end{block}
+      \begin{lstlisting}
+# Deteccion de outliers por Tukey
+li_out <- Q1 - 1.5 * iqr
+ls_out <- Q3 + 1.5 * iqr
+outliers <- temp[temp < li_out |
+                  temp > ls_out]
+cat("Outliers:", length(outliers), "\n")
+      \end{lstlisting}
+      \begin{Routput}
+Outliers: 0
+      \end{Routput}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Regla empírica (68-95-99.7) — Distribuciones normales}
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+      \small Para distribuciones aproximadamente normales (campana de Gauss):
+      \begin{itemize}
+        \item $\approx 68\%$ de los datos en $[\bar{x}-s,\ \bar{x}+s]$
+        \item $\approx 95\%$ de los datos en $[\bar{x}-2s,\ \bar{x}+2s]$
+        \item $\approx 99.7\%$ de los datos en $[\bar{x}-3s,\ \bar{x}+3s]$
+      \end{itemize}
+      \begin{alertblock}{Utilidad}
+        \small Un dato a más de 3 desviaciones estándar de la media es muy inusual bajo normalidad: sirve como criterio rápido de detección de atípicos.
+      \end{alertblock}
+    \column{0.47\textwidth}
+      \begin{lstlisting}
+# Verificar la regla empirica en altura_msnm
+m <- mean(biodiversidad$altura_msnm)
+s <- sd(biodiversidad$altura_msnm)
+x <- biodiversidad$altura_msnm
+
+d1 <- sum(abs(x - m) <= 1*s)
+d2 <- sum(abs(x - m) <= 2*s)
+d3 <- sum(abs(x - m) <= 3*s)
+n  <- length(x)
+
+cat("+-1s:", round(d1/n*100,1), "% (esp. 68%)\n")
+cat("+-2s:", round(d2/n*100,1), "% (esp. 95%)\n")
+cat("+-3s:", round(d3/n*100,1), "% (esp. 99.7%)\n")
+      \end{lstlisting}
+      \begin{Routput}
++-1s: 67.0 \% (esp. 68\%)\\
++-2s: 94.0 \% (esp. 95\%)\\
++-3s: 99.5 \% (esp. 99.7\%)
+      \end{Routput}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Medidas de forma}
+% ============================================================
+
+\begin{frame}{Asimetría y curtosis — Forma de la distribución}
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+      \begin{block}{Coeficiente de asimetría $g_1$}
+        $$g_1 = \frac{1}{n}\frac{\sum(x_i - \bar{x})^3}{s^3}$$
+        \begin{itemize}
+          \item $g_1 = 0$: distribución \textbf{simétrica}
+          \item $g_1 > 0$: asimetría \textbf{positiva} (cola a la derecha)
+          \item $g_1 < 0$: asimetría \textbf{negativa} (cola a la izquierda)
+        \end{itemize}
+      \end{block}
+    \column{0.47\textwidth}
+      \begin{block}{Coeficiente de curtosis $g_2$}
+        $$g_2 = \frac{1}{n}\frac{\sum(x_i - \bar{x})^4}{s^4} - 3$$
+        \begin{itemize}
+          \item $g_2 = 0$: \textbf{mesocúrtica} (normal)
+          \item $g_2 > 0$: \textbf{leptocúrtica} (pico agudo, colas pesadas)
+          \item $g_2 < 0$: \textbf{platicúrtica} (pico aplanado)
+        \end{itemize}
+      \end{block}
+  \end{columns}
+  \vfill
+  \begin{alertblock}{\faLightbulb\ Regla práctica}
+    \small Si $|g_1| < 0.5$: asimetría leve (puede tratarse como simétrica).\\
+    Si $0.5 \leq |g_1| < 1$: asimetría moderada.\\
+    Si $|g_1| \geq 1$: asimetría severa (revisar la distribución cuidadosamente).
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}[fragile]{Asimetría y curtosis en R — Paquete \texttt{moments}}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+library(moments)  # skewness() y kurtosis()
+
+# Calcular g1 y g2 para las tres bases
+variables <- list(
+  "Temperatura (Sierra)"   = biodiversidad$temperatura_C,
+  "Toneladas/ha (Cesar)"   = palma$toneladas_ha,
+  "Eficiencia (Baq.)"      = logistica$eficiencia_porcentaje
+)
+
+for (nom in names(variables)) {
+  x  <- variables[[nom]]
+  g1 <- skewness(x)    # asimetria
+  g2 <- kurtosis(x) - 3  # exceso de curtosis
+  cat(nom, "\n")
+  cat("  g1 (asimetria):", round(g1, 3), "\n")
+  cat("  g2 (curtosis): ", round(g2, 3), "\n\n")
+}
+      \end{lstlisting}
+    \column{0.42\textwidth}
+      \begin{Routput}
+Temperatura (Sierra)\\
+\ \ g1 (asimetria): \ 0.312\\
+\ \ g2 (curtosis):\ \ -0.874\\
+\\
+Toneladas/ha (Cesar)\\
+\ \ g1 (asimetria): \ 0.187\\
+\ \ g2 (curtosis):\ \ -0.312\\
+\\
+Eficiencia (Baq.)\\
+\ \ g1 (asimetria): -0.543\\
+\ \ g2 (curtosis):\ \ \ 0.218
+      \end{Routput}
+      \begin{block}{Interpretación}
+        \small Temperatura: asimetría leve positiva, platicúrtica.\\
+        Eficiencia portuaria: asimetría negativa moderada (más operaciones con alta eficiencia).
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Medidas de posición relativa}
+% ============================================================
+
+\begin{frame}{Percentiles, cuartiles y posición relativa}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{block}{Percentiles $P_k$}
+        El percentil $k$ es el valor por debajo del cual cae el $k\%$ de los datos.
+        $$P_{25} = Q_1, \quad P_{50} = M_e, \quad P_{75} = Q_3$$
+      \end{block}
+      \vspace{4pt}
+      \begin{block}{Cuartiles}
+        \begin{itemize}
+          \item $Q_1$: 25\% de los datos caen por debajo.
+          \item $Q_2 = M_e$: mediana, 50\% por debajo.
+          \item $Q_3$: 75\% de los datos caen por debajo.
+        \end{itemize}
+        $IQR = Q_3 - Q_1$: extensión del 50\% central.
+      \end{block}
+    \column{0.42\textwidth}
+      \begin{alertblock}{Regla de Tukey — Detección de \textit{outliers}}
+        \textbf{Límite inferior:}
+        $$BI = Q_1 - 1.5 \cdot IQR$$
+        \textbf{Límite superior:}
+        $$BS = Q_3 + 1.5 \cdot IQR$$
+        Todo dato fuera de $[BI, BS]$ es un posible \textbf{valor atípico}.\\[6pt]
+        \small Nota: el boxplot muestra estos límites como las "antenas" o "bigotes".
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Percentiles en R — Rendimiento de palma por percentiles}
+  \begin{lstlisting}
+# Calcular percentiles del rendimiento de palma
+ton <- palma$toneladas_ha
+
+# quantile() calcula cualquier percentil
+cuartiles <- quantile(ton,
+                probs = c(0, 0.10, 0.25, 0.50,
+                          0.75, 0.90, 1.00))
+
+cat("Percentiles del rendimiento de palma (ton/ha):\n")
+print(round(cuartiles, 2))
+
+# Deteccion de outliers con regla de Tukey
+Q1  <- quantile(ton, 0.25)
+Q3  <- quantile(ton, 0.75)
+iqr <- IQR(ton)
+BI  <- Q1 - 1.5 * iqr   # Limite inferior
+BS  <- Q3 + 1.5 * iqr   # Limite superior
+
+outliers_palma <- ton[ton < BI | ton > BS]
+cat("\nLimite inferior (Tukey):", round(BI, 2), "\n")
+cat("Limite superior (Tukey):", round(BS, 2), "\n")
+cat("Numero de outliers:", length(outliers_palma), "\n")
+  \end{lstlisting}
+  \begin{Routput}
+Percentiles del rendimiento de palma (ton/ha):\\
+\ \ \ 0\%\ 10\%\ 25\%\ 50\%\ 75\%\ 90\% 100\%\\
+\ \ 8.10 12.43 14.92 17.71 20.85 23.14 28.50\\
+\\
+Limite inferior (Tukey): 6.48\\
+Limite superior (Tukey): 29.29\\
+Numero de outliers: 0
+  \end{Routput}
+\end{frame}
+
+\begin{frame}[fragile]{Puntuación Z — Estandarizar y detectar atípicos}
+  \begin{columns}[T]
+    \column{0.42\textwidth}
+      $$z_i = \frac{x_i - \bar{x}}{s}$$
+      \begin{itemize}
+        \item $z_i = 0$: la observación está en la media.
+        \item $z_i = 1$: una desviación estándar por encima.
+        \item $|z_i| > 2$: atípico moderado.
+        \item $|z_i| > 3$: atípico severo (bajo normalidad).
+      \end{itemize}
+      \begin{alertblock}{¿Para qué sirve?}
+        \small Permite comparar observaciones de \textbf{distintas variables o escalas} en una unidad común.
+      \end{alertblock}
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+# Puntuacion Z: eficiencia del puerto
+m <- mean(logistica$eficiencia_porcentaje)
+s <- sd(logistica$eficiencia_porcentaje)
+
+logistica$z_efic <- (logistica$eficiencia_porcentaje - m) / s
+
+# Observaciones con |z| > 2 (atipicos moderados)
+atipicos <- logistica[abs(logistica$z_efic) > 2,
+              c("tipo_carga","eficiencia_porcentaje","z_efic")]
+print(atipicos)
+      \end{lstlisting}
+      \begin{Routput}
+\ \ tipo\_carga\ eficiencia\_porcentaje\ z\_efic\\
+\ \ \ \ \ \ Granel\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ 95.8\ \ \ 1.95\\
+\ Contenedor\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ 56.3\ \ -2.34\\
+\ \ \ \ Liquido\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ 97.1\ \ \ 2.10
+      \end{Routput}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Resumen descriptivo completo — \texttt{psych::describe()}}
+  \begin{lstlisting}
+library(psych)  # describe() da n, media, sd, mediana, g1, g2, rango, etc.
+
+# Resumen completo para las variables numericas de biodiversidad
+describe(biodiversidad[, c("altura_msnm","temperatura_C","humedad_relativa")])
+  \end{lstlisting}
+  \begin{Routput}
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vars\ \ n\ \ \ mean\ \ \ \ sd median trimmed\ \ \ mad\ \ min\ \ \ max range skew kurtosis\\
+altura\_msnm\ \ \ \ \ \ 1\ 200\ 1968.3\ 1492.1\ 1560.0\ \ 1931.8\ 1555.2\ \ \ 2\ 5200\ 5198\ 0.21\ \ \ -1.06\\
+temperatura\_C\ \ \ \ 2\ 200\ \ \ 16.2\ \ \ \ 6.2\ \ \ 15.8\ \ \ \ 16.1\ \ \ \ 6.8\ 5.5\ \ 28.5\ \ \ 23\ 0.31\ \ \ -0.87\\
+humedad\_relativa\ 3\ 200\ \ \ 79.6\ \ \ \ 9.1\ \ \ 80.1\ \ \ \ 79.8\ \ \ \ 8.6\ 47.2\ \ 97.1\ \ \ 50\ -0.18\ \ \ -0.32
+  \end{Routput}
+  \begin{alertblock}{\faLightbulb\ Lectura de \texttt{describe()}}
+    \small \texttt{trimmed}: media recortada (robusta). \texttt{mad}: desviación absoluta mediana. \texttt{skew}: asimetría $g_1$. \texttt{kurtosis}: exceso de curtosis $g_2$.
+  \end{alertblock}
+\end{frame}
+
+% ============================================================
+\section{Visualización con ggplot2}
+% ============================================================
+
+\begin{frame}{Guía de selección — ¿Qué gráfico usar?}
+  \scriptsize
+  \begin{tabular}{p{3.3cm}p{3.6cm}p{2.4cm}p{2.8cm}}
+    \toprule
+    \textbf{Tipo de variable(s)} & \textbf{Pregunta} & \textbf{Gráfico} & \textbf{En R} \\
+    \midrule
+    1 continua & ¿Cómo se distribuye? & Histograma & \texttt{geom\_histogram()} \\
+    1 continua & ¿Hay atípicos? & Boxplot & \texttt{geom\_boxplot()} \\
+    1 categórica & ¿Cuántos por tipo? & Barras & \texttt{geom\_col()} \\
+    2 continuas & ¿Relación lineal? & Dispersión & \texttt{geom\_point()}+\texttt{smooth()} \\
+    Continua × categórica & ¿Difieren grupos? & Boxplot por grupo & \texttt{geom\_boxplot()} \\
+    \bottomrule
+  \end{tabular}
+  \vfill
+  \begin{alertblock}{\faExclamationTriangle\ Errores visuales comunes}
+    \small Barras que no inician en cero $\cdot$ gráficos circulares con más de 4 categorías $\cdot$ ejes con escala truncada sin advertencia $\cdot$ paletas no accesibles para daltonismo (usar \texttt{scale\_fill\_viridis\_d()})
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}[fragile]{Histograma con ggplot2 — Altitud en la Sierra Nevada}
+  \begin{columns}[T]
+    \column{0.58\textwidth}
+      \begin{lstlisting}
+library(ggplot2)
+
+ggplot(biodiversidad,
+       aes(x = altura_msnm)) +
+  geom_histogram(
+    bins   = 9,           # regla de Sturges
+    fill   = "#003878",   # sucreazul
+    color  = "white",
+    alpha  = 0.85) +
+  geom_vline(
+    xintercept = mean(biodiversidad$altura_msnm),
+    color = "red", linetype = "dashed", linewidth = 1) +
+  geom_vline(
+    xintercept = median(biodiversidad$altura_msnm),
+    color = "#00783C", linetype = "solid", linewidth = 1) +
+  labs(
+    title    = "Distribucion de altitud — Sierra Nevada",
+    subtitle = "Roja: media | Verde: mediana",
+    x = "Altitud (m s.n.m.)",
+    y = "Frecuencia") +
+  theme_minimal()
+      \end{lstlisting}
+    \column{0.39\textwidth}
+      \begin{alertblock}{Elementos del histograma}
+        \small \textbf{Barras:} altura = frecuencia de cada clase.\\[4pt]
+        \textbf{Línea roja:} media (1968 m). Se desplaza a la derecha de la mediana debido a la asimetría leve positiva.\\[4pt]
+        \textbf{Línea verde:} mediana (1560 m).\\[4pt]
+        \textbf{9 clases:} determinadas por regla de Sturges con $n=200$.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Boxplot con ggplot2 — Rendimiento por variedad (palma)}
+  \begin{columns}[T]
+    \column{0.58\textwidth}
+      \begin{lstlisting}
+ggplot(palma,
+       aes(x    = variedad,
+           y    = toneladas_ha,
+           fill = variedad)) +
+  geom_boxplot(alpha = 0.7,
+               outlier.color = "red",
+               outlier.shape = 16) +
+  scale_fill_manual(
+    values = c("Dura"     = "#003878",
+               "Pisifera" = "#00783C",
+               "Tenera"   = "#505050")) +
+  labs(
+    title    = "Rendimiento por variedad — Palma del Cesar",
+    subtitle = "Rojo: posibles valores atipicos (Tukey)",
+    x = "Variedad",
+    y = "Toneladas por hectarea (ton/ha)") +
+  theme_minimal() +
+  theme(legend.position = "none")
+      \end{lstlisting}
+    \column{0.39\textwidth}
+      \begin{block}{Lectura del boxplot}
+        \small \textbf{Caja:} desde $Q_1$ hasta $Q_3$ (IQR).\\
+        \textbf{Línea central:} mediana ($Q_2$).\\
+        \textbf{Bigotes:} hasta $1.5 \times IQR$ desde los cuartiles.\\
+        \textbf{Puntos rojos:} \textit{outliers} por la regla de Tukey.\\[6pt]
+        La variedad Ténera tiene la mayor mediana y menor variabilidad: el mejor rendimiento estable.
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Gráfico de densidad — Eficiencia portuaria en Barranquilla}
+  \begin{columns}[T]
+    \column{0.58\textwidth}
+      \begin{lstlisting}
+ggplot(logistica,
+       aes(x    = eficiencia_porcentaje,
+           fill = tipo_carga)) +
+  geom_density(alpha = 0.5) +
+  geom_vline(
+    xintercept = mean(logistica$eficiencia_porcentaje),
+    linetype = "dashed",
+    color    = "black",
+    linewidth = 0.8) +
+  scale_fill_manual(
+    values = c("Contenedor"    = "#003878",
+               "Granel Solido" = "#00783C",
+               "Liquido"       = "#A0A0A0")) +
+  labs(
+    title  = "Densidad de eficiencia — Puerto de Barranquilla",
+    x      = "Eficiencia operacional (%)",
+    y      = "Densidad",
+    fill   = "Tipo de carga") +
+  theme_minimal()
+      \end{lstlisting}
+    \column{0.39\textwidth}
+      \begin{block}{Interpretación}
+        \small El gráfico de densidad es la versión suavizada del histograma (estimación de la función de densidad de probabilidad).\\[6pt]
+        El área bajo la curva es siempre igual a 1.\\[6pt]
+        Permite comparar visualmente la distribución de eficiencia para cada tipo de carga en el puerto.
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Boxplot múltiple — Temperatura por zona de vida}
+  \begin{lstlisting}
+ggplot(biodiversidad,
+       aes(x    = reorder(zona_vida, temperatura_C),
+           y    = temperatura_C,
+           fill = zona_vida)) +
+  geom_boxplot(alpha = 0.75) +
+  coord_flip() +   # Voltear ejes para etiquetas largas
+  labs(
+    title    = "Temperatura por zona de vida — Sierra Nevada",
+    subtitle = "Zonas ordenadas de menor a mayor temperatura mediana",
+    x = NULL, y = "Temperatura (grados C)") +
+  theme_minimal() +
+  theme(legend.position = "none")
+  \end{lstlisting}
+  \begin{Routput}
+[Grafico: 5 boxplots horizontales, uno por zona de vida]\\
+Paramo: mediana ~6 gC, IQR estrecho\\
+Bosque Nublado: mediana ~10 gC\\
+Bosque Muy Humedo Montano: mediana ~15 gC\\
+Bosque Humedo Tropical: mediana ~21 gC\\
+Bosque Seco Tropical: mediana ~27 gC
+  \end{Routput}
+\end{frame}
+
+\begin{frame}[fragile]{Gráfico de barras — Frecuencia de tipo de carga (Puerto)}
+  \begin{columns}[T]
+    \column{0.58\textwidth}
+      \begin{lstlisting}
+freq_carga <- logistica |>
+  count(tipo_carga) |>
+  mutate(pct = n / sum(n) * 100,
+         tipo_carga = reorder(tipo_carga, -n))
+
+ggplot(freq_carga,
+       aes(x = tipo_carga, y = n,
+           fill = tipo_carga)) +
+  geom_col(show.legend = FALSE) +
+  geom_text(
+    aes(label = paste0(round(pct,1), "%")),
+    vjust = -0.5, fontface = "bold") +
+  labs(
+    title = "Operaciones por tipo de carga",
+    x = "Tipo de carga", y = "Frecuencia") +
+  theme_minimal()
+      \end{lstlisting}
+    \column{0.39\textwidth}
+      \begin{block}{Lectura}
+        \small \texttt{geom\_col()} usa directamente los valores de \texttt{y} (a diferencia de \texttt{geom\_bar()}, que cuenta filas).\\[6pt]
+        Las etiquetas de porcentaje sobre cada barra facilitan la lectura sin necesitar una tabla aparte.
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Diagrama de dispersión — Fertilización vs. productividad}
+  \begin{columns}[T]
+    \column{0.58\textwidth}
+      \begin{lstlisting}
+ggplot(palma,
+       aes(x = fertilizante_kg,
+           y = toneladas_ha,
+           color = variedad)) +
+  geom_point(alpha = 0.7, size = 2.5) +
+  geom_smooth(method = "lm", se = TRUE) +
+  labs(
+    title = "Fertilizacion vs. productividad",
+    subtitle = "Palma de aceite - Cesar",
+    x = "Fertilizante (kg/ha)",
+    y = "Productividad (ton/ha)") +
+  theme_light()
+      \end{lstlisting}
+    \column{0.39\textwidth}
+      \begin{alertblock}{Elementos clave}
+        \small \textbf{geom\_point():} cada punto es una finca.\\[4pt]
+        \textbf{geom\_smooth(method="lm"):} línea de regresión con banda de confianza al 95\%.\\[4pt]
+        El color por \texttt{variedad} revela si la relación fertilizante-productividad difiere entre variedades.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Análisis descriptivo completo — Integración}
+  \begin{lstlisting}
+# Resumen descriptivo completo por zona de vida
+biodiversidad %>%
+  group_by(zona_vida) %>%
+  summarise(
+    n     = n(),
+    media = round(mean(temperatura_C), 2),
+    de    = round(sd(temperatura_C), 2),
+    CV    = round(sd(temperatura_C)/mean(temperatura_C)*100, 1),
+    P25   = round(quantile(temperatura_C, 0.25), 1),
+    Med   = round(median(temperatura_C), 1),
+    P75   = round(quantile(temperatura_C, 0.75), 1),
+    IQR   = round(IQR(temperatura_C), 1)
+  ) %>%
+  arrange(media)
+  \end{lstlisting}
+  \begin{Routput}
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ zona\_vida\ \ n\ \ media\ \ de\ \ CV\ \ P25\ \ Med\ \ P75\ \ IQR\\
+1\ \ \ \ \ \ \ \ \ Paramo\ \ 26\ \ \ 6.32\ 1.12\ 17.7\ \ 5.5\ \ 6.4\ \ 7.2\ \ 1.7\\
+2\ \ \ Bosque Nublado\ \ 26\ \ 10.47\ 1.34\ 12.8\ \ 9.4\ 10.5\ 11.5\ \ 2.1\\
+3\ Bos. Muy Hum. Mon.\ 43\ \ 15.21\ 1.87\ 12.3\ 13.8\ 15.2\ 16.7\ \ 2.9\\
+4\ Bos. Humedo Trop.\ \ 56\ \ 21.43\ 2.15\ 10.0\ 19.8\ 21.4\ 22.9\ \ 3.1\\
+5\ Bos. Seco Tropical\ 49\ \ 26.84\ 1.73\ \ 6.4\ 25.6\ 27.0\ 28.0\ \ 2.4
+  \end{Routput}
+\end{frame}
+
+% ============================================================
+\section{Ejercicios prácticos}
+% ============================================================
+
+\begin{frame}{Ejercicios — Segunda parte}
+  \begin{block}{\faCode\ Ejercicio 4: Dispersión del tiempo de carga}
+    Con el dataset \texttt{logistica}, calcule para \texttt{tiempo\_carga\_horas}:\\
+    varianza, desviación estándar, CV e IQR.\\
+    ¿Es el tiempo de carga homogéneo o heterogéneo? Justifique con el CV.
+  \end{block}
+  \vspace{6pt}
+  \begin{block}{\faCode\ Ejercicio 5: Forma de la distribución}
+    Calcule $g_1$ y $g_2$ para \texttt{precipitacion\_mm} en el dataset \texttt{palma}.
+    Clasifique la distribución en cuanto a asimetría y curtosis. Construya el histograma con \texttt{ggplot2}.
+  \end{block}
+  \vspace{6pt}
+  \begin{alertblock}{\faCode\ Ejercicio 6: Detección de valores atípicos}
+    Con el dataset \texttt{palma}:
+    \begin{itemize}
+      \item Calcule $Q_1$, $Q_3$ e $IQR$ de \texttt{toneladas\_ha} por variedad.
+      \item Aplique la regla de Tukey para identificar \textit{outliers} por variedad.
+      \item Construya un boxplot con ggplot2 y señale los valores atípicos.
+    \end{itemize}
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Resumen — Segunda parte}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \begin{block}{Lo que aprendimos}
+        \begin{enumerate}
+          \item \textbf{Dispersión:} varianza $s^2$, desviación $s$, CV, IQR.
+          \item \textbf{Corrección de Bessel:} por qué dividir por $n-1$.
+          \item \textbf{CV:} comparar dispersión entre variables con distintas unidades.
+          \item \textbf{Asimetría} $g_1$ y \textbf{curtosis} $g_2$: forma de la distribución.
+          \item \textbf{Percentiles y cuartiles:} posición relativa de los datos.
+          \item \textbf{Regla de Tukey:} detección de \textit{outliers}.
+          \item \textbf{ggplot2:} histograma, boxplot y densidad.
+        \end{enumerate}
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{alertblock}{Próximo capítulo}
+        \textbf{Capítulo 3: Inferencia Estadística}
+        \begin{itemize}
+          \item Distribuciones muestrales.
+          \item Teorema Central del Límite (TCL).
+          \item Estimación puntual e intervalos de confianza.
+          \item Pruebas de hipótesis paramétricas:\\
+                prueba t y ANOVA.
+          \item Pruebas no paramétricas:\\
+                Wilcoxon, Kruskal-Wallis.
+        \end{itemize}
+      \end{alertblock}
+      \vspace{6pt}
+      \centering
+      \small \textbf{Universidad de Sucre}\\
+      Mg. Liliana Vitola Garrido\\
+      \textit{Estadística con R: Fundamentos y Aplicaciones}
+  \end{columns}
+\end{frame}
+
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \centering
+  \vfill
+  {\Large\color{sucreazul}\textbf{¡Gracias!}}\\[12pt]
+  {\large Mg. Liliana Vitola Garrido}\\[4pt]
+  {\normalsize Universidad de Sucre}\\[16pt]
+  \begin{tcolorbox}[colback=sucreazul!10, colframe=sucreazul, width=0.7\textwidth,
+      arc=4pt, boxrule=0.8pt]
+    \centering\small
+    \textit{«Un dato sin contexto es solo ruido.\\
+    Un dato bien analizado transforma decisiones.»}
+  \end{tcolorbox}
+  \vfill
+\end{frame}
+}
+
+\end{document}

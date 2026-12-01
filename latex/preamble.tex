@@ -4,7 +4,7 @@
 
 % --- Codificación y lenguaje (LuaLaTeX maneja UTF-8 nativamente) -------------
 \usepackage{fontspec}         % Gestión de fuentes OpenType con LuaLaTeX
-\defaultfontfeatures{Ligatures=TeX}
+\defaultfontfeatures{Ligatures=Common} % NO usar "TeX": convierte las comillas rectas " de los bloques de código R en comillas tipográficas, dejando el código roto al copiar/pegar
 
 % Babel v3.x (TeX Live 2025): carga idioma con \babelprovide
 \usepackage{babel}
@@ -81,7 +81,8 @@
   tabsize         = 2,
   showstringspaces= false,
   breaklines      = true,
-  breakatwhitespace= true,
+  breakatwhitespace= false, % false: permite partir tokens largos sin espacios (URLs) para que no se corten fuera de la página
+  postbreak       = \mbox{\textcolor{codeframe}{$\hookrightarrow$\space}},
   captionpos      = b,
   morekeywords    = {TRUE, FALSE, NULL, NA, NaN, Inf,
                      library, require, install.packages,

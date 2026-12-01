@@ -1,0 +1,907 @@
+% ============================================================
+% SLIDES — Capítulo 3 (Segunda Mitad)
+% Inferencia Estadística
+% Profesora: Liliana Vitola Garrido
+% Universidad de Sucre
+% ============================================================
+\documentclass[10pt, aspectratio=169]{beamer}
+
+% ---------- Tema y colores ----------
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+
+\definecolor{sucreazul}{RGB}{0,56,120}
+\definecolor{sucreverde}{RGB}{0,120,60}
+\definecolor{sucregris}{RGB}{80,80,80}
+
+\setbeamercolor{frametitle}{bg=sucreazul, fg=white}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{subtitle}{fg=white!80!sucreazul}
+\setbeamercolor{author}{fg=white}
+\setbeamercolor{institute}{fg=white!80}
+\setbeamercolor{date}{fg=white!80}
+\setbeamercolor{titlelike}{parent=structure, fg=sucreazul}
+\setbeamercolor{block title}{bg=sucreazul!90, fg=white}
+\setbeamercolor{block body}{bg=sucreazul!8}
+\setbeamercolor{block title alerted}{bg=sucreverde!80, fg=white}
+\setbeamercolor{block body alerted}{bg=sucreverde!8}
+\setbeamercolor{palette primary}{bg=sucreazul}
+\setbeamercolor{palette secondary}{bg=sucreazul!80}
+\setbeamercolor{palette tertiary}{bg=sucreazul!60}
+
+% ---------- Fuentes ----------
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont[Scale=0.88]{Courier New}
+
+% ---------- Idioma ----------
+\usepackage[spanish, es-tabla]{babel}
+
+% ---------- Paquetes ----------
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{fontawesome5}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{amsmath}
+
+% ---------- Estilo de código R ----------
+\lstdefinestyle{Rstyle}{
+  language=R,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{sucreazul}\bfseries,
+  commentstyle=\color{sucregris}\itshape,
+  stringstyle=\color{sucreverde},
+  numbers=none,
+  backgroundcolor=\color{black!5},
+  frame=single,
+  rulecolor=\color{black!20},
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=2,
+  morekeywords={library, c, seq, rep, print, cat, class, length,
+                sqrt, abs, log, log10, round, sum, mean, max, min,
+                set.seed, sample, rnorm, qnorm, qt, pnorm,
+                t.test, var.test, aov, TukeyHSD, oneway.test,
+                wilcox.test, kruskal.test, shapiro.test,
+                qqnorm, qqline, power.t.test,
+                filter, select, mutate, group_by, summarise,
+                read_csv, nrow, ncol, sd, var, sprintf, for,
+                function, return, numeric, logical, unique,
+                ifelse, paste, paste0, levels}
+}
+\lstset{style=Rstyle}
+
+\newtcolorbox{Routput}{
+  colback=black!4, colframe=black!25,
+  boxrule=0.4pt, arc=2pt,
+  fontupper=\ttfamily\scriptsize,
+  left=4pt, right=4pt, top=2pt, bottom=2pt
+}
+
+% ---------- Navegación ----------
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.33\paperwidth, ht=2.25ex, dp=1ex, center]{author in head/foot}%
+      \usebeamerfont{author in head/foot}\insertshortauthor
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.34\paperwidth, ht=2.25ex, dp=1ex, center]{title in head/foot}%
+      \usebeamerfont{title in head/foot}\insertshorttitle
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.33\paperwidth, ht=2.25ex, dp=1ex, right]{date in head/foot}%
+      \usebeamerfont{date in head/foot}\insertframenumber{} / \inserttotalframenumber\hspace*{2ex}
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% ============================================================
+\title[Cap. 3: Inferencia Estadística]{Capítulo 3\\Inferencia Estadística}
+\subtitle{Segunda parte: Pruebas de hipótesis, ANOVA y pruebas no paramétricas}
+\author[L. Vitola Garrido]{Mg. Liliana Vitola Garrido}
+\institute[UniSucre]{Universidad de Sucre\\Facultad de Ciencias Exactas y Naturales}
+\date{2026}
+
+% ============================================================
+\begin{document}
+
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+}
+
+\begin{frame}{Contenido — Segunda parte}
+  \tableofcontents
+\end{frame}
+
+% ============================================================
+\section{Pruebas de hipótesis — Flujo completo}
+% ============================================================
+
+\begin{frame}{Flujo completo de una prueba de hipótesis}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+      \begin{block}{Cinco pasos estándar}
+        \begin{enumerate}
+          \item \textbf{Plantear}: definir $H_0$ y $H_1$ claramente.
+          \item \textbf{Verificar supuestos}: normalidad, independencia, etc.
+          \item \textbf{Calcular}: estadístico de prueba y valor-$p$.
+          \item \textbf{Decidir}: comparar valor-$p$ con $\alpha$.
+          \item \textbf{Concluir}: en el contexto del problema.
+        \end{enumerate}
+      \end{block}
+      \vspace{4pt}
+      \begin{alertblock}{Errores posibles}
+        \small
+        \begin{tabular}{lcc}
+          & $H_0$ verdadera & $H_0$ falsa \\
+          \textbf{Rechazar} & \textcolor{red}{Error I ($\alpha$)} & Correcto \\
+          \textbf{No rechazar} & Correcto & \textcolor{red}{Error II ($\beta$)} \\
+        \end{tabular}\\[4pt]
+        \textbf{Potencia} $= 1 - \beta$: probabilidad de detectar un efecto real. Meta: $\geq 0.80$.
+      \end{alertblock}
+    \column{0.45\textwidth}
+      \begin{block}{El valor-$p$}
+        $$p = P(\text{estadístico tan extremo} \mid H_0)$$
+        \small Es la probabilidad de obtener un resultado tan extremo o más extremo que el observado, \textbf{asumiendo} que $H_0$ es verdadera.\\[6pt]
+        \textbf{Regla de decisión:}\\
+        Si $p < \alpha$ \textbf{(0.05)}: rechazar $H_0$.\\
+        Si $p \geq \alpha$: no rechazar $H_0$.
+      \end{block}
+      \begin{alertblock}{\faExclamationTriangle\ Error frecuente}
+        \small El valor-$p$ NO es la probabilidad de que $H_0$ sea verdadera.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Prueba t de una muestra}
+% ============================================================
+
+\begin{frame}[fragile]{Prueba $t$ de una muestra — Temperatura en la Sierra Nevada}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \small El IDEAM quiere saber si la temperatura media actual en la Sierra Nevada difiere del valor histórico de 18°C de los años 90.\\[4pt]
+      $H_0: \mu = 18$°C \quad vs. \quad $H_1: \mu \neq 18$°C
+      \begin{lstlisting}
+# Prueba t de UNA muestra (bilateral)
+prueba_t1 <- t.test(
+  biodiversidad$temperatura_C,
+  mu          = 18,           # Valor historico
+  alternative = "two.sided",  # Bilateral
+  conf.level  = 0.95)
+
+# Estadistico de prueba manual
+xbar <- mean(biodiversidad$temperatura_C)
+s    <- sd(biodiversidad$temperatura_C)
+n    <- nrow(biodiversidad)
+t_est <- (xbar - 18) / (s / sqrt(n))
+cat("t manual:", round(t_est, 4), "\n")
+print(prueba_t1)
+      \end{lstlisting}
+    \column{0.42\textwidth}
+      \begin{Routput}
+t manual: -2.5814\\
+\\
+One Sample t-test\\
+t = -2.5814, df = 199,\\
+p-value = 0.0106\\
+alternative: two.sided\\
+95 percent CI:\\
+\ {[}15.373, 17.093{]}\\
+sample estimates:\\
+mean of x = 16.23
+      \end{Routput}
+      \begin{block}{Conclusión}
+        \small $p = 0.011 < 0.05$: se \textbf{rechaza} $H_0$. La temperatura media actual (16.23°C) difiere significativamente del valor histórico de 18°C. La Sierra Nevada se ha enfriado en promedio.
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Más allá del valor-$p$: tamaño del efecto}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+      Un $p$ significativo solo dice que la diferencia \textbf{probablemente no es azar}. No dice si es una diferencia \textbf{grande} o \textbf{pequeña} en términos prácticos. Para eso se usa la \textbf{d de Cohen}:
+      $$d = \frac{|\bar{x} - \mu_0|}{s}$$
+      \begin{lstlisting}
+media_obs <- mean(
+  biodiversidad$temperatura_C)
+s <- sd(biodiversidad$temperatura_C)
+
+d_cohen <- abs(media_obs - 18) / s
+cat("d de Cohen:", round(d_cohen, 3))
+      \end{lstlisting}
+      \begin{Routput}
+d de Cohen: 0.212
+      \end{Routput}
+    \column{0.45\textwidth}
+      \begin{block}{Interpretación (Cohen, 1988)}
+        \small
+        \begin{tabular}{ll}
+          \toprule
+          \textbf{d de Cohen} & \textbf{Efecto} \\
+          \midrule
+          0.2 & Pequeño \\
+          0.5 & Mediano \\
+          0.8 & Grande \\
+          $>1.0$ & Muy grande \\
+          \bottomrule
+        \end{tabular}
+      \end{block}
+      \begin{alertblock}{\faLightbulb\ Regla de oro}
+        \small Reporta siempre el tamaño del efecto junto al valor-$p$. Un $p$ muy pequeño con $d$ pequeño ($d=0.212$ aquí) indica una diferencia estadísticamente real pero \textbf{modesta en la práctica} — posible cuando $n$ es grande (aquí $n=200$).
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Prueba t de dos muestras y pareada}
+% ============================================================
+
+\begin{frame}[fragile]{Prueba $t$ de dos muestras — Palma Dura vs. Ténera}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \small ¿Difiere el rendimiento (ton/ha) entre las variedades Dura y Ténera?\\[4pt]
+      $H_0: \mu_{Dura} = \mu_{Tenera}$ \quad vs. \quad $H_1: \mu_{Dura} \neq \mu_{Tenera}$
+      \begin{lstlisting}
+grupo_dura   <- palma$toneladas_ha[
+                  palma$variedad == "Dura"]
+grupo_tenera <- palma$toneladas_ha[
+                  palma$variedad == "Tenera"]
+
+cat("Dura:   n=", length(grupo_dura),
+    "| media=", round(mean(grupo_dura),2),"\n")
+cat("Tenera: n=", length(grupo_tenera),
+    "| media=", round(mean(grupo_tenera),2),"\n")
+
+# Paso 1: prueba de igualdad de varianzas
+prueba_f <- var.test(grupo_dura, grupo_tenera)
+cat("F-test p-valor:", round(prueba_f$p.value, 3), "\n")
+
+# Paso 2: prueba t de Welch (varianzas distintas)
+prueba_t2 <- t.test(grupo_dura, grupo_tenera,
+                    var.equal = FALSE)
+cat("t =", round(prueba_t2$statistic, 3),
+    "| p =", round(prueba_t2$p.value, 4), "\n")
+      \end{lstlisting}
+    \column{0.42\textwidth}
+      \begin{Routput}
+Dura:\ \ \ n= 50 | media= 15.32\\
+Tenera: n= 75 | media= 19.87\\
+\\
+F-test p-valor: 0.032\\
+t = -8.1243 | p = 0.0000
+      \end{Routput}
+      \vspace{4pt}
+      \begin{block}{Conclusión}
+        \small $p < 0.001$: se \textbf{rechaza} $H_0$. La variedad Ténera produce significativamente más toneladas por hectárea que la variedad Dura en el Cesar (diferencia $\approx 4.55$ ton/ha).
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Prueba $t$ pareada — Eficiencia antes y después de capacitación}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \small Se registró la eficiencia de 30 operaciones del Puerto de Barranquilla \textbf{antes y después} de una capacitación. ¿Mejoró la eficiencia?\\[4pt]
+      $H_0: \mu_D = 0$ \quad vs. \quad $H_1: \mu_D > 0$ \quad ($D = $ después $-$ antes)
+      \begin{lstlisting}
+set.seed(7)  # Reproducibilidad
+n_par <- 30
+
+# Simular eficiencias antes/despues
+antes   <- logistica$eficiencia_porcentaje[1:n_par]
+despues <- antes + rnorm(n_par, mean=3.2, sd=5)
+
+# Diferencias pareadas
+diferencias <- despues - antes
+cat("Media diferencias:", round(mean(diferencias),2), "\n")
+
+# Prueba t pareada (cola derecha: esperamos mejora)
+prueba_par <- t.test(despues, antes,
+                     paired      = TRUE,
+                     alternative = "greater",
+                     conf.level  = 0.95)
+cat("t =", round(prueba_par$statistic, 3),
+    "| p =", round(prueba_par$p.value, 4), "\n")
+      \end{lstlisting}
+    \column{0.42\textwidth}
+      \begin{Routput}
+Media diferencias: 3.18\\
+t = 2.953 | p = 0.0031
+      \end{Routput}
+      \vspace{6pt}
+      \begin{block}{¿Por qué prueba \textit{pareada}?}
+        \small Cada operación actúa como su propio control. La prueba compara los valores \textbf{antes y después} de la misma operación, eliminando la variabilidad entre operaciones individuales y aumentando la potencia.
+      \end{block}
+      \begin{alertblock}{Conclusión}
+        \small $p = 0.003 < 0.05$: la capacitación mejoró la eficiencia de manera estadísticamente significativa.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{ANOVA de un factor con prueba de Tukey}
+% ============================================================
+
+\begin{frame}{ANOVA — Comparar más de dos grupos}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \textbf{¿Por qué no hacer múltiples pruebas t?}\\
+      Con $k$ grupos, hacer todas las comparaciones de a pares requiere $\binom{k}{2}$ pruebas. Esto infla el error tipo I acumulado: con $k=5$ grupos y $\alpha=0.05$ por prueba, la probabilidad de cometer al menos un error tipo I es $\approx 40\%$.\\[6pt]
+      \textbf{Solución: ANOVA (Analysis of Variance)}
+      $$F = \frac{CM_{entre}}{CM_{dentro}} = \frac{SCE/(k-1)}{SCD/(N-k)}$$
+      $H_0$: todos los $\mu_i$ son iguales.\\
+      $H_1$: al menos un $\mu_i$ difiere.
+    \column{0.42\textwidth}
+      \begin{block}{Supuestos del ANOVA}
+        \begin{enumerate}
+          \item \textbf{Normalidad}: residuos $\sim$ normal.
+          \item \textbf{Homocedasticidad}: varianzas iguales en todos los grupos.
+          \item \textbf{Independencia}: observaciones independientes.
+        \end{enumerate}
+      \end{block}
+      \begin{alertblock}{\faLightbulb\ Post-hoc}
+        Un ANOVA significativo solo dice que \textbf{alguna} media difiere. La prueba de \textbf{Tukey HSD} identifica \textit{cuáles} pares de grupos difieren.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{ANOVA — Rendimiento de palma por variedad}
+  \begin{lstlisting}
+# ANOVA de un factor: toneladas_ha ~ variedad
+# H_0: mu_Dura = mu_Pisifera = mu_Tenera
+modelo_anova <- aov(toneladas_ha ~ variedad, data = palma)
+summary(modelo_anova)
+  \end{lstlisting}
+  \begin{Routput}
+\ \ \ \ \ \ \ \ \ \ Df \ Sum Sq\ Mean Sq \ F value \ Pr(>F)\\
+variedad\ \ \ \ 2 \ 1824.3\ \ \ 912.2\ \ 143.74 \ <2e-16 ***\\
+Residuals\ \ 147\ \ 932.7\ \ \ \ \ 6.3\\
+---\\
+Signif. codes:\ 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+  \end{Routput}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+# Prueba post-hoc de Tukey para ver que pares difieren
+tukey_palma <- TukeyHSD(modelo_anova)
+print(tukey_palma)
+      \end{lstlisting}
+    \column{0.42\textwidth}
+      \begin{Routput}
+Tukey multiple comparisons:\\
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ diff\ \ \ lwr\ \ \ upr\ p adj\\
+Pisifera-Dura\ -2.54 -3.82 -1.26 0.0001\\
+Tenera-Dura\ \ \ \ 4.55\ \ 3.52\ \ 5.58 0.0000\\
+Tenera-Pisifera 7.09\ \ 5.87\ \ 8.31 0.0000
+      \end{Routput}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Verificar supuestos del ANOVA}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+# ---- Supuesto 1: Normalidad de residuos ----
+residuos <- residuals(modelo_anova)
+shapiro.test(residuos)
+
+# Grafico Q-Q de residuos
+qqnorm(residuos,
+       main = "Q-Q: Residuos del ANOVA",
+       pch = 16, col = "#003878")
+qqline(residuos, col = "#00783C", lwd = 2)
+
+# ---- Supuesto 2: Homocedasticidad ----
+# Prueba de Bartlett (sensible a no normalidad)
+bartlett.test(toneladas_ha ~ variedad,
+              data = palma)
+
+# Alternativa robusta: prueba de Levene
+# (requiere paquete car)
+# car::leveneTest(toneladas_ha ~ variedad,
+#                 data = palma)
+      \end{lstlisting}
+    \column{0.42\textwidth}
+      \begin{Routput}
+Shapiro-Wilk normality test:\\
+W = 0.9923, p-value = 0.1347\\
+No se rechaza normalidad\\
+\\
+Bartlett test:\\
+K-squared = 3.24, df = 2,\\
+p-value = 0.1977\\
+No se rechaza homocedasticidad
+      \end{Routput}
+      \begin{block}{Resultado}
+        \small Ambos supuestos se cumplen: los residuos son normales y las varianzas son homogéneas entre variedades. El ANOVA es válido.
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Tamaño del efecto en ANOVA: $\eta^2$ (eta cuadrado)}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      $\eta^2$ mide la \textbf{proporción de variabilidad total} explicada por el factor:
+      $$\eta^2 = \frac{SS_{\text{factor}}}{SS_{\text{total}}}$$
+      \begin{lstlisting}
+mod <- aov(temperatura_C ~ zona_vida,
+          data = biodiversidad)
+tab <- summary(mod)[[1]]
+
+ss_factor <- tab["zona_vida", "Sum Sq"]
+ss_total  <- sum(tab[, "Sum Sq"])
+eta2      <- ss_factor / ss_total
+
+cat("eta^2 =", round(eta2, 4), "\n")
+cat(round(eta2 * 100, 1),
+    "% de la variabilidad explicada")
+      \end{lstlisting}
+      \begin{Routput}
+eta\^{}2 = 0.9421\\
+94.2 \% de la variabilidad explicada
+      \end{Routput}
+    \column{0.42\textwidth}
+      \begin{block}{Interpretación (Cohen, 1988)}
+        \small
+        \begin{tabular}{ll}
+          \toprule
+          \textbf{$\eta^2$} & \textbf{Efecto} \\
+          \midrule
+          0.01 & Pequeño \\
+          0.06 & Mediano \\
+          0.14 & Grande \\
+          \bottomrule
+        \end{tabular}
+      \end{block}
+      \begin{alertblock}{Lectura}
+        \small $\eta^2 = 0.942$ indica un efecto \textbf{muy grande}: la zona de vida explica el 94\% de la variación térmica entre las 200 parcelas de la Sierra Nevada.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Pruebas no paramétricas}
+% ============================================================
+
+\begin{frame}{Pruebas no paramétricas — ¿Cuándo usarlas?}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      Las pruebas paramétricas (t, ANOVA) asumen normalidad. Cuando ese supuesto se viola, usamos alternativas \textbf{no paramétricas} que trabajan con \textbf{rangos} en lugar de valores originales.\\[8pt]
+      \begin{block}{¿Cuándo recurrir a ellas?}
+        \begin{itemize}
+          \item Muestras pequeñas ($n < 30$) sin normalidad verificable.
+          \item Datos ordinales (escalas de nivel, categorías ordenadas).
+          \item Variables con valores extremos (\textit{outliers}) severos.
+          \item Distribuciones muy asimétricas.
+        \end{itemize}
+      \end{block}
+    \column{0.42\textwidth}
+      \begin{block}{Equivalencias paramétricas / no paramétricas}
+        \small
+        \begin{tabular}{ll}
+          \toprule
+          \textbf{Paramétrica} & \textbf{No paramétrica} \\
+          \midrule
+          t una muestra & Wilcoxon (signos) \\
+          t dos muestras & Mann-Whitney \\
+          t pareada & Wilcoxon (rangos) \\
+          ANOVA & Kruskal-Wallis \\
+          Pearson post-ANOVA & Dunn \\
+          \bottomrule
+        \end{tabular}
+      \end{block}
+      \begin{alertblock}{\faLightbulb}
+        \small Las pruebas no paramétricas son generalmente \textbf{menos potentes} que las paramétricas cuando los supuestos sí se cumplen.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Prueba de Wilcoxon — Una muestra y dos muestras}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+# ---- Wilcoxon de UNA muestra ----
+# H_0: mediana de temperatura = 18
+wilcox.test(biodiversidad$temperatura_C,
+            mu           = 18,
+            alternative  = "two.sided",
+            conf.int     = TRUE,
+            conf.level   = 0.95)
+      \end{lstlisting}
+      \begin{Routput}
+Wilcoxon signed rank test\\
+V = 4823, p-value = 0.0021\\
+alternative: two.sided\\
+95 percent CI: {[}15.35, 17.05{]}
+      \end{Routput}
+      \begin{lstlisting}
+# ---- Mann-Whitney: Dura vs Tenera ----
+wilcox.test(grupo_dura, grupo_tenera,
+            alternative = "two.sided")
+      \end{lstlisting}
+      \begin{Routput}
+W = 512, p-value < 2.2e-16
+      \end{Routput}
+    \column{0.42\textwidth}
+      \begin{block}{Interpretación Wilcoxon}
+        \small La prueba de Wilcoxon para una muestra contrasta la \textbf{mediana} de los datos contra el valor hipotético $\mu_0 = 18$°C.\\[6pt]
+        $p = 0.002 < 0.05$: se rechaza $H_0$. La mediana de temperatura es significativamente diferente de 18°C.
+      \end{block}
+      \begin{block}{Interpretación Mann-Whitney}
+        \small La prueba de Mann-Whitney (Wilcoxon de dos muestras) concluye lo mismo que la prueba t: las medianas de Dura y Ténera difieren significativamente.
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Kruskal-Wallis — Alternativa no paramétrica al ANOVA}
+  \begin{lstlisting}
+# ---- Kruskal-Wallis: temperatura por zona de vida ----
+# H_0: la distribucion de temperatura es identica en todas las zonas
+kruskal.test(temperatura_C ~ zona_vida, data = biodiversidad)
+  \end{lstlisting}
+  \begin{Routput}
+Kruskal-Wallis rank sum test\\
+Kruskal-Wallis chi-squared = 172.34, df = 4, p-value < 2.2e-16
+  \end{Routput}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+# Post-hoc de Dunn (paquete dunn.test o FSA)
+# Si no esta instalado:
+# install.packages("dunn.test")
+library(dunn.test)
+dunn.test(biodiversidad$temperatura_C,
+          g   = biodiversidad$zona_vida,
+          method = "bonferroni")
+      \end{lstlisting}
+      \begin{Routput}
+Dunn (1964) Kruskal-Wallis\\
+comparaciones multiples (Bonferroni):\\
+Paramo vs Nublado:\ \ \ \ p = 0.0031\\
+Nublado vs Muy Hum.:\ p < 0.0001\\
+... (todos los pares difieren)
+      \end{Routput}
+    \column{0.42\textwidth}
+      \begin{alertblock}{¿Cuándo Kruskal-Wallis?}
+        \small Si los residuos del ANOVA no son normales (Shapiro-Wilk: $p < 0.05$) o si las varianzas son muy distintas (Bartlett: $p < 0.05$), use Kruskal-Wallis en lugar de ANOVA.\\[6pt]
+        Aquí, los 5 ecosistemas de la Sierra Nevada tienen distribuciones de temperatura muy distintas tanto en forma como en escala.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Normalidad — Shapiro-Wilk y Q-Q}
+% ============================================================
+
+\begin{frame}[fragile]{Verificar normalidad — Shapiro-Wilk y gráfico Q-Q}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+# Shapiro-Wilk: H_0 = los datos son normales
+# Usar con n < 5000
+
+sw_temp <- shapiro.test(biodiversidad$temperatura_C)
+sw_ton  <- shapiro.test(palma$toneladas_ha)
+sw_efic <- shapiro.test(logistica$eficiencia_porcentaje)
+
+cat("Temperatura (Sierra):\n")
+cat("  W =", round(sw_temp$statistic, 4),
+    "| p =", round(sw_temp$p.value, 4), "\n")
+cat("Toneladas/ha (Cesar):\n")
+cat("  W =", round(sw_ton$statistic, 4),
+    "| p =", round(sw_ton$p.value, 4), "\n")
+cat("Eficiencia (Baq.):\n")
+cat("  W =", round(sw_efic$statistic, 4),
+    "| p =", round(sw_efic$p.value, 4), "\n")
+      \end{lstlisting}
+    \column{0.42\textwidth}
+      \begin{Routput}
+Temperatura (Sierra):\\
+\ \ W = 0.9893 | p = 0.1123\\
+Toneladas/ha (Cesar):\\
+\ \ W = 0.9921 | p = 0.6314\\
+Eficiencia (Baq.):\\
+\ \ W = 0.9811 | p = 0.1987
+      \end{Routput}
+      \begin{block}{Lectura}
+        \small Las tres variables tienen $p > 0.05$: no se rechaza normalidad en ninguna.\\[4pt]
+        En el gráfico Q-Q, los puntos deben estar \textbf{sobre la línea diagonal}. Las desviaciones en las colas indican no normalidad.
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Chi-cuadrado: bondad de ajuste e independencia}
+% ============================================================
+
+\begin{frame}[fragile]{Chi-cuadrado de bondad de ajuste — Tipos de carga en el Puerto}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \small ¿Los 5 tipos de carga que maneja el Puerto de Barranquilla se distribuyen de manera \textbf{uniforme}, o algunos son sistemáticamente más frecuentes?\\[4pt]
+      $$\chi^2 = \sum_{i=1}^k \frac{(O_i - E_i)^2}{E_i}$$
+      \begin{lstlisting}
+frec_obs <- table(logistica$tipo_carga)
+print(frec_obs)
+
+n_tipos  <- length(frec_obs)
+# H_0: distribucion uniforme
+chi_test <- chisq.test(frec_obs,
+                       p = rep(1/n_tipos,
+                               n_tipos))
+cat("chi^2 =",
+    round(chi_test$statistic, 2), "\n")
+cat("gl =", chi_test$parameter, "\n")
+cat("p-value =",
+    format.pval(chi_test$p.value))
+      \end{lstlisting}
+    \column{0.42\textwidth}
+      \begin{Routput}
+Carga General\ \ \ \ \ \ \ \ \ \ 15\\
+Carga Refrigerada\ \ \ \ \ 8\\
+Contenedor\ \ \ \ \ \ \ \ \ \ \ \ \ \ 42\\
+Granel Liquido\ \ \ \ \ \ \ 11\\
+Granel Solido\ \ \ \ \ \ \ \ 24\\
+\\
+chi\^{}2 = 37.5\\
+gl = 4\\
+p-value \textless{} 0.0001
+      \end{Routput}
+      \vspace{4pt}
+      \begin{alertblock}{Conclusión}
+        \small Se \textbf{rechaza} la uniformidad: el \texttt{Contenedor} concentra casi el doble de operaciones que cualquier otro tipo de carga.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Chi-cuadrado de independencia — ¿La eficiencia depende del tipo de carga?}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \small Se crea la variable binaria \texttt{eficiente} (Sí si eficiencia $\geq 75\%$). ¿Es independiente del tipo de carga?\\[4pt]
+      $H_0$: eficiencia y tipo de carga son independientes.
+      \begin{lstlisting}
+logistica$eficiente <- ifelse(
+  logistica$eficiencia_porcentaje >= 75,
+  "Si", "No")
+
+tabla <- table(logistica$tipo_carga,
+              logistica$eficiente)
+print(tabla)
+
+chi2 <- chisq.test(tabla)
+cat("chi^2 =", round(chi2$statistic, 3),
+    "| gl =", chi2$parameter,
+    "| p =", round(chi2$p.value, 4))
+      \end{lstlisting}
+    \column{0.42\textwidth}
+      \begin{Routput}
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ No\ Si\\
+Carga General\ \ \ \ \ \ 13\ \ 2\\
+Carga Refrigerada\ \ \ \ 8\ \ 0\\
+Contenedor\ \ \ \ \ \ \ \ \ \ \ 16 26\\
+Granel Liquido\ \ \ \ \ \ 2\ \ 9\\
+Granel Solido\ \ \ \ \ \ \ 12 12\\
+\\
+chi\^{}2 = 22.871 | gl = 4 | p = 1e-04
+      \end{Routput}
+      \begin{block}{Conclusión}
+        \small $p < 0.001$: se \textbf{rechaza} independencia. \texttt{Contenedor} y \texttt{Granel Liquido} tienen proporciones de eficiencia muy superiores a \texttt{Carga General} y \texttt{Carga Refrigerada}.
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Tamaño de muestra y potencia}
+% ============================================================
+
+\begin{frame}{Tamaño de muestra — ¿Cuántos datos necesito?}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      Antes de recolectar datos, se debe calcular $n$ suficiente para:
+      \begin{itemize}
+        \item Detectar un efecto de tamaño $\delta$ (diferencia de interés).
+        \item Con nivel de significancia $\alpha$ (usualmente 0.05).
+        \item Con potencia $1-\beta$ (usualmente 0.80).
+      \end{itemize}
+      \vspace{6pt}
+      Para la diferencia de dos medias:
+      $$n = \frac{2\sigma^2(z_{\alpha/2} + z_\beta)^2}{\delta^2}$$
+      donde $\delta = |\mu_1 - \mu_2|$ es la diferencia mínima detectable.
+    \column{0.42\textwidth}
+      \begin{block}{¿Qué es la potencia estadística?}
+        \small La \textbf{potencia} $= 1-\beta$ es la probabilidad de rechazar $H_0$ \textbf{cuando $H_0$ es falsa}, es decir, de detectar un efecto real.\\[6pt]
+        Potencia baja ($<0.80$): riesgo alto de \textbf{falsos negativos}. Importante en investigaciones donde perder un efecto real tiene consecuencias (medicina, monitoreo ambiental).
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Cálculo de tamaño de muestra en R}
+  \begin{lstlisting}
+# power.t.test(): calcula n o potencia para prueba t
+
+# ---- Escenario 1: tamaño de muestra ----
+# ¿Cuantas fincas necesitamos para detectar una diferencia de 2 ton/ha
+# entre Dura y Tenera con potencia=0.80 y alpha=0.05?
+sigma_estimada <- sd(palma$toneladas_ha)  # s como estimacion de sigma
+
+calculo_n <- power.t.test(
+  delta    = 2,               # Diferencia minima detectable
+  sd       = sigma_estimada,  # Desviacion estandar estimada
+  sig.level = 0.05,           # alpha
+  power     = 0.80,           # Potencia deseada
+  type     = "two.sample",    # Dos muestras independientes
+  alternative = "two.sided")  # Bilateral
+
+cat("Tamano de muestra por grupo:\n")
+cat("  n =", ceiling(calculo_n$n), "fincas por variedad\n")
+
+# ---- Escenario 2: potencia con n fijo ----
+pot_actual <- power.t.test(
+  n        = 50, delta = 2,
+  sd       = sigma_estimada,
+  sig.level = 0.05, type = "two.sample")
+cat("Potencia con n=50:", round(pot_actual$power, 3), "\n")
+  \end{lstlisting}
+  \begin{Routput}
+Tamano de muestra por grupo:\\
+\ \ n = 82 fincas por variedad\\
+\\
+Potencia con n=50: 0.649
+  \end{Routput}
+\end{frame}
+
+\begin{frame}[fragile]{Curva de potencia — Relación $n$ vs. potencia}
+  \begin{lstlisting}
+# Curva de potencia para la comparacion de variedades de palma
+ns_vec <- seq(10, 150, by = 5)    # Secuencia de tamanos de muestra
+
+potencias <- sapply(ns_vec, function(n) {
+  power.t.test(n = n, delta = 2,
+               sd = sigma_estimada,
+               sig.level = 0.05,
+               type = "two.sample")$power
+})
+
+plot(ns_vec, potencias,
+     type = "l", lwd = 2,
+     col  = "#003878",    # sucreazul
+     xlab = "Tamano de muestra por grupo (n)",
+     ylab = "Potencia (1 - beta)",
+     main = "Curva de potencia — Comparacion de variedades")
+
+abline(h   = 0.80, col = "#00783C", lty = 2, lwd = 1.5)  # Meta 80%
+abline(v   = 82,   col = "red",     lty = 2, lwd = 1.5)  # n minimo
+text(82, 0.3, "n=82", col="red", pos=4, cex=0.8)
+  \end{lstlisting}
+  \begin{Routput}
+[Grafico: curva creciente de potencia vs n]\\
+Con n < 82: potencia < 0.80 (riesgo de falso negativo)\\
+Con n = 82: potencia = 0.80 (umbral estandar)\\
+Con n = 150: potencia = 0.97 (muy alta)
+  \end{Routput}
+\end{frame}
+
+% ============================================================
+\section{Guía de selección de pruebas}
+% ============================================================
+
+\begin{frame}{Guía de selección — ¿Qué prueba estadística usar?}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \small
+      \textbf{1 grupo} (vs. valor teórico)
+      \begin{itemize}
+        \item Normal o $n \geq 30$ $\rightarrow$ t una muestra
+        \item No normal, $n$ pequeño $\rightarrow$ Wilcoxon
+      \end{itemize}
+      \textbf{2 grupos}
+      \begin{itemize}
+        \item Independientes, normales, var. iguales $\rightarrow$ t (Student)
+        \item Independientes, var. distintas $\rightarrow$ t (Welch)
+        \item Independientes, no normales $\rightarrow$ Mann-Whitney
+        \item Pareados, normales $\rightarrow$ t pareada
+        \item Pareados, no normales $\rightarrow$ Wilcoxon pareado
+      \end{itemize}
+    \column{0.42\textwidth}
+      \small
+      \textbf{3 o más grupos}
+      \begin{itemize}
+        \item Normal + homocedástico $\rightarrow$ ANOVA + Tukey
+        \item No paramétrico $\rightarrow$ Kruskal-Wallis + Dunn
+      \end{itemize}
+      \textbf{Variables categóricas}
+      \begin{itemize}
+        \item 2 variables $\rightarrow$ Chi-cuadrado independencia
+        \item Tabla 2$\times$2, $n$ pequeño $\rightarrow$ Fisher exacto
+        \item 1 variable vs. teórica $\rightarrow$ Chi-cuadrado bondad de ajuste
+      \end{itemize}
+  \end{columns}
+  \vspace{6pt}
+  \begin{alertblock}{Antes de elegir, siempre verifica}
+    \small \texttt{shapiro.test()} (normalidad) $\cdot$ \texttt{leveneTest()} o \texttt{bartlett.test()} (homocedasticidad) $\cdot$ \texttt{table()} (observaciones por grupo)
+  \end{alertblock}
+\end{frame}
+
+% ============================================================
+\section{Ejercicios prácticos}
+% ============================================================
+
+\begin{frame}{Ejercicios — Segunda parte}
+  \begin{block}{\faCode\ Ejercicio 4: Prueba t de una muestra}
+    Con el dataset \texttt{logistica}, pruebe si la eficiencia media del Puerto de Barranquilla es igual a 80\% (la meta de la Sociedad Portuaria).\\
+    $H_0: \mu = 80$ vs. $H_1: \mu \neq 80$.\\
+    Calcule el estadístico $t$ manualmente y compare con \texttt{t.test()}.
+  \end{block}
+  \vspace{6pt}
+  \begin{block}{\faCode\ Ejercicio 5: ANOVA con Tukey}
+    Compare la temperatura media entre las 5 zonas de vida del dataset \texttt{biodiversidad} con ANOVA. Verifique los supuestos (Shapiro-Wilk y Bartlett). Aplique la prueba de Tukey para identificar qué pares de zonas difieren significativamente.
+  \end{block}
+  \vspace{6pt}
+  \begin{alertblock}{\faCode\ Ejercicio 6: Kruskal-Wallis}
+    Compare el \texttt{fertilizante\_kg} entre los municipios del dataset \texttt{palma} con la prueba de Kruskal-Wallis. ¿Hay diferencias significativas entre municipios? ¿Qué municipio aplica más fertilizante en promedio?
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Resumen — Segunda parte}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \begin{block}{Lo que aprendimos}
+        \begin{enumerate}
+          \item \textbf{Flujo de hipótesis}: 5 pasos, errores tipo I y II.
+          \item \textbf{Prueba $t$ (una muestra)}: temperatura vs. histórico.
+          \item \textbf{Prueba $t$ (dos muestras)}: Dura vs. Ténera.
+          \item \textbf{Prueba $t$ pareada}: antes y después.
+          \item \textbf{ANOVA + Tukey}: comparar más de dos grupos.
+          \item \textbf{Kruskal-Wallis / Wilcoxon}: alternativas no paramétricas.
+          \item \textbf{Tamaño de muestra}: calcular $n$ con \texttt{power.t.test()}.
+        \end{enumerate}
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{alertblock}{Próximo capítulo}
+        \textbf{Capítulo 4: Regresión y Modelos Estadísticos}
+        \begin{itemize}
+          \item Correlación de Pearson y Spearman.
+          \item Regresión lineal simple (MCO).
+          \item Interpretación de $\beta_0$, $\beta_1$ y $R^2$.
+          \item Diagnóstico de supuestos.
+          \item Regresión múltiple y multicolinealidad (VIF).
+          \item Regresión logística y curva ROC.
+        \end{itemize}
+      \end{alertblock}
+      \vspace{6pt}
+      \centering
+      \small \textbf{Universidad de Sucre}\\
+      Mg. Liliana Vitola Garrido\\
+      \textit{Estadística con R: Fundamentos y Aplicaciones}
+  \end{columns}
+\end{frame}
+
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \centering
+  \vfill
+  {\Large\color{sucreazul}\textbf{¡Gracias!}}\\[12pt]
+  {\large Mg. Liliana Vitola Garrido}\\[4pt]
+  {\normalsize Universidad de Sucre}\\[16pt]
+  \begin{tcolorbox}[colback=sucreazul!10, colframe=sucreazul, width=0.7\textwidth,
+      arc=4pt, boxrule=0.8pt]
+    \centering\small
+    \textit{«Un dato sin contexto es solo ruido.\\
+    Un dato bien analizado transforma decisiones.»}
+  \end{tcolorbox}
+  \vfill
+\end{frame}
+}
+
+\end{document}

@@ -1,0 +1,675 @@
+% ============================================================
+% SLIDES — Capítulo 1 (Primera Mitad)
+% Introducción a R para el Análisis Estadístico
+% Profesora: Liliana Vitola Garrido
+% Universidad de Sucre
+% ============================================================
+\documentclass[10pt, aspectratio=169]{beamer}
+
+% ---------- Tema y colores ----------
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+
+\definecolor{sucreazul}{RGB}{0,56,120}
+\definecolor{sucreverde}{RGB}{0,120,60}
+\definecolor{sucregris}{RGB}{80,80,80}
+
+\setbeamercolor{frametitle}{bg=sucreazul, fg=white}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{subtitle}{fg=white!80!sucreazul}
+\setbeamercolor{author}{fg=white}
+\setbeamercolor{institute}{fg=white!80}
+\setbeamercolor{date}{fg=white!80}
+\setbeamercolor{titlelike}{parent=structure, fg=sucreazul}
+\setbeamercolor{block title}{bg=sucreazul!90, fg=white}
+\setbeamercolor{block body}{bg=sucreazul!8}
+\setbeamercolor{block title alerted}{bg=sucreverde!80, fg=white}
+\setbeamercolor{block body alerted}{bg=sucreverde!8}
+\setbeamercolor{palette primary}{bg=sucreazul}
+\setbeamercolor{palette secondary}{bg=sucreazul!80}
+\setbeamercolor{palette tertiary}{bg=sucreazul!60}
+
+% ---------- Fuentes ----------
+\usepackage{fontspec}        % LuaLaTeX
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont[Scale=0.88]{Courier New}
+
+% ---------- Idioma ----------
+\usepackage[spanish, es-tabla]{babel}
+
+% ---------- Paquetes ----------
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{fontawesome5}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+
+% ---------- Estilo de código R ----------
+\lstdefinestyle{Rstyle}{
+  language=R,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{sucreazul}\bfseries,
+  commentstyle=\color{sucregris}\itshape,
+  stringstyle=\color{sucreverde},
+  numbers=none,
+  backgroundcolor=\color{black!5},
+  frame=single,
+  rulecolor=\color{black!20},
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=2,
+  morekeywords={library, c, seq, rep, print, cat, class, length,
+                sqrt, abs, log, log10, round, sum, mean, max, min,
+                matrix, colnames, rownames, paste0, as.numeric,
+                as.integer, as.character, as.logical, read_csv,
+                filter, select, mutate, group_by, summarise}
+}
+\lstset{style=Rstyle}
+
+% Caja para salida de R
+\newtcolorbox{Routput}{
+  colback=black!4, colframe=black!25,
+  boxrule=0.4pt, arc=2pt,
+  fontupper=\ttfamily\scriptsize,
+  left=4pt, right=4pt, top=2pt, bottom=2pt
+}
+
+% ---------- Navegación ----------
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.33\paperwidth, ht=2.25ex, dp=1ex, center]{author in head/foot}%
+      \usebeamerfont{author in head/foot}\insertshortauthor
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.34\paperwidth, ht=2.25ex, dp=1ex, center]{title in head/foot}%
+      \usebeamerfont{title in head/foot}\insertshorttitle
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.33\paperwidth, ht=2.25ex, dp=1ex, right]{date in head/foot}%
+      \usebeamerfont{date in head/foot}\insertframenumber{} / \inserttotalframenumber\hspace*{2ex}
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% ============================================================
+\title[Cap. 1: Introducción a R]{Capítulo 1\\Introducción a R para el\\Análisis Estadístico}
+\subtitle{Primera parte: ¿Por qué R?, entorno e primeros pasos}
+\author[L. Vitola Garrido]{Mg. Liliana Vitola Garrido}
+\institute[UniSucre]{Universidad de Sucre\\Facultad de Ciencias Exactas y Naturales}
+\date{2026}
+
+% ============================================================
+\begin{document}
+
+% ---- PORTADA ----
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+}
+
+% ---- TABLA DE CONTENIDOS ----
+\begin{frame}{Contenido — Primera parte}
+  \tableofcontents
+\end{frame}
+
+% ============================================================
+\section{Objetivos de aprendizaje}
+% ============================================================
+
+\begin{frame}{Objetivos de aprendizaje}
+  Al finalizar esta sesión, el estudiante será capaz de:
+  \begin{itemize}
+    \item[\faCheckCircle] Instalar R y RStudio y configurar un entorno reproducible.
+    \item[\faCheckCircle] Reconocer los tipos de datos atómicos de R.
+    \item[\faCheckCircle] Usar vectores y matrices como estructuras fundamentales.
+    \item[\faCheckCircle] Escribir expresiones, asignaciones y funciones básicas.
+    \item[\faCheckCircle] Cargar los datasets del proyecto Caribe colombiano.
+  \end{itemize}
+  \vfill
+  \begin{alertblock}{Epígrafe}
+    \textit{«El objetivo del análisis estadístico no es la certeza,\\
+    sino la reducción inteligente de la incertidumbre.»}\\
+    \hfill— John W. Tukey
+  \end{alertblock}
+\end{frame}
+
+% ============================================================
+\section{¿Por qué R?}
+% ============================================================
+
+\begin{frame}{¿Por qué R? — Contexto histórico}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{block}{Orígenes (1993)}
+        \begin{itemize}
+          \item Creado por \textbf{Ross Ihaka} y \textbf{Robert Gentleman},\\
+                Universidad de Auckland, Nueva Zelanda.
+          \item Basado en el lenguaje \textbf{S} (Bell Labs, 1970s).
+          \item Licencia GNU GPL desde 1995 — \textbf{totalmente libre}.
+          \item R Core Team formado en 1997.
+        \end{itemize}
+      \end{block}
+      \begin{block}{Hoy}
+        \begin{itemize}
+          \item Más de \textbf{20.000 paquetes} en CRAN.
+          \item Usado por OMS, FAO, DANE, y universidades del Caribe colombiano.
+          \item Diseñado \textit{desde el principio} para estadística.
+        \end{itemize}
+      \end{block}
+    \column{0.42\textwidth}
+      \begin{alertblock}{¿Qué lo diferencia?}
+        No es un lenguaje de programación al que \textit{se le añadió} estadística.\\[6pt]
+        \textbf{R \textit{es} estadística.}
+      \end{alertblock}
+      \vspace{6pt}
+      \small
+      En los años 90 las alternativas (SPSS, SAS) requerían licencias que las universidades regionales colombianas no podían costear. R democratizó el análisis estadístico.
+  \end{columns}
+\end{frame}
+
+% ---- Comparativa de herramientas ----
+\begin{frame}{R frente a otras herramientas}
+  \centering
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Criterio} & \textbf{R} & \textbf{Python} & \textbf{Excel} & \textbf{SPSS/SAS} \\
+    \midrule
+    Costo              & \color{sucreverde}\textbf{Gratis} & \color{sucreverde}\textbf{Gratis} & Pago & Pago \\
+    Visualización estad. & Excelente & Buena & Limitada & Buena \\
+    Reproducibilidad   & Alta  & Alta  & Baja  & Media \\
+    Comunidad estad.   & Muy grande & Grande & N/A & Pequeña \\
+    Curva de aprendizaje & Media & Media & Baja & Media \\
+    Integración LaTeX  & \color{sucreverde}\textbf{Nativa} & Jupyter & No & No \\
+    \bottomrule
+  \end{tabular}
+  \vfill
+  \begin{block}{}
+    Para investigadores en el Caribe colombiano, R ofrece la mejor relación\\
+    \textbf{costo – reproducibilidad – comunidad estadística}.
+  \end{block}
+\end{frame}
+
+% ---- Tidyverse ----
+\begin{frame}[fragile]{El ecosistema Tidyverse}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \begin{block}{Principio \textit{tidy data} (Hadley Wickham, 2019)}
+        \begin{itemize}
+          \item Cada \textbf{variable} → una columna.
+          \item Cada \textbf{observación} → una fila.
+          \item Cada \textbf{unidad observacional} → una tabla.
+        \end{itemize}
+      \end{block}
+      \vspace{4pt}
+      \textbf{Los 8 pilares:}
+      \begin{itemize}
+        \item \texttt{readr} — leer datos (CSV, TSV)
+        \item \texttt{dplyr} — manipular tablas
+        \item \texttt{tidyr} — reorganizar forma
+        \item \texttt{ggplot2} — gramática de gráficos
+      \end{itemize}
+    \column{0.48\textwidth}
+      \begin{itemize}
+        \item \texttt{purrr} — programación funcional
+        \item \texttt{tibble} — data frame mejorado
+        \item \texttt{stringr} — manejo de texto
+        \item \texttt{forcats} — variables categóricas
+      \end{itemize}
+      \vspace{6pt}
+      \begin{lstlisting}
+library(tidyverse)
+      \end{lstlisting}
+      \begin{Routput}
+-- Attaching core tidyverse packages --\\
+v dplyr\ \ \ \ 1.1.4\ \ \ v readr\ \ 2.1.5\\
+v ggplot2\ \ 3.5.1\ \ \ v tibble\ 3.2.1\\
+v purrr\ \ \ \ 1.0.2\ \ \ v tidyr\ \ 1.3.1\\
+v forcats\ \ 1.0.0\ \ \ v stringr 1.5.1
+      \end{Routput}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Instalación del entorno}
+% ============================================================
+
+\begin{frame}[fragile]{Instalación del entorno}
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+      \begin{block}{\faCode\ Instalar R base}
+        \textbf{Windows / macOS:}\\
+        Descargar desde \texttt{cran.r-project.org}\\[4pt]
+        \textbf{Ubuntu/Debian:}
+        \begin{lstlisting}[language=bash, basicstyle=\ttfamily\tiny]
+sudo apt update
+sudo apt install r-base r-base-dev
+R --version
+        \end{lstlisting}
+        \textbf{Fedora/RHEL:}
+        \begin{lstlisting}[language=bash, basicstyle=\ttfamily\tiny]
+sudo dnf install R
+        \end{lstlisting}
+      \end{block}
+    \column{0.47\textwidth}
+      \begin{block}{\faDesktop\ Instalar RStudio}
+        IDE estándar para R.\\
+        Descargar desde \texttt{posit.co}\\[4pt]
+        \textbf{4 paneles de RStudio:}
+        \begin{enumerate}\small
+          \item Editor de scripts
+          \item Consola (ejecución)
+          \item Environment / History
+          \item Files / Plots / Help
+        \end{enumerate}
+        \vspace{3pt}
+        \small Atajos clave:\\
+        \texttt{Ctrl+Enter} → ejecutar línea\\
+        \texttt{Tab} → autocompletar\\
+        \texttt{Alt+-} → operador \texttt{<-}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Mensajes de error frecuentes}
+  \centering\small
+  \begin{tabular}{>{\ttfamily\scriptsize}p{4.2cm} p{3.2cm} p{3.8cm}}
+    \toprule
+    \textbf{Error} & \textbf{Causa} & \textbf{Solución} \\
+    \midrule
+    object 'x' not found        & Variable no definida    & Verificar con \texttt{ls()} \\
+    could not find function "f" & Paquete no cargado      & \texttt{library(paquete)} \\
+    cannot open file            & Ruta incorrecta         & \texttt{getwd()} \\
+    non-numeric argument        & Texto operado como núm. & \texttt{class(x)} \\
+    subscript out of bounds     & Índice fuera de rango   & \texttt{length(x)} \\
+    \bottomrule
+  \end{tabular}
+  \vfill
+  \begin{alertblock}{\faLightbulb\ Consejo}
+    Cuando R lanza un error, lee el mensaje \textbf{de abajo hacia arriba}.\\
+    La última línea indica \textit{dónde} ocurrió el error.
+  \end{alertblock}
+\end{frame}
+
+% ============================================================
+\section{Primeros pasos en R}
+% ============================================================
+
+\begin{frame}[fragile]{R como calculadora}
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+      \begin{block}{Operaciones aritméticas}
+        \begin{lstlisting}
+2 + 3
+10 - 4
+3 * 7
+15 / 4
+2^10       # potencia
+17 %% 5    # modulo
+17 %/% 5   # cociente entero
+        \end{lstlisting}
+        \begin{Routput}
+[1] 5\\{}[1] 6\\{}[1] 21\\{}[1] 3.75\\{}[1] 1024\\{}[1] 2\\{}[1] 3
+        \end{Routput}
+      \end{block}
+    \column{0.47\textwidth}
+      \begin{block}{Funciones matemáticas}
+        \begin{lstlisting}
+sqrt(144)
+abs(-7.3)
+log(exp(1))     # ln(e) = 1
+log10(1000)     # base 10
+round(3.14159, digits = 2)
+        \end{lstlisting}
+        \begin{Routput}
+[1] 12\\{}[1] 7.3\\{}[1] 1\\{}[1] 3\\{}[1] 3.14
+        \end{Routput}
+      \end{block}
+      \vspace{4pt}
+      \small El \texttt{[1]} indica la posición del primer elemento — todo en R es un vector.
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{El operador de asignación \texttt{<-}}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+# Temperatura maxima en Barranquilla
+# durante El Nino 2023
+temperatura <- 38.2
+ciudad      <- "Barranquilla"
+es_tropical <- TRUE
+
+print(temperatura)
+cat("Ciudad:", ciudad, "\n")
+      \end{lstlisting}
+      \begin{Routput}
+[1] 38.2\\Ciudad: Barranquilla
+      \end{Routput}
+    \column{0.42\textwidth}
+      \begin{block}{Reglas de nombres}
+        \begin{itemize}
+          \item Usar \texttt{snake\_case}
+          \item Sensible a mayúsculas:\\
+                \texttt{Temp} $\neq$ \texttt{temp}
+          \item Atajo: \texttt{Alt + -}
+          \item \texttt{<-} para asignar\\
+                \texttt{=} para argumentos
+        \end{itemize}
+      \end{block}
+      \begin{alertblock}{}
+        Los objetos aparecen en el panel \textbf{Environment} de RStudio.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Tipos de datos atómicos}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+altura      <- 1.75        # numeric
+edad        <- 25L         # integer
+especie     <- "Espeletia schultzii"
+es_endemica <- TRUE        # logical
+
+class(altura)
+class(edad)
+class(especie)
+class(es_endemica)
+      \end{lstlisting}
+      \begin{Routput}
+[1] "numeric"\\{}[1] "integer"\\{}[1] "character"\\{}[1] "logical"
+      \end{Routput}
+    \column{0.42\textwidth}
+      \begin{block}{Conversión \texttt{as.*()}}
+        \begin{lstlisting}
+as.numeric("3.14")
+as.integer(3.9)  # trunca!
+as.character(2024)
+as.logical(0)    # FALSE
+as.logical(1)    # TRUE
+        \end{lstlisting}
+        \begin{Routput}
+[1] 3.14\\{}[1] 3\\{}[1] "2024"\\{}[1] FALSE\\{}[1] TRUE
+        \end{Routput}
+      \end{block}
+      \small \texttt{as.integer(3.9) = 3}: \textbf{trunca}, no redondea.
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Tipos de objetos en R}
+% ============================================================
+
+\begin{frame}{Jerarquía de estructuras de datos}
+  \centering
+  \begin{tikzpicture}[node distance=1.5cm, every node/.style={draw, rounded corners,
+      fill=sucreazul!12, minimum width=2.8cm, minimum height=0.7cm,
+      font=\small\sffamily, align=center}]
+    \node (vec) {Vector atómico\\{\scriptsize 1D, mismo tipo}};
+    \node (mat) [right=1.8cm of vec] {Matriz\\{\scriptsize 2D, mismo tipo}};
+    \node (df)  [right=1.8cm of mat] {Data Frame\\{\scriptsize 2D, tipos mixtos}};
+    \node (lst) [below=0.9cm of mat] {Lista\\{\scriptsize anidada, cualquier tipo}};
+    \draw[->, thick, sucreazul] (vec) -- (mat);
+    \draw[->, thick, sucreazul] (mat) -- (df);
+    \draw[->, thick, sucreverde, dashed] (vec) -- (lst);
+    \draw[->, thick, sucreverde, dashed] (mat) -- (lst);
+  \end{tikzpicture}
+  \vfill
+  \begin{block}{}
+    \textbf{Todo en R es un vector.} Un escalar es un vector de longitud 1.\\
+    Las estructuras más complejas se construyen a partir de vectores.
+  \end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Vectores — Creación e indexación}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+# Parcelas en la Sierra Nevada
+alturas_msnm <- c(120, 850, 1500,
+                   2300, 3100, 4200)
+zonas <- c("Seco","Humedo","Humedo",
+           "Montano","Nublado","Paramo")
+
+length(alturas_msnm)
+mean(alturas_msnm)
+max(alturas_msnm)
+      \end{lstlisting}
+      \begin{Routput}
+[1] 6\\{}[1] 2011.667\\{}[1] 4200
+      \end{Routput}
+    \column{0.42\textwidth}
+      \begin{lstlisting}
+# Indexacion (base 1)
+alturas_msnm[1]      # 120
+alturas_msnm[c(2,4)] # 850 2300
+alturas_msnm[-1]     # sin el 1ro
+# Filtro logico:
+alturas_msnm[alturas_msnm > 2000]
+      \end{lstlisting}
+      \begin{Routput}
+[1] 120\\{}[1]  850 2300\\{}[1]  850 1500 2300 3100 4200\\{}[1] 2300 3100 4200
+      \end{Routput}
+      \small R usa \textbf{índice base 1} (≠ Python).
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Secuencias y repetición}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+      \begin{block}{Secuencias regulares}
+        \begin{lstlisting}
+seq(from = 0, to = 5000, by = 500)
+1:10
+        \end{lstlisting}
+        \begin{Routput}
+[1] 0 500 1000 ... 5000\\{}
+[1] 1 2 3 4 5 6 7 8 9 10
+        \end{Routput}
+      \end{block}
+    \column{0.47\textwidth}
+      \begin{block}{Repetición con \texttt{rep()}}
+        \begin{lstlisting}
+rep(c("A","B"), times = 3)
+rep(c("A","B"), each  = 3)
+        \end{lstlisting}
+        \begin{Routput}
+[1] "A" "B" "A" "B" "A" "B"\\{}
+[1] "A" "A" "A" "B" "B" "B"
+        \end{Routput}
+      \end{block}
+  \end{columns}
+  \vfill
+  \begin{alertblock}{}
+    \texttt{times} repite el vector completo; \texttt{each} repite cada elemento antes de pasar al siguiente. Ambas son más rápidas y claras que un bucle \texttt{for}.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}[fragile]{Vectorización — Gradiente altitudinal de la Sierra Nevada}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \small La Sierra Nevada de Santa Marta se eleva desde el mar hasta
+      \textbf{5775 m} en 42 km. Por cada km de altitud, la temperatura cae \textbf{6.5 °C}.
+      \[T(h) = T_0 - \Gamma \cdot \dfrac{h}{1000}\]
+      \begin{lstlisting}
+alturas <- c(0, 650, 1200, 2000,
+             2800, 3800, 5000)
+temp <- 28.5 - (alturas/1000)*6.5
+round(temp, 1)
+      \end{lstlisting}
+      \begin{Routput}
+[1] 28.5 24.3 20.7 15.5 10.3  3.2 -4.0
+      \end{Routput}
+    \column{0.42\textwidth}
+      \begin{alertblock}{Zonas ecológicas}
+        \begin{tabular}{rl}
+          0 m   & Costa (28.5°C)\\
+          650 m & Minca (24.3°C)\\
+          1200 m& Café (20.7°C)\\
+          2000 m& Montano (15.5°C)\\
+          2800 m& Nublado (10.3°C)\\
+          3800 m& Páramo (3.2°C)\\
+          5000 m& Nival (-4.0°C)\\
+        \end{tabular}
+      \end{alertblock}
+      \small \textbf{Vectorización:} la operación se aplica a \textit{todos} los elementos a la vez.
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Matrices}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+datos_parcela <- matrix(
+  data = c(120, 25.1, 78,
+           850, 21.3, 83,
+          1500, 18.0, 89,
+          2300, 13.5, 94),
+  nrow = 4, ncol = 3, byrow = TRUE)
+
+colnames(datos_parcela) <-
+  c("altura_msnm","temperatura_C",
+    "humedad_pct")
+rownames(datos_parcela) <-
+  paste0("Parcela_", 1:4)
+print(datos_parcela)
+      \end{lstlisting}
+    \column{0.42\textwidth}
+      \begin{Routput}
+          altura\_msnm temp\_C humedad\\
+Parcela\_1   120       25.1     78\\
+Parcela\_2   850       21.3     83\\
+Parcela\_3  1500       18.0     89\\
+Parcela\_4  2300       13.5     94
+      \end{Routput}
+      \vspace{6pt}
+      \begin{block}{Tendencia}
+        \faArrowUp\ Altitud $\Rightarrow$\\
+        \faArrowDown\ Temperatura\\
+        \faArrowUp\ Humedad
+      \end{block}
+      \small Indexación: \texttt{m[fila, col]}\\
+      ej.\ \texttt{datos\_parcela[2, 3]}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Álgebra matricial básica}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+      \begin{lstlisting}
+A <- matrix(c(2, 1, 1, 3), nrow = 2)
+det(A)      # determinante
+solve(A)    # inversa de A
+      \end{lstlisting}
+      \begin{Routput}
+[1] 5\\{}
+     {[},1{]}  {[},2{]}\\{}
+{[}1,{]}  0.6  -0.2\\{}
+{[}2,{]} -0.2   0.4
+      \end{Routput}
+    \column{0.47\textwidth}
+      \begin{block}{¿Por qué importa?}
+        La inversa $A^{-1}$ cumple $A \cdot A^{-1} = I$.\\[6pt]
+        Es la base de la estimación por mínimos cuadrados:
+        \[\hat\beta = (X^TX)^{-1}X^T y\]
+      \end{block}
+  \end{columns}
+  \vfill
+  \begin{alertblock}{}
+    En los capítulos de regresión lineal, R calcula internamente esta inversa para estimar los coeficientes del modelo — el mismo cálculo que acabas de hacer con \texttt{solve()}.
+  \end{alertblock}
+\end{frame}
+
+% ============================================================
+\section*{Preparación del entorno}
+% ============================================================
+
+\begin{frame}[fragile]{Preparación del entorno — Código inicial}
+  \begin{block}{Ejecutar \textbf{una sola vez} al inicio de la sesión}
+    \begin{lstlisting}
+library(tidyverse)
+
+# Cargar datasets del proyecto Caribe colombiano (GitHub)
+repo <- "https://raw.githubusercontent.com/froylanjimenez/libroU/"
+repo <- paste0(repo, "main/data/")
+biodiversidad <- read_csv(paste0(repo, "biodiversidad_sierra.csv"))
+palma         <- read_csv(paste0(repo, "palma_cesar.csv"))
+logistica     <- read_csv(paste0(repo, "logistica_puerto_baq.csv"))
+
+cat("Datasets cargados:\n")
+cat(" biodiversidad:", nrow(biodiversidad), "obs\n")
+cat(" palma        :", nrow(palma),         "obs\n")
+cat(" logistica    :", nrow(logistica),     "obs\n")
+    \end{lstlisting}
+  \end{block}
+  \begin{Routput}
+Datasets cargados:\\
+\ biodiversidad: 200 obs\\
+\ palma        : 150 obs\\
+\ logistica    : 100 obs
+  \end{Routput}
+\end{frame}
+
+% ---- RESUMEN ----
+\begin{frame}{Resumen — Primera parte}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \begin{block}{Lo que aprendimos}
+        \begin{enumerate}
+          \item \textbf{¿Por qué R?} — gratuito, reproducible, ecosistema estadístico.
+          \item \textbf{Tidyverse} — filosofía \textit{tidy data}, 8 paquetes integrados.
+          \item \textbf{Instalación} — R + RStudio en cualquier OS.
+          \item \textbf{Primeros pasos} — calculadora, asignación, tipos atómicos.
+          \item \textbf{Vectores y matrices} — estructuras fundamentales + vectorización.
+        \end{enumerate}
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{alertblock}{Próxima sesión}
+        \begin{itemize}
+          \item Data frames y listas.
+          \item Estructuras de control:\\
+                \texttt{if/else}, \texttt{for}, \texttt{while}.
+          \item Funciones definidas por el usuario.
+          \item Aplicación práctica con \texttt{biodiversidad\_sierra.csv}.
+        \end{itemize}
+      \end{alertblock}
+      \vspace{8pt}
+      \centering
+      \small \textbf{Universidad de Sucre}\\
+      Mg. Liliana Vitola Garrido\\
+      \textit{Estadística con R: Fundamentos y Aplicaciones}
+  \end{columns}
+\end{frame}
+
+% ---- CIERRE ----
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \centering
+  \vfill
+  {\Large\color{sucreazul}\textbf{¡Gracias!}}\\[12pt]
+  {\large Mg. Liliana Vitola Garrido}\\[4pt]
+  {\normalsize Universidad de Sucre}\\[16pt]
+  \begin{tcolorbox}[colback=sucreazul!10, colframe=sucreazul, width=0.7\textwidth,
+      arc=4pt, boxrule=0.8pt]
+    \centering\small
+    \textit{«Un dato sin contexto es solo ruido.\\
+    Un dato bien analizado transforma decisiones.»}
+  \end{tcolorbox}
+  \vfill
+\end{frame}
+}
+
+\end{document}

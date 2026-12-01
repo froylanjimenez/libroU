@@ -8,8 +8,7 @@
 *.synctex.gz
 latex/main.pdf
 
-# Archivos compilados temporales de Pandoc
-latex/capitulos/
+# Los .tex de latex/capitulos/ se versionan: contienen ajustes manuales
 
 # Archivos de sesión R
 .Rhistory
@@ -24,3 +23,23 @@ latex/capitulos/
 .DS_Store
 Thumbs.db
 *~
+
+# Auxiliares adicionales de LaTeX / Beamer
+*.nav
+*.snm
+*.vrb
+*.fls
+*.fdb_latexmk
+latex/*.pdf
+guias/*.aux
+
+# Material de trabajo interno (no se publica)
+Revisión Liliana/
+latex_original/
+latex/introduccion_libro_standalone.*
+latex/introduccion_libro_latex.tex
+capitulos/*.html
+scripts/generar_invoice.py
+output/*
+!output/.gitkeep
+!output/figuras/

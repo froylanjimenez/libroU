@@ -1,0 +1,102 @@
+- Class: meta
+  Course: Estadistica_con_R_UniSucre
+  Lesson: Primeros Pasos en R
+  Author: Liliana Vitola Garrido
+  Type: Standard
+  Organization: Universidad de Sucre
+  Version: 1.0.0
+
+- Class: text
+  Output: "En esta lección usarás R como calculadora, aprenderás a guardar valores en variables y conocerás los cuatro tipos de datos atómicos. Contexto: muchos de nuestros ejemplos usarán datos climáticos y ecológicos del Caribe colombiano."
+
+- Class: text
+  Output: "R como calculadora: la consola acepta cualquier expresión matemática y devuelve el resultado de inmediato. Los operadores básicos son + - * / ^ (potencia) %% (módulo) y %/% (cociente entero)."
+
+- Class: cmd_question
+  Output: "Calcula 2 elevado a la potencia 10 usando el operador ^."
+  CorrectAnswer: "2^10"
+  AnswerTests: omnitest(correctVal=1024)
+  Hint: "En R la potencia se escribe con el símbolo ^. Por ejemplo: 3^2 da 9."
+
+- Class: cmd_question
+  Output: "Calcula el resto de dividir 17 entre 5 usando el operador %%."
+  CorrectAnswer: "17 %% 5"
+  AnswerTests: omnitest(correctVal=2)
+  Hint: "El operador de módulo en R es %%. Piensa: 17 = 3*5 + 2, así que el resto es 2."
+
+- Class: cmd_question
+  Output: "Usa la función sqrt() para calcular la raíz cuadrada de 144."
+  CorrectAnswer: "sqrt(144)"
+  AnswerTests: omnitest(correctVal=12)
+  Hint: "La sintaxis es sqrt(numero). sqrt(144) debe dar 12."
+
+- Class: cmd_question
+  Output: "Calcula log(exp(1)). Esto verifica que el logaritmo natural de e es exactamente 1."
+  CorrectAnswer: "log(exp(1))"
+  AnswerTests: omnitest(correctVal=1)
+  Hint: "log() es el logaritmo natural en R. exp(1) es el número e ≈ 2.718. Su logaritmo natural es 1."
+
+- Class: cmd_question
+  Output: "Usa round() para redondear 3.14159 a 2 decimales. Recuerda que round() toma dos argumentos: el número y digits."
+  CorrectAnswer: "round(3.14159, digits = 2)"
+  AnswerTests: omnitest(correctVal=3.14)
+  Hint: "La sintaxis es round(numero, digits = n). Por ejemplo: round(3.14159, digits = 2) da 3.14."
+
+- Class: text
+  Output: "El operador de asignación en R es <-. Guarda un valor con un nombre para usarlo después. Por ejemplo: temperatura <- 38.2 guarda 38.2 en el objeto llamado 'temperatura'. El atajo de teclado en RStudio es Alt + - (Alt más guión)."
+
+- Class: cmd_question
+  Output: "Guarda la temperatura máxima registrada en Barranquilla durante El Niño 2023 (38.2°C) en una variable llamada temperatura."
+  CorrectAnswer: "temperatura <- 38.2"
+  AnswerTests: omnitest(correctExpr='temperatura <- 38.2')
+  Hint: "Usa el operador <- para asignar. La sintaxis es: nombre <- valor"
+
+- Class: cmd_question
+  Output: "Ahora guarda el nombre 'Barranquilla' en una variable llamada ciudad."
+  CorrectAnswer: "ciudad <- 'Barranquilla'"
+  AnswerTests: omnitest(correctExpr="ciudad <- 'Barranquilla'")
+  Hint: "Los textos (caracteres) deben ir entre comillas simples o dobles."
+
+- Class: cmd_question
+  Output: "Imprime el contenido de la variable temperatura usando print()."
+  CorrectAnswer: "print(temperatura)"
+  AnswerTests: omnitest(correctVal=38.2)
+  Hint: "print(nombre_variable) muestra el valor almacenado."
+
+- Class: text
+  Output: "R tiene cuatro tipos de datos atómicos: numeric (números con decimales), integer (enteros, se marcan con L), character (texto entre comillas) y logical (TRUE o FALSE). La función class() te dice qué tipo es un objeto."
+
+- Class: cmd_question
+  Output: "Crea una variable llamada es_endemica con el valor lógico TRUE (sin comillas)."
+  CorrectAnswer: "es_endemica <- TRUE"
+  AnswerTests: omnitest(correctExpr='es_endemica <- TRUE')
+  Hint: "Los valores lógicos en R son TRUE y FALSE (en mayúsculas, sin comillas)."
+
+- Class: cmd_question
+  Output: "Verifica el tipo del objeto temperatura que creaste antes usando la función class()."
+  CorrectAnswer: "class(temperatura)"
+  AnswerTests: omnitest(correctVal='numeric')
+  Hint: "La función class() recibe un objeto y devuelve su tipo."
+
+- Class: cmd_question
+  Output: "Convierte el texto '3.14' a número usando as.numeric(). Escribe: as.numeric('3.14')"
+  CorrectAnswer: "as.numeric('3.14')"
+  AnswerTests: omnitest(correctVal=3.14)
+  Hint: "Las funciones as.*() convierten entre tipos. as.numeric() convierte texto a número."
+
+- Class: mult_question
+  Output: "¿Qué devuelve as.integer(3.9) en R?"
+  AnswerChoices: "4;3;3.9;Error"
+  CorrectAnswer: "3"
+  AnswerTests: omnitest(correctVal='3')
+  Hint: "as.integer() TRUNCA hacia abajo, no redondea. 3.9 se convierte en 3."
+
+- Class: mult_question
+  Output: "¿Cuál es el atajo de teclado en RStudio para escribir el operador <- ?"
+  AnswerChoices: "Ctrl + -;Alt + -;Shift + -;Ctrl + Alt + -"
+  CorrectAnswer: "Alt + -"
+  AnswerTests: omnitest(correctVal='Alt + -')
+  Hint: "Es Alt (tecla de opción) más el signo de guión/menos."
+
+- Class: text
+  Output: "¡Muy bien! Has completado la Lección 2. Ya sabes usar R como calculadora, guardar valores con <-, y distinguir los tipos de datos atómicos. En la próxima lección trabajarás con vectores y matrices usando datos reales del gradiente altitudinal de la Sierra Nevada de Santa Marta."

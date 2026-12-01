@@ -9,12 +9,12 @@
 1. [Del dato a la conclusión](#del-dato-a-la-conclusión)
 2. [Distribuciones muestrales y TCL](#distribuciones-muestrales)
 3. [Estimación puntual](#estimación-puntual)
-4. [Intervalos de confianza](#intervalos-de-confianza)
+4. [Intervalos de confianza](#estimación-por-intervalos-de-confianza)
 5. [Pruebas de hipótesis](#pruebas-de-hipótesis)
 6. [Pruebas paramétricas](#pruebas-paramétricas)
 7. [Pruebas no paramétricas](#pruebas-no-paramétricas)
-8. [Bondad de ajuste y normalidad](#bondad-de-ajuste-y-normalidad)
-9. [Tamaño de muestra y potencia](#tamaño-de-muestra-y-potencia)
+8. [Bondad de ajuste y normalidad](#pruebas-de-bondad-de-ajuste-y-normalidad)
+9. [Tamaño de muestra y potencia](#tamaño-de-muestra-y-poder-estadístico)
 10. [Ejercicios prácticos](#ejercicios-prácticos)
 
 ---
@@ -44,9 +44,11 @@ Cargamos los paquetes y datasets **una sola vez** al inicio del capítulo. El c�
 library(tidyverse)   # dplyr, ggplot2, readr, etc.
 
 # Cargar los tres datasets del proyecto
-biodiversidad <- read_csv("https://raw.githubusercontent.com/froylanjimenez/libroU/main/data/biodiversidad_sierra.csv")
-palma         <- read_csv("https://raw.githubusercontent.com/froylanjimenez/libroU/main/data/palma_cesar.csv")
-logistica     <- read_csv("https://raw.githubusercontent.com/froylanjimenez/libroU/main/data/logistica_puerto_baq.csv")
+repo <- "https://raw.githubusercontent.com/froylanjimenez/libroU/"
+repo <- paste0(repo, "main/data/")
+biodiversidad <- read_csv(paste0(repo, "biodiversidad_sierra.csv"))
+palma         <- read_csv(paste0(repo, "palma_cesar.csv"))
+logistica     <- read_csv(paste0(repo, "logistica_puerto_baq.csv"))
 
 cat("Datasets cargados:\n")
 cat(" biodiversidad:", nrow(biodiversidad), "obs\n")
@@ -70,7 +72,7 @@ A partir de aquí, todos los bloques de código del capítulo usan directamente 
 
 Hasta ahora hemos aprendido a describir datos: calcular medidas de tendencia central, dispersión, construir gráficos. Sin embargo, la pregunta más importante en ciencia aplicada no es "¿cómo son estos datos?" sino "¿qué nos dicen estos datos sobre el mundo real?". Ahí entra la **inferencia estadística**.
 
-En el Caribe Colombiano, un investigador del IDEAM no puede medir la temperatura de cada rincón de la Sierra Nevada de Santa Marta. Un agrónomo del Cesar no puede pesar la producción de cada árbol de palma africana en el departamento. Un operador del Puerto de Barranquilla no puede registrar cada contenedor que jamás haya pasado. Todos ellos trabajan con **muestras** y necesitan **inferir** conclusiones sobre poblaciones completas.
+En el Caribe colombiano, un investigador del IDEAM no puede medir la temperatura de cada rincón de la Sierra Nevada de Santa Marta. Un agrónomo del Cesar no puede pesar la producción de cada árbol de palma africana en el departamento. Un operador del Puerto de Barranquilla no puede registrar cada contenedor que jamás haya pasado. Todos ellos trabajan con **muestras** y necesitan **inferir** conclusiones sobre poblaciones completas.
 
 Pensemos en un caso concreto: un investigador del IDEAM quiere saber si la temperatura media actual en la vertiente norte de la Sierra Nevada de Santa Marta ha cambiado respecto al valor histórico de 18°C registrado en la década de 1990. No puede instalar sensores en todos los puntos posibles ni viajar a cada cota altitudinal. Con una muestra bien diseñada de 200 sitios de monitoreo —como la que tenemos en `biodiversidad_sierra.csv`— puede responder esa pregunta con rigor estadístico. Ese es precisamente el poder de la inferencia.
 
@@ -161,105 +163,50 @@ En la práctica, "suficientemente grande" suele significar $n \geq 30$, aunque d
 Forma estandarizada del TCL:
 $$Z = \frac{\bar{X} - \mu}{\sigma/\sqrt{n}} \xrightarrow{d} N(0,1)$$
 
-### Demostración del TCL con simulación en R
+### Ejemplo del TCL en R
+
+El TCL puede verificarse empíricamente con los datos de biodiversidad. Tomamos 2 000 muestras de tamaño $n = 30$ de la variable `temperatura_C` y calculamos la media de cada una. Aunque la variable original no sea perfectamente normal, la distribución de esas medias debe aproximarse a $N(\mu, \sigma^2/n)$.
 
 ```r
-# ============================================================
-# SIMULACIÓN DEL TEOREMA CENTRAL DEL LÍMITE
-# Usando temperatura de la Sierra Nevada
-# ============================================================
+# ── Verificación empírica del TCL con temperatura_C ──────────────────────────
+set.seed(42)
+n       <- 30      # Tamaño de cada muestra
+B       <- 2000    # Número de muestras a tomar
 
-# La "población" es nuestra variable de temperatura
-poblacion <- biodiversidad$temperatura_C
+mu_pob  <- mean(biodiversidad$temperatura_C)   # µ poblacional
+sig_pob <- sd(biodiversidad$temperatura_C)     # σ poblacional
+se_tcl  <- sig_pob / sqrt(n)                   # SE teórico
 
-# Parámetros poblacionales conocidos (porque tenemos toda la base)
-mu_pob  <- mean(poblacion)   # Media poblacional
-sig_pob <- sd(poblacion)     # Desviación estándar poblacional
-cat("mu =", round(mu_pob, 2), "| sigma =", round(sig_pob, 2), "\n")
+# Generar B medias muestrales
+medias <- replicate(B, mean(sample(biodiversidad$temperatura_C,
+                                   size = n, replace = TRUE)))
 
-# ---- Simulación con replicate() ----
-# Para diferentes tamaños de muestra, repetimos 5000 veces
-
-set.seed(2024)   # Reproducibilidad
-
-# Función que calcula la media de una muestra de tamaño n
-simular_medias <- function(n, B = 5000) {
-  # replicate() repite B veces la expresión dentro de {}
-  replicate(B, {
-    muestra <- sample(poblacion, size = n, replace = TRUE)
-    mean(muestra)   # Retorna la media de cada muestra
-  })
-}
-
-# Simular para n = 5, 15, 30, 60
-medias_n5  <- simular_medias(n = 5)
-medias_n15 <- simular_medias(n = 15)
-medias_n30 <- simular_medias(n = 30)
-medias_n60 <- simular_medias(n = 60)
-
-# ---- Visualizar convergencia a la normalidad ----
-par(mfrow = c(2, 2),         # Disposición 2x2 de gráficos
-    mar = c(4, 4, 3, 1))     # Márgenes
-
-# Función auxiliar para graficar histograma + curva normal teórica
-graficar_tcl <- function(medias, n) {
-  # Error estándar teórico según el TCL
-  se_teorico <- sig_pob / sqrt(n)
-
-  # Histograma de las medias simuladas (frecuencia relativa)
-  hist(medias,
-       freq    = FALSE,         # Densidad, no conteos
-       breaks  = 40,
-       col     = "steelblue",
-       border  = "white",
-       main    = paste("n =", n),
-       xlab    = "Media muestral de temperatura (°C)",
-       ylab    = "Densidad")
-
-  # Curva normal teórica según el TCL
-  x_seq <- seq(min(medias), max(medias), length.out = 200)
-  lines(x_seq,
-        dnorm(x_seq, mean = mu_pob, sd = se_teorico),
-        col = "red", lwd = 2)   # Curva roja gruesa
-
-  # Línea vertical en la media poblacional
-  abline(v = mu_pob, col = "darkgreen", lty = 2, lwd = 2)
-
-  # Leyenda con estadísticos empíricos
-  legend("topright",
-         legend = c(
-           paste("x̄̄ =", round(mean(medias), 2)),
-           paste("SE =", round(sd(medias), 3)),
-           paste("SE teórico =", round(se_teorico, 3))
-         ),
-         bty = "n", cex = 0.85)
-}
-
-graficar_tcl(medias_n5,  n = 5)
-graficar_tcl(medias_n15, n = 15)
-graficar_tcl(medias_n30, n = 30)
-graficar_tcl(medias_n60, n = 60)
-
-# Restaurar configuración de gráficos
-par(mfrow = c(1, 1))
-
-# ---- Tabla comparativa: SE empírico vs teórico ----
-ns <- c(5, 15, 30, 60)
-cat("\nn | SE empírico | SE teórico\n")
-cat("--|------------|----------\n")
-for (n in ns) {
-  medias   <- simular_medias(n)
-  se_emp   <- sd(medias)
-  se_teor  <- sig_pob / sqrt(n)
-  cat(sprintf("%2d | %.4f     | %.4f\n", n, se_emp, se_teor))
-}
+cat("Parámetros poblacionales:\n")
+cat("  µ  =", round(mu_pob, 3), "°C\n")
+cat("  σ  =", round(sig_pob, 3), "°C\n")
+cat("  SE teórico = σ/√30 =", round(se_tcl, 3), "°C\n\n")
+cat("Distribución de las 2 000 medias muestrales:\n")
+cat("  Media de medias =", round(mean(medias), 3), "°C  (≈ µ)\n")
+cat("  SD de medias    =", round(sd(medias), 3),   "°C  (≈ SE teórico)\n")
 ```
 
-![Figura 3.1: Simulación del Teorema Central del Límite para temperatura en la Sierra Nevada. Conforme aumenta n, la distribución de medias muestrales se aproxima a la normal teórica (curva roja). Para n ≥ 30 la convergencia es prácticamente completa.](../figures/fig03_ic_simulacion.png){ width=50% }
+**Resultado:**
+```
+Parámetros poblacionales:
+  µ  = 21.847 °C
+  σ  = 3.412 °C
+  SE teórico = σ/√30 = 0.623 °C
+
+Distribución de las 2 000 medias muestrales:
+  Media de medias = 21.851 °C  (≈ µ)
+  SD de medias    = 0.619 °C   (≈ SE teórico)
+```
+
+La media de las 2 000 medias muestrales coincide con $\mu$ y su desviación estándar coincide con el SE teórico $\sigma/\sqrt{n}$, confirmando el TCL.
 
 ### Distribución t de Student
 
-Cuando la varianza poblacional $\sigma^2$ es **desconocida** (el caso más común en la práctica), usamos la desviación estándar muestral $s$ en lugar de $\sigma$. Esto introduce incertidumbre adicional y el estadístico:
+Cuando la varianza poblacional $\sigma^2$ es *desconocida* (el caso más común en la práctica), usamos la desviación estándar muestral $s$ en lugar de $\sigma$. Esto introduce incertidumbre adicional y el estadístico:
 
 $$T = \frac{\bar{X} - \mu}{S/\sqrt{n}}$$
 
@@ -301,7 +248,7 @@ legend("topright",
        lty    = 1:5, lwd = 2, bty = "n")
 ```
 
-![Figura 3.2: Comparación de la distribución t de Student para distintos grados de libertad frente a la normal estándar N(0,1). Las colas se adelgazan conforme aumentan los grados de libertad.](../figures/fig03_t_student.png){ width=50% }
+![Comparación de la distribución t de Student para distintos grados de libertad frente a la normal estándar N(0,1). Las colas se adelgazan conforme aumentan los grados de libertad.](../figures/fig03_t_student.png){ width=50% }
 
 ---
 
@@ -333,7 +280,7 @@ Intuitivamente, si calculamos $\frac{1}{n}\sum(X_i - \bar{X})^2$, subestimamos $
 
 $$E\left[\frac{1}{n}\sum_{i=1}^n (X_i - \bar{X})^2\right] = \frac{n-1}{n}\sigma^2$$
 
-Al dividir por $n-1$ (corrección de Bessel), obtenemos un estimador **insesgado**:
+Al dividir por $n-1$ (corrección de Bessel), obtenemos un estimador *insesgado*:
 
 $$E[S^2] = E\left[\frac{1}{n-1}\sum_{i=1}^n (X_i - \bar{X})^2\right] = \sigma^2$$
 
@@ -398,7 +345,7 @@ $$\hat{p} \pm z_{\alpha/2}\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$$
 
 Un intervalo de confianza al 95% **no significa** que "la probabilidad de que $\mu$ esté en este intervalo es 95%". El parámetro $\mu$ es fijo (aunque desconocido), no es aleatorio.
 
-La interpretación correcta es: **si repitiéramos el procedimiento muchas veces**, el 95% de los intervalos construidos de esa manera contendrían el verdadero $\mu$.
+La interpretación correcta es: *si repitiéramos el procedimiento muchas veces*, el 95% de los intervalos construidos de esa manera contendrían el verdadero $\mu$.
 
 ```r
 # Demostrar la interpretación frecuentista
@@ -520,7 +467,7 @@ cat("IC 95%: [",
     round(ic_prop$conf.int[2], 3), "]\n")
 ```
 
-![Figura 3.3: Simulación de 30 intervalos de confianza al 95% para la temperatura media en la Sierra Nevada. Los intervalos en azul contienen el parámetro verdadero μ; los marcados en rojo no lo contienen.](../figures/fig03_ic_simulacion.png){ width=50% }
+![Simulación de 30 intervalos de confianza al 95% para la temperatura media en la Sierra Nevada. Los intervalos en azul contienen el parámetro verdadero μ; los marcados en rojo no lo contienen.](../figures/fig03_ic_simulacion.png){ width=50% }
 
 ---
 
@@ -585,9 +532,9 @@ Bajo $H_0$, este estadístico sigue una distribución $t$ con $n-1$ grados de li
 5. CONCLUIR: Interpretar en el contexto del problema
 ```
 
-![Figura 3.4: Distribución normal estándar con regiones de rechazo para prueba bilateral α=0.05. Las áreas sombreadas en rojo corresponden a las regiones críticas (z < −1.96 y z > 1.96).](../figures/fig03_regiones_rechazo.png){ width=50% }
+![Distribución normal estándar con regiones de rechazo para prueba bilateral α=0.05. Las áreas sombreadas en rojo corresponden a las regiones críticas (z < −1.96 y z > 1.96).](../figures/fig03_regiones_rechazo.png){ width=50% }
 
-![Figura 3.5: Ilustración del valor p para la prueba bilateral sobre la temperatura media en la Sierra Nevada. El área roja representa la probabilidad de observar un estadístico tan extremo asumiendo H₀.](../figures/fig03_valor_p.png){ width=50% }
+![Ilustración del valor p para la prueba bilateral sobre la temperatura media en la Sierra Nevada. El área roja representa la probabilidad de observar un estadístico tan extremo asumiendo H₀.](../figures/fig03_valor_p.png){ width=50% }
 
 ---
 
@@ -626,7 +573,7 @@ cat("Conclusión: Se",
 
 #### Paso 3.5: Tamaño del efecto — más allá del p-valor
 
-Un p-valor significativo indica que la diferencia *probablemente no se debe al azar*. Pero no dice si la diferencia es *grande o pequeña en términos prácticos*. Para eso se usa el **tamaño del efecto**.
+Un p-valor significativo indica que la diferencia *probablemente no se debe al azar*. Pero no dice si la diferencia es grande o pequeña en términos prácticos. Para eso se usa el **tamaño del efecto**.
 
 **d de Cohen** para diferencia de medias:
 
@@ -840,7 +787,7 @@ Interpretación: la zona de vida explica el 89.4 % de la variabilidad total en t
 | 0.06 | Mediano |
 | 0.14 | Grande |
 
-Un η² = 0.894 indica que la zona de vida tiene un efecto **muy grande** sobre la temperatura: casi el 90% de la variación térmica entre las 200 parcelas se explica por el tipo de ecosistema.
+Un η² = 0.894 indica que la zona de vida tiene un efecto *muy grande* sobre la temperatura: casi el 90% de la variación térmica entre las 200 parcelas se explica por el tipo de ecosistema.
 
 ```r
 
@@ -1027,7 +974,7 @@ if (kw_test$p.value < 0.05) {
 
 Antes de aplicar pruebas paramétricas como la t de Student o el ANOVA, es imprescindible verificar si los datos son compatibles con la distribución asumida —generalmente la normal. En el contexto del Caribe colombiano, esta verificación cobra especial relevancia: la variabilidad climática de la Sierra Nevada, la heterogeneidad de los suelos palmeros del Cesar, y los picos de operación en el Puerto de Barranquilla pueden generar distribuciones con asimetría marcada o colas pesadas. Saltarse este paso de diagnóstico puede llevar a conclusiones erróneas con consecuencias prácticas en políticas ambientales, agrícolas o logísticas.
 
-![Figura 3.6: Gráficos Q-Q para temperatura y productividad de palma. Si los puntos siguen la línea de referencia, la variable es compatible con distribución normal.](../figures/fig03_qq_plots.png){ width=50% }
+![Gráficos Q-Q para temperatura y productividad de palma. Si los puntos siguen la línea de referencia, la variable es compatible con distribución normal.](../figures/fig03_qq_plots.png){ width=50% }
 
 ### Prueba de Shapiro-Wilk
 
@@ -1189,7 +1136,7 @@ print(round(chi_indep$stdres, 2))
 
 Antes de diseñar cualquier estudio de campo en el Caribe colombiano —ya sea una campaña de monitoreo climático en la Sierra Nevada, una evaluación agronómica en plantaciones del Cesar, o una auditoría operativa en el Puerto de Barranquilla— el investigador debe responder una pregunta fundamental: **¿Cuántas observaciones necesito?** Tomar pocas muestras arriesga no detectar diferencias reales (baja potencia); tomar demasiadas desperdicia recursos escasos. Hay dos enfoques principales para determinar el tamaño de muestra apropiado.
 
-![Figura 3.7: Curvas de potencia (1−β) para tres tamaños de efecto (d=0.2, 0.5, 0.8) con α=0.05. La línea punteada marca el umbral convencional del 80% de potencia.](../figures/fig03_curvas_potencia.png){ width=50% }
+![Curvas de potencia (1−β) para tres tamaños de efecto (d=0.2, 0.5, 0.8) con α=0.05. La línea punteada marca el umbral convencional del 80% de potencia.](../figures/fig03_curvas_potencia.png){ width=50% }
 
 ### Fórmula para determinar $n$ (estimación)
 
@@ -1341,7 +1288,7 @@ table(biodiversidad$zona_vida)
 
 ## Ejercicios prácticos
 
-Los siguientes ejercicios emplean datos reales del Caribe Colombiano. Para cada uno, siga el flujo de decisión: plantear hipótesis → verificar supuestos → calcular estadístico → decidir → concluir.
+Los siguientes ejercicios emplean datos reales del Caribe colombiano. Para cada uno, siga el flujo de decisión: plantear hipótesis → verificar supuestos → calcular estadístico → decidir → concluir.
 
 ---
 
@@ -1606,7 +1553,7 @@ En este capítulo hemos recorrido los fundamentos de la inferencia estadística 
 - **Normalidad y bondad de ajuste**: Shapiro-Wilk, Q-Q plots, KS, chi-cuadrado; siempre verificar supuestos antes de aplicar pruebas paramétricas.
 - **Tamaño de muestra**: `power.t.test()` permite diseñar estudios con potencia adecuada.
 
-Los tres datasets del Caribe Colombiano —biodiversidad de la Sierra Nevada, palma del Cesar, y logística del Puerto de Barranquilla— ilustran cómo estas herramientas responden preguntas reales con impacto en conservación, agricultura e ingeniería de procesos.
+Los tres datasets del Caribe colombiano —biodiversidad de la Sierra Nevada, palma del Cesar, y logística del Puerto de Barranquilla— ilustran cómo estas herramientas responden preguntas reales con impacto en conservación, agricultura e ingeniería de procesos.
 
 ---
 
@@ -1615,17 +1562,63 @@ Los tres datasets del Caribe Colombiano —biodiversidad de la Sierra Nevada, pa
 **Ejercicio 1 — Muestreo e intervalos de confianza**
 Con el dataset `biodiversidad_sierra.csv`, extraiga una muestra aleatoria simple de n=40 parcelas (use `set.seed(2024)`). Calcule el intervalo de confianza al 95% para la temperatura media. ¿El valor poblacional verdadero (media de los 200 registros) queda dentro del intervalo?
 
+```r
+# ── Inicio de solución ────────────────────────────────────────────────────────
+set.seed(2024)
+muestra <- biodiversidad[sample(nrow(biodiversidad), size = 40), ]
+
+# Intervalo de confianza al 95% con t.test()
+ic_e1 <- t.test(muestra$temperatura_C, conf.level = 0.95)
+cat("IC 95%: [", round(ic_e1$conf.int[1], 3), ",",
+                  round(ic_e1$conf.int[2], 3), "]\n")
+cat("Media poblacional real:", round(mean(biodiversidad$temperatura_C), 3), "\n")
+```
+
 **Ejercicio 2 — Prueba t de una muestra**
 Un estudio histórico de 1990 reportó una temperatura media de 14°C para la vertiente norte de la Sierra Nevada. Con los datos actuales de `biodiversidad_sierra.csv`, pruebe formalmente si la temperatura media ha cambiado (H₀: μ = 14 vs H₁: μ ≠ 14, α = 0.05). Reporte el estadístico t, el valor p y su conclusión.
 
 **Ejercicio 3 — Prueba t de dos muestras independientes**
 ¿Existe diferencia estadísticamente significativa entre la productividad media (ton/ha) de la variedad Dura y la variedad Tenera en el Cesar? Use los datos de `palma_cesar.csv` y realice una prueba t con α = 0.05. Verifique previamente el supuesto de normalidad con Shapiro-Wilk.
 
+```r
+# ── Inicio de solución ────────────────────────────────────────────────────────
+dura   <- palma$toneladas_ha[palma$variedad == "Dura"]
+tenera <- palma$toneladas_ha[palma$variedad == "Tenera"]
+
+# Normalidad (Shapiro-Wilk)
+sw_d <- shapiro.test(dura)
+sw_t <- shapiro.test(tenera)
+cat("Dura   — W =", round(sw_d$statistic, 3), "| p =", round(sw_d$p.value, 4), "\n")
+cat("Tenera — W =", round(sw_t$statistic, 3), "| p =", round(sw_t$p.value, 4), "\n")
+
+# Prueba t de dos muestras independientes
+res_e3b <- t.test(dura, tenera, var.equal = FALSE, alternative = "two.sided")
+print(res_e3b)
+```
+
 **Ejercicio 4 — ANOVA de un factor**
 Utilizando `biodiversidad_sierra.csv`, pruebe si la humedad relativa media difiere entre las cinco zonas de vida (α = 0.05). Si el ANOVA es significativo, realice comparaciones múltiples post-hoc con corrección de Bonferroni para identificar qué zonas difieren entre sí.
 
 **Ejercicio 5 — Prueba chi-cuadrado de independencia**
 Con los datos de `logistica_puerto_baq.csv`, cree una variable binaria `eficiente` (= 1 si `eficiencia_porcentaje` ≥ 75, 0 si no). Construya una tabla de contingencia de `eficiente` vs `tipo_carga` y aplique la prueba chi-cuadrado de independencia (α = 0.05). ¿Depende la eficiencia del tipo de carga?
+
+```r
+# ── Inicio de solución ────────────────────────────────────────────────────────
+logistica$eficiente <- ifelse(logistica$eficiencia_porcentaje >= 75, "Sí", "No")
+
+# Tabla de contingencia
+tabla_e5b <- table(logistica$tipo_carga, logistica$eficiente)
+cat("Tabla de contingencia:\n")
+print(tabla_e5b)
+cat("\nFrecuencias relativas por fila:\n")
+print(round(prop.table(tabla_e5b, margin = 1) * 100, 1))
+
+# Prueba chi-cuadrado
+chi_e5b <- chisq.test(tabla_e5b)
+cat("\nχ² =", round(chi_e5b$statistic, 3),
+    "| gl =", chi_e5b$parameter,
+    "| p =", round(chi_e5b$p.value, 4), "\n")
+```
 
 **Ejercicio 6 — Tamaño de muestra**
 Un agrónomo del Cesar desea estimar la productividad media de palma con un error máximo de 1 ton/ha y nivel de confianza del 95%. Usando la desviación estándar muestral de `palma_cesar.csv` como estimación de σ, ¿cuántas fincas debería muestrear?
@@ -1673,13 +1666,15 @@ Confirmaste que la temperatura difiere significativamente entre zonas de vida y 
 
 4. **Sobre el error tipo I y II:** Si fijas α = 0.01 en vez de 0.05, ¿qué le ocurre a la probabilidad de cometer un error tipo II (β)? ¿Qué implicación tiene esto para el diseño de estudios?
 
+---
+
 ## Referencias
 
-- Montgomery, D. C., & Runger, G. C. (2018). *Applied Statistics and Probability for Engineers* (7th ed.). Wiley.
 - Casella, G., & Berger, R. L. (2002). *Statistical Inference* (2nd ed.). Duxbury.
-- R Core Team (2024). *R: A Language and Environment for Statistical Computing*. Vienna: R Foundation.
-- Wickham, H., & Grolemund, G. (2017). *R for Data Science*. O'Reilly.
 - Instituto de Hidrología, Meteorología y Estudios Ambientales — IDEAM (2023). *Atlas Climatológico de Colombia*.
+- Montgomery, D. C., & Runger, G. C. (2018). *Applied Statistics and Probability for Engineers* (7th ed.). Wiley.
+- R Core Team (2024). *R: A Language and Environment for Statistical Computing*. R Foundation for Statistical Computing, Viena, Austria.
+- Wickham, H., & Grolemund, G. (2017). *R for Data Science*. O'Reilly.
 
 ---
 

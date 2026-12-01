@@ -3,20 +3,16 @@
 > *"Esencialmente, todos los modelos son incorrectos; la pregunta práctica es cuán erróneos pueden ser para seguir siendo útiles."*
 > — George E. P. Box (1987)
 
-> **Objetivos del capítulo:**
-> Al finalizar este capítulo, el estudiante será capaz de: construir e interpretar modelos de regresión lineal simple y múltiple en R; realizar diagnóstico completo de supuestos; aplicar criterios de selección de variables; ajustar e interpretar modelos de regresión logística; y aplicar todo el flujo de modelización sobre datos reales del Caribe colombiano y la Sierra Nevada.
-
----
-
 ## Tabla de Contenidos
 
-1. [Sección 0 — Preparación del entorno](#sección-0)
-2. [Sección 1 — Correlación](#sección-1)
-3. [Sección 2 — Regresión lineal simple](#sección-2)
-4. [Sección 3 — Regresión lineal múltiple](#sección-3)
-5. [Sección 4 — Diagnóstico de supuestos](#sección-4)
-6. [Sección 5 — Regresión logística](#sección-5)
-7. [Ejercicios prácticos](#ejercicios-prácticos)
+1. [Sección 0 — Preparación del entorno](#sección-0--preparación-del-entorno-cargamos-los-tres-datasets)
+2. [Sección 1 — Correlación](#sección-1--correlación-existe-realmente-una-relación)
+3. [Sección 2 — Regresión lineal simple](#sección-2--regresión-lineal-simple-modelar-temperatura-con-altitud)
+4. [Sección 3 — Diagnóstico del modelo](#sección-3--diagnóstico-del-modelo-verificar-que-los-supuestos-se-cumplen)
+5. [Sección 4 — Regresión lineal múltiple](#sección-4--regresión-múltiple-volvemos-a-fedepalma-y-el-cesar)
+6. [Sección 5 — Selección de variables](#sección-5--selección-de-variables-la-navaja-de-occam-en-acción)
+7. [Sección 6 — Regresión logística](#sección-6--regresión-logística-predecir-si-una-operación-será-eficiente)
+8. [Ejercicios prácticos](#ejercicios-prácticos)
 
 ---
 
@@ -48,7 +44,7 @@ library(lmtest)      # Pruebas de heterocedasticidad (bptest)
 
 ## Introducción: la historia de Fedepalma y el departamento del Cesar
 
-Imagina que eres consultora estadística de la Federación de Cultivadores de Palma de Aceite (Fedepalma). El departamento del Cesar — principal productor de palma en Colombia — quiere maximizar su producción para el próximo ciclo. El gerente técnico te entrega una base de datos con 150 fincas palmeras: cada fila registra el rendimiento en toneladas por hectárea, la dosis de fertilizante aplicada, la precipitación anual, el municipio y la variedad cultivada (Dura, Pisífera o Ténera). La pregunta es directa y urgente: **¿Cómo construir un modelo que permita predecir el rendimiento de una finca nueva a partir de sus condiciones de producción?**
+Imagina que eres consultora estadística de la Federación de Cultivadores de Palma de Aceite (Fedepalma). El departamento del Cesar — principal productor de palma en Colombia — quiere maximizar su producción para el próximo ciclo. El gerente técnico te entrega una base de datos con 150 fincas palmeras: cada fila registra el rendimiento en toneladas por hectárea, la dosis de fertilizante aplicada, la precipitación anual, el municipio y la variedad cultivada (Dura, Ténera o Híbrido OxG). La pregunta es directa y urgente: **¿Cómo construir un modelo que permita predecir el rendimiento de una finca nueva a partir de sus condiciones de producción?**
 
 Esta pregunta guiará todo el capítulo. Pero antes de responderla para la palma del Cesar, empezaremos con un problema más sencillo: la relación entre altitud y temperatura en la Sierra Nevada de Santa Marta. La Sierra Nevada es el laboratorio perfecto para aprender regresión, porque la física del gradiente altitudinal genera una relación casi perfectamente lineal. Una vez dominado el modelo simple, volveremos a Fedepalma con todas las herramientas necesarias.
 
@@ -84,7 +80,7 @@ donde $Y$ es la **variable dependiente** (lo que queremos predecir) y $X$ repres
 
 ## Sección 0 — Preparación del entorno: cargamos los tres datasets
 
-Comenzamos cargando los tres conjuntos de datos que usaremos a lo largo de todo el capítulo. Los cargamos **una sola vez aquí** y los reutilizamos en todas las secciones siguientes.
+Comenzamos cargando los tres conjuntos de datos que usaremos a lo largo de todo el capítulo. Los cargamos *una sola vez aquí* y los reutilizamos en todas las secciones siguientes.
 
 ```r
 # ============================================================
@@ -92,11 +88,19 @@ Comenzamos cargando los tres conjuntos de datos que usaremos a lo largo de todo 
 # Cargamos los tres datasets del proyecto UNA SOLA VEZ
 # ============================================================
 
-biodiversidad <- read_csv("https://raw.githubusercontent.com/froylanjimenez/libroU/main/data/biodiversidad_sierra.csv")
+repo <- "https://raw.githubusercontent.com/froylanjimenez/libroU/"
+repo <- paste0(repo, "main/data/")
 
-palma <- read_csv("https://raw.githubusercontent.com/froylanjimenez/libroU/main/data/palma_cesar.csv")
+biodiversidad <- read_csv(paste0(repo, "biodiversidad_sierra.csv"))
 
-logistica <- read_csv("https://raw.githubusercontent.com/froylanjimenez/libroU/main/data/logistica_puerto_baq.csv")
+palma <- read_csv(paste0(repo, "palma_cesar.csv"))
+
+logistica <- read_csv(paste0(repo, "logistica_puerto_baq.csv"))
+
+# Las variables categóricas se convierten a factor: así R crea las
+# variables dummy correctamente y as.numeric() devuelve códigos 1, 2, 3
+palma$variedad  <- factor(palma$variedad)
+palma$municipio <- factor(palma$municipio)
 
 # Inspeccionamos cada dataset
 str(biodiversidad)
@@ -109,13 +113,13 @@ str(logistica)
 'data.frame':	200 obs. of  5 variables:
  $ especie          : chr  "Cedrela odorata" "Guaiacum officinale" "Opuntia wentiana" ...
  $ altura_msnm      : num  2 14 26 32 60 72 73 86 87 88 ...
- $ temperatura_C    : num  28 27.8 26.4 29 29.2 27.5 30 27.9 26.6 29.8 ...
- $ humedad_relativa : num  59.4 57.3 64.9 67.6 70.1 68.4 61.6 70.6 65 67.3 ...
+ $ temperatura_C    : num  28 27.8 26.4 29 29.2 27.5 30 27.9 26.6 27 ...
+ $ humedad_relativa : num  59.4 57.3 64.9 67.6 70.1 68.4 61.6 70.6 65 73.1 ...
  $ zona_vida        : chr  "Bosque Seco Tropical" "Bosque Seco Tropical" ...
 
 'data.frame':	150 obs. of  5 variables:
- $ municipio        : chr  "Agustin Codazzi" "Pailitas" "San Alberto" "Becerril" ...
- $ variedad         : chr  "Dura" "Tenera" "Tenera" "Tenera" ...
+ $ municipio        : Factor w/ 12 levels "Agustin Codazzi",..: 1 8 10 2 ...
+ $ variedad         : Factor w/ 3 levels "Dura","Hibrido OxG",..: 1 3 3 3 ...
  $ toneladas_ha     : num  15.21 20.15 18.93 15.18 17.67 ...
  $ fertilizante_kg  : num  270 328 305 255 312 ...
  $ precipitacion_mm : num  1657 1938 1828 1529 1715 ...
@@ -124,8 +128,8 @@ str(logistica)
  $ fecha                : chr  "2023-01-06" "2023-01-11" "2023-01-16" "2023-01-26" ...
  $ tipo_carga           : chr  "Granel Solido" "Contenedor" "Contenedor" "Granel Solido" ...
  $ num_contenedores     : num  14 86 58 11 36 98 10 21 69 86 ...
- $ tiempo_carga_horas   : num  4.3 39.5 25.8 4.9 17.1 46.3 6.5 8.7 30.3 39.8 ...
- $ eficiencia_porcentaje: num  96.3 76.7 69.8 80.5 56.4 75.1 88.7 70 75.4 78.6 ...
+ $ tiempo_carga_horas   : num  4.3 39.5 25.8 4.9 17.1 46.3 6.5 8.7 30.3 37.4 ...
+ $ eficiencia_porcentaje: num  96.3 76.7 69.8 80.5 56.4 75.1 88.7 70 88.7 74.2 ...
 ```
 
 El dataset `biodiversidad` registra 200 puntos de monitoreo distribuidos desde la franja costera hasta las cumbres de la Sierra Nevada, con la especie observada, altitud, temperatura, humedad relativa y zona de vida. El dataset `palma` contiene 150 fincas de municipios del Cesar con rendimiento, fertilización, precipitación y variedad cultivada. El dataset `logistica` registra 100 operaciones del Puerto de Barranquilla con fecha, tipo de carga, número de contenedores, tiempo de carga y eficiencia. Los tres serán nuestros laboratorios de aprendizaje a lo largo del capítulo.
@@ -168,7 +172,7 @@ r
 [1] -0.9812
 ```
 
-Un $r = -0.9812$ es una correlación negativa muy alta. Significa que el 96.27% de la variabilidad en temperatura está asociada linealmente con la altitud. Esto tiene sentido físico: en la Sierra Nevada de Santa Marta, por cada 1.000 m de ascenso la temperatura cae aproximadamente 6.4 °C, como consecuencia del gradiente adiabático húmedo que rige la atmósfera tropical.
+Un $r = -0.9812$ es una correlación negativa muy alta. Significa que el 96.28% ($r^2$) de la variabilidad en temperatura está asociada linealmente con la altitud. Esto tiene sentido físico: en la Sierra Nevada de Santa Marta, por cada 1.000 m de ascenso la temperatura cae aproximadamente 5.7 °C, un valor cercano al gradiente adiabático húmedo que rige la atmósfera tropical.
 
 Pero una correlación tan alta, ¿podría haberse obtenido por puro azar? Necesitamos una prueba de hipótesis formal:
 
@@ -182,16 +186,16 @@ cor.test(biodiversidad$altura_msnm, biodiversidad$temperatura_C, method = "pears
 	Pearson's product-moment correlation
 
 data:  biodiversidad$altura_msnm and biodiversidad$temperatura_C
-t = -88.4, df = 198, p-value < 2.2e-16
+t = -71.575, df = 198, p-value < 2.2e-16
 alternative hypothesis: true correlation is not equal to 0
 95 percent confidence interval:
- -0.9847 -0.9771
+ -0.9857623 -0.9752420
 sample estimates:
-       cor
--0.9812
+       cor 
+-0.9812183
 ```
 
-El estadístico $t = -88.4$ con $p < 2.2 \times 10^{-16}$ confirma que la correlación es estadísticamente significativa más allá de cualquier duda razonable. El intervalo de confianza del 95% indica que la correlación poblacional real está entre -0.9847 y -0.9771. Hay una relación muy fuerte entre altitud y temperatura en la Sierra Nevada.
+El estadístico $t = -71.58$ con $p < 2.2 \times 10^{-16}$ confirma que la correlación es estadísticamente significativa más allá de cualquier duda razonable. El intervalo de confianza del 95% indica que la correlación poblacional real está entre -0.9858 y -0.9752. Hay una relación muy fuerte entre altitud y temperatura en la Sierra Nevada.
 
 ### 1.2 Correlación de Spearman: cuando los datos no son perfectamente normales
 
@@ -214,19 +218,25 @@ cor.test(palma$precipitacion_mm, palma$toneladas_ha, method = "spearman")
 
 **Resultado:**
 ```
-[1] 0.6318
+[1] 0.0351838
 
 	Spearman's rank correlation rho
 
 data:  palma$precipitacion_mm and palma$toneladas_ha
-S = 312450, p-value = 8.14e-17
+S = 542685, p-value = 0.6691
 alternative hypothesis: true rho is not equal to 0
 sample estimates:
-      rho
-0.6318
+      rho 
+0.0351838 
+
+Warning message:
+In cor.test.default(palma$precipitacion_mm, palma$toneladas_ha,  :
+  Cannot compute exact p-value with ties
 ```
 
-La correlación de Spearman de 0.63 indica una asociación positiva moderada-fuerte entre precipitación y rendimiento en las fincas palmeras del Cesar. El p-value prácticamente nulo confirma que la relación es real y no producto del azar.
+El aviso indica que hay valores repetidos (empates) en los datos, por lo que R calcula el p-value con una aproximación en lugar del valor exacto; no afecta la conclusión.
+
+La correlación de Spearman de 0.035 es prácticamente nula, y el p-value de 0.669 indica que no hay evidencia de asociación monotónica entre precipitación y rendimiento en estas 150 fincas del Cesar. Este resultado es tan instructivo como una correlación fuerte: la intuición agronómica sugería una relación, pero los datos no la respaldan. Dentro del rango de lluvias observado (894 a 2.100 mm), la precipitación por sí sola no distingue a las fincas más productivas de las menos productivas. Como veremos, otras variables (fertilización y variedad) explican mucho mejor el rendimiento.
 
 ### 1.3 Matrices de correlación: ver todas las relaciones a la vez
 
@@ -241,17 +251,17 @@ print(round(mat_cor_bio, 3))
 
 **Resultado:**
 ```
-                 altura_msnm  temperatura_C  humedad_relativa
-altura_msnm            1.000         -0.981             0.847
-temperatura_C          -0.981          1.000            -0.831
-humedad_relativa        0.847         -0.831             1.000
+                 altura_msnm temperatura_C humedad_relativa
+altura_msnm            1.000        -0.981            0.567
+temperatura_C         -0.981         1.000           -0.629
+humedad_relativa       0.567        -0.629            1.000
 ```
 
 La diagonal siempre vale 1 (cada variable se correlaciona perfectamente consigo misma). La matriz es simétrica: el elemento [i,j] es idéntico al [j,i]. Lo que nos interesa es la mitad superior o inferior:
 
 - Altitud y temperatura ($r = -0.981$): correlación negativa muy alta, que ya conocíamos.
-- Altitud y humedad relativa ($r = 0.847$): correlación positiva fuerte. Las zonas altas de la Sierra Nevada reciben mayor influencia de las masas de aire húmedo del Caribe que se enfrían al ascender y condensan su humedad.
-- Temperatura y humedad ($r = -0.831$): correlación negativa fuerte. Los pisos térmicos fríos son simultáneamente los más húmedos — un patrón clásico de las montañas tropicales litorales.
+- Altitud y humedad relativa ($r = 0.567$): correlación positiva moderada. Las zonas altas de la Sierra Nevada reciben mayor influencia de las masas de aire húmedo del Caribe que se enfrían al ascender y condensan su humedad, aunque la relación es menos estrecha que la de la temperatura.
+- Temperatura y humedad ($r = -0.629$): correlación negativa moderada. Los pisos térmicos fríos son simultáneamente los más húmedos — un patrón clásico de las montañas tropicales litorales.
 
 Ahora revisemos las correlaciones en el dataset de palma:
 
@@ -264,13 +274,13 @@ print(round(mat_cor_palma, 3))
 
 **Resultado:**
 ```
-                 toneladas_ha  fertilizante_kg  precipitacion_mm
-toneladas_ha            1.000            0.782             0.641
-fertilizante_kg         0.782            1.000             0.412
-precipitacion_mm        0.641            0.412             1.000
+                 toneladas_ha fertilizante_kg precipitacion_mm
+toneladas_ha            1.000           0.649            0.041
+fertilizante_kg         0.649           1.000            0.157
+precipitacion_mm        0.041           0.157            1.000
 ```
 
-El rendimiento (`toneladas_ha`) se correlaciona más fuertemente con el fertilizante ($r = 0.782$) que con la precipitación ($r = 0.641$), lo que sugiere que el manejo agronómico tiene un efecto ligeramente mayor que el clima. Más importante: nótese que `fertilizante_kg` y `precipitacion_mm` presentan una correlación moderada entre sí ($r = 0.412$). Esto ocurre porque los productores palmeros del Cesar tienden a aplicar más fertilizante en años con buena precipitación, anticipando mayor absorción de nutrientes. Esta correlación entre predictores es una señal de alerta temprana de posible **multicolinealidad**, que analizaremos con detalle en la Sección 4.
+El rendimiento (`toneladas_ha`) se correlaciona de forma moderada-fuerte con el fertilizante ($r = 0.649$), mientras que su correlación con la precipitación es prácticamente nula ($r = 0.041$), lo que confirma lo observado con Spearman: en estos datos, el manejo agronómico pesa mucho más que el clima. Entre los dos predictores, `fertilizante_kg` y `precipitacion_mm`, la correlación es débil ($r = 0.157$). Revisar la correlación entre predictores es una buena práctica porque una correlación alta entre ellos es señal de alerta temprana de posible **multicolinealidad**, que analizaremos con detalle en la Sección 4; en este caso, el valor bajo anticipa que no será un problema.
 
 ```r
 # Visualización con corrplot
@@ -297,7 +307,7 @@ corrplot(mat_cor_palma,
 par(mfrow = c(1, 1))
 ```
 
-![Figura 4.1: Matrices de correlación para los datasets de biodiversidad (Sierra Nevada) y palma de aceite (Cesar). El tamaño y color de cada celda representa la fuerza y dirección de la correlación.](../figures/fig04_correlacion_matrices.png){ width=50% }
+![Matrices de correlación para los datasets de biodiversidad (Sierra Nevada) y palma de aceite (Cesar). El tamaño y color de cada celda representa la fuerza y dirección de la correlación.](../figures/fig04_correlacion_matrices.png){ width=50% }
 
 ### 1.4 Advertencia: correlación no implica causalidad
 
@@ -305,7 +315,7 @@ Este es uno de los errores más frecuentes en el análisis de datos y en la comu
 
 - Las ventas de helado en las playas de Cartagena correlacionan positivamente con los ahogamientos. ¿Los helados causan ahogamientos? No: ambos son consecuencia del calor y el flujo de turistas (variable de confusión).
 - En la Guajira, el número de paneles solares instalados correlaciona con la mortalidad infantil. ¿Los paneles causan muertes? No: ambas variables crecen en las zonas más marginadas del departamento, donde hay tanto pobreza extrema como mayor inversión de programas gubernamentales.
-- En nuestros datos de Sierra Nevada: la `humedad_relativa` correlaciona fuertemente con `temperatura_C`, pero la humedad no "causa" la temperatura. Ambas dependen de la altitud y la circulación atmosférica del Caribe.
+- En nuestros datos de Sierra Nevada: la `humedad_relativa` correlaciona moderadamente con `temperatura_C` ($r = -0.63$), pero la humedad no "causa" la temperatura. Ambas dependen de la altitud y la circulación atmosférica del Caribe.
 
 > **Regla de oro:** Siempre que detectes una correlación fuerte, pregúntate: ¿existe un mecanismo causal plausible? ¿Podría haber una tercera variable que explique ambas? La correlación sugiere dónde mirar; la causalidad requiere diseño experimental o análisis más sofisticados.
 
@@ -313,7 +323,7 @@ Este es uno de los errores más frecuentes en el análisis de datos y en la comu
 
 ## Sección 2 — Regresión lineal simple: modelar temperatura con altitud
 
-Ahora que sabemos que existe una relación casi perfecta entre altitud y temperatura en la Sierra Nevada, estamos listos para dar el siguiente paso: **cuantificar esa relación** con precisión matemática. La regresión lineal simple nos permite construir una ecuación que convierta altitud en temperatura predicha.
+Ahora que sabemos que existe una relación casi perfecta entre altitud y temperatura en la Sierra Nevada, estamos listos para dar el siguiente paso: *cuantificar esa relación* con precisión matemática. La regresión lineal simple nos permite construir una ecuación que convierta altitud en temperatura predicha.
 
 **Pregunta de investigación:** El IDEAM necesita instalar una nueva estación meteorológica a 2.800 metros de altitud en la vertiente norte de la Sierra Nevada. No tienen datos históricos de temperatura para esa ubicación específica. ¿Cómo estimamos la temperatura media esperada en ese punto?
 
@@ -324,6 +334,7 @@ La **regresión lineal simple** modela la relación entre una variable dependien
 $$Y_i = \beta_0 + \beta_1 X_i + \varepsilon_i, \quad \varepsilon_i \sim N(0, \sigma^2)$$
 
 donde:
+
 - $\beta_0$ es el **intercepto**: el valor esperado de $Y$ cuando $X = 0$
 - $\beta_1$ es la **pendiente**: el cambio esperado en $Y$ por cada unidad adicional en $X$
 - $\varepsilon_i$ es el **error aleatorio** de la observación $i$, que asumimos independiente, con media cero y varianza constante
@@ -388,37 +399,40 @@ Call:
 lm(formula = temperatura_C ~ altura_msnm, data = biodiversidad)
 
 Residuals:
-     Min       1Q   Median       3Q      Max
--4.8234 -0.9821  0.0312  0.9654  5.1243
+    Min      1Q  Median      3Q     Max 
+-3.2951 -1.0934 -0.0965  0.8836  5.4049 
 
 Coefficients:
-              Estimate  Std. Error  t value  Pr(>|t|)
-(Intercept) 28.637000   0.228400   125.4   < 2e-16 ***
-altura_msnm -0.006372   0.000072   -88.4   < 2e-16 ***
+              Estimate Std. Error t value Pr(>|t|)    
+(Intercept)  2.739e+01  1.932e-01  141.78   <2e-16 ***
+altura_msnm -5.667e-03  7.917e-05  -71.58   <2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-Residual standard error: 1.612 on 198 degrees of freedom
-Multiple R-squared:  0.9627,    Adjusted R-squared:  0.9625
-F-statistic:  5087 on 1 and 198 DF,  p-value: < 2.2e-16
+Residual standard error: 1.615 on 198 degrees of freedom
+Multiple R-squared:  0.9628,	Adjusted R-squared:  0.9626 
+F-statistic:  5123 on 1 and 198 DF,  p-value: < 2.2e-16
 ```
+
+R muestra los coeficientes en notación científica: `2.739e+01` equivale a 27.39 y `-5.667e-03` a $-0.005667$.
 
 ### 2.5 Interpretación línea por línea del output
 
 **Sección "Residuals":** Los residuos son las diferencias entre los valores observados y los predichos por el modelo ($e_i = y_i - \hat{y}_i$). El resumen muestra su distribución:
-- El mínimo es -4.823 °C y el máximo es 5.124 °C: hay algo de dispersión alrededor de la recta, lo que refleja la variabilidad microclimática real de la Sierra Nevada.
-- La mediana es 0.031 °C, casi exactamente cero: el modelo no tiene sesgo sistemático.
-- El rango intercuartílico (Q1 = -0.982, Q3 = 0.965) es simétrico, señal de distribución aproximadamente normal.
 
-**Intercepto (28.637 °C):** Cuando la altitud es 0 metros —es decir, al nivel del mar— el modelo predice una temperatura de 28.637 °C. Este valor corresponde aproximadamente a la temperatura media anual en la franja costera de Santa Marta, donde la brisa marina y la cercanía al Ecuador mantienen temperaturas cálidas durante todo el año. Su error estándar es 0.228 °C y el estadístico $t = 125.4$ confirma que es altamente significativo ($p < 2 \times 10^{-16}$).
+- El mínimo es -3.295 °C y el máximo es 5.405 °C: hay algo de dispersión alrededor de la recta, lo que refleja la variabilidad microclimática real de la Sierra Nevada.
+- La mediana es -0.097 °C, cercana a cero: el modelo no tiene un sesgo sistemático importante.
+- El rango intercuartílico (Q1 = -1.093, Q3 = 0.884) es aproximadamente simétrico, pero el máximo (5.40) es claramente mayor en valor absoluto que el mínimo (-3.30): hay una cola derecha más larga, algo que revisaremos en el diagnóstico de la Sección 3.
 
-**Pendiente de altura_msnm (-0.00637 °C/m):** Por cada metro adicional de altitud, la temperatura disminuye en promedio 0.00637 °C. En términos más intuitivos: **por cada 1.000 metros de ascenso en la Sierra Nevada, la temperatura cae aproximadamente 6.4 °C** — lo que los meteorólogos llaman el gradiente adiabático húmedo estándar. Así, un campamento base a 4.000 metros tendría una temperatura esperada de $28.637 - 0.006372 \times 4000 = 3.2$ °C — consistente con el clima de páramo alto. El error estándar de la pendiente es 0.000072 °C/m, y el estadístico $t = -88.4$ confirma que es altamente significativo ($p < 2 \times 10^{-16}$).
+**Intercepto (27.388 °C):** Cuando la altitud es 0 metros —es decir, al nivel del mar— el modelo predice una temperatura de 27.39 °C. Este valor corresponde aproximadamente a la temperatura media anual en la franja costera de Santa Marta, donde la brisa marina y la cercanía al Ecuador mantienen temperaturas cálidas durante todo el año. Su error estándar es 0.193 °C y el estadístico $t = 141.78$ confirma que es altamente significativo ($p < 2 \times 10^{-16}$).
 
-**$R^2 = 0.9627$ y $R^2_{adj} = 0.9625$:** El modelo explica el 96.27% de la variabilidad de la temperatura usando únicamente la altitud. Este ajuste muy alto refleja la dominancia del gradiente altitudinal sobre los demás factores climáticos en la Sierra Nevada.
+**Pendiente de altura_msnm (-0.005667 °C/m):** Por cada metro adicional de altitud, la temperatura disminuye en promedio 0.00567 °C. En términos más intuitivos: *por cada 1.000 metros de ascenso en la Sierra Nevada, la temperatura cae aproximadamente 5.7 °C*, un valor cercano al gradiente adiabático húmedo. Así, un campamento base a 4.000 metros tendría una temperatura esperada de $27.388 - 0.005667 \times 4000 \approx 4.7$ °C, consistente con el clima de páramo alto. El error estándar de la pendiente es 0.0000792 °C/m, y el estadístico $t = -71.58$ confirma que es altamente significativo ($p < 2 \times 10^{-16}$).
 
-**F-statistic = 5087 ($p < 2.2 \times 10^{-16}$):** La prueba F evalúa si el modelo completo (con la altitud como predictor) es significativamente mejor que el modelo nulo (solo la media). Con un estadístico tan alto y un p-value prácticamente nulo, concluimos que el modelo tiene poder explicativo real.
+**$R^2 = 0.9628$ y $R^2_{adj} = 0.9626$:** El modelo explica el 96.28% de la variabilidad de la temperatura usando únicamente la altitud. Este ajuste muy alto refleja la dominancia del gradiente altitudinal sobre los demás factores climáticos en la Sierra Nevada.
 
-**Residual standard error = 1.612 °C:** La desviación estándar de los residuos es 1.61 °C. En términos prácticos, las predicciones del modelo se equivocan en promedio en ±1.6 °C — un error razonable para un modelo con solo un predictor aplicado sobre un rango altitudinal tan amplio.
+**F-statistic = 5123 ($p < 2.2 \times 10^{-16}$):** La prueba F evalúa si el modelo completo (con la altitud como predictor) es significativamente mejor que el modelo nulo (solo la media). Con un estadístico tan alto y un p-value prácticamente nulo, concluimos que el modelo tiene poder explicativo real. En regresión simple, $F = t^2$: $(-71.58)^2 \approx 5123$.
+
+**Residual standard error = 1.615 °C:** La desviación estándar de los residuos es 1.62 °C. En términos prácticos, las predicciones del modelo se equivocan típicamente en ±1.6 °C, un error razonable para un modelo con solo un predictor aplicado sobre un rango altitudinal tan amplio (de 2 a 5.434 m).
 
 ### 2.6 Predicciones con `predict()`: IC de confianza vs intervalo de predicción
 
@@ -464,15 +478,15 @@ print(tabla_pred)
 **Resultado:**
 ```
   Altitud_m Prediccion IC_inf_media IC_sup_media IP_inf_indiv IP_sup_indiv
-1       500      25.45        25.17        25.73        22.17        28.73
-2      1000      22.27        22.03        22.51        18.99        25.55
-3      2000      15.90        15.72        16.08        12.62        19.18
-4      2800      10.80        10.57        11.03         7.51        14.09
-5      3000       9.52         9.27         9.77         6.23        12.81
-6      4000       3.16         2.82         3.50        -0.14         6.46
+1       500      24.55        24.23        24.88        21.35        27.75
+2      1000      21.72        21.45        21.99        18.53        24.92
+3      2000      16.05        15.83        16.28        12.86        19.25
+4      2800      11.52        11.26        11.78         8.33        14.72
+5      3000      10.39        10.11        10.66         7.19        13.58
+6      4000       4.72         4.33         5.11         1.51         7.93
 ```
 
-Para la nueva estación del IDEAM a 2.800 m, el modelo predice una temperatura media de **10.8 °C** ($28.637 - 0.006372 \times 2800 = 10.8$ °C). El intervalo de confianza es relativamente estrecho porque con 200 observaciones y un $R^2 = 0.9627$, la estimación de la media es bastante precisa. El intervalo de predicción es más ancho — refleja la variabilidad natural de una estación individual en ese rango altitudinal.
+Para la nueva estación del IDEAM a 2.800 m, el modelo predice una temperatura media de *11.5 °C* ($27.388 - 0.005667 \times 2800 \approx 11.52$ °C), con un intervalo de confianza para la media entre 11.26 y 11.78 °C y un intervalo de predicción para una estación individual entre 8.33 y 14.72 °C. El intervalo de confianza es relativamente estrecho porque con 200 observaciones y un $R^2 = 0.9628$, la estimación de la media es bastante precisa. El intervalo de predicción es más ancho — refleja la variabilidad natural de una estación individual en ese rango altitudinal.
 
 ```r
 # Visualización: recta ajustada con bandas de confianza y predicción
@@ -514,7 +528,7 @@ legend("topright",
        bty    = "n", cex = 0.85)
 ```
 
-![Figura 4.2: Recta de regresión MCO con banda de confianza al 95% (azul, estrecha) y banda de predicción al 95% (rosa, ancha). La diferencia ilustra la distinción entre incertidumbre sobre la media e incertidumbre individual.](../figures/fig04_regresion_bandas.png){ width=50% }
+![Recta de regresión MCO con banda de confianza al 95% (azul, estrecha) y banda de predicción al 95% (rosa, ancha). La diferencia ilustra la distinción entre incertidumbre sobre la media e incertidumbre individual.](../figures/fig04_regresion_bandas.png){ width=50% }
 
 ---
 
@@ -543,7 +557,7 @@ par(mfrow = c(1, 1))
 
 **Qué buscar en cada gráfico:**
 
-**Gráfico 1 — "Residuals vs Fitted":** Grafica los residuos ($e_i$) versus los valores ajustados ($\hat{y}_i$). Queremos ver una **nube aleatoria** alrededor del cero sin ningún patrón. Una forma de U indica que falta un término cuadrático (violación de linealidad). Un patrón de embudo (residuos que crecen) indica heterocedasticidad.
+**Gráfico 1 — "Residuals vs Fitted":** Grafica los residuos ($e_i$) versus los valores ajustados ($\hat{y}_i$). Queremos ver una *nube aleatoria* alrededor del cero sin ningún patrón. Una forma de U indica que falta un término cuadrático (violación de linealidad). Un patrón de embudo (residuos que crecen) indica heterocedasticidad.
 
 **Gráfico 2 — "Normal Q-Q":** Compara los cuantiles de los residuos estandarizados contra los cuantiles teóricos de una distribución normal. Si los puntos siguen aproximadamente la diagonal, los residuos son normales. Desviaciones en las colas indican distribuciones con colas pesadas o asimétricas.
 
@@ -564,10 +578,12 @@ shapiro.test(residuals(modelo_simple))
 	Shapiro-Wilk normality test
 
 data:  residuals(modelo_simple)
-W = 0.99421, p-value = 0.6832
+W = 0.9644, p-value = 6.102e-05
 ```
 
-$p = 0.683 > 0.05$: no rechazamos la hipótesis nula de normalidad. Los residuos del modelo temperatura~altitud siguen una distribución normal, como esperábamos dado el patrón físico subyacente.
+$p = 0.00006 < 0.05$: **rechazamos** la hipótesis nula de normalidad. Aunque el ajuste del modelo es excelente ($R^2 = 0.96$), los residuos no siguen exactamente una distribución normal. ¿Por qué? Si exploramos los datos encontramos la explicación: 22 de las 200 estaciones registran exactamente 2.0 °C, todas en las zonas más altas de la Sierra Nevada. Los registros tienen un *piso* de 2 °C en el páramo, de modo que por encima de unos 4.500 m la temperatura deja de bajar al ritmo que la recta predice; ahí se acumulan residuos positivos grandes que alargan la cola derecha de la distribución (recuerde el máximo de 5.40 en el resumen del modelo).
+
+Esto ilustra una lección importante: **un $R^2$ alto no garantiza que se cumplan los supuestos**. Con $n = 200$, el Teorema Central del Límite hace que las pruebas $t$ y $F$ sigan siendo aproximadamente válidas, pero conviene reportar la violación y considerar alternativas (por ejemplo, restringir el modelo al rango de altitudes sin truncamiento o usar un modelo no lineal).
 
 ```r
 # Histograma de residuos con curva normal teórica superpuesta
@@ -601,10 +617,10 @@ bptest(modelo_simple)
 	studentized Breusch-Pagan test
 
 data:  modelo_simple
-BP = 1.2341, df = 1, p-value = 0.2667
+BP = 36.171, df = 1, p-value = 1.807e-09
 ```
 
-$p = 0.267 > 0.05$: no rechazamos homocedasticidad. La varianza de los residuos es constante a lo largo del rango de altitudes — otro supuesto satisfecho para el modelo de Sierra Nevada.
+$p = 1.8 \times 10^{-9} < 0.05$: **rechazamos** la homocedasticidad. La varianza de los residuos no es constante a lo largo del rango de altitudes: entre 0 y 4.000 m la desviación estándar de los residuos ronda 1.1–1.2 °C, pero por encima de 4.000 m se duplica (≈ 2.25 °C), justamente en la franja donde aparece el piso de 2 °C. Ante heterocedasticidad, los coeficientes MCO siguen siendo insesgados, pero sus errores estándar no son confiables; una solución habitual es usar errores estándar robustos (por ejemplo, con `lmtest::coeftest(modelo_simple, vcov = sandwich::vcovHC)`).
 
 ### 3.5 Identificación de observaciones influyentes
 
@@ -631,11 +647,11 @@ abline(h = umbral_cook, lty = 2, col = "orange", lwd = 2)
 
 **Resultado:**
 ```
-Umbral de Cook: 0.0204
-Número de puntos influyentes: 3
+Umbral de Cook: 0.0202
+Número de puntos influyentes: 9
 ```
 
-Solo 3 de las 200 observaciones superan el umbral de Cook. Debemos investigar si son errores de medición (registros erróneos de altitud) o si representan microclimas locales genuinamente inusuales (por ejemplo, un pequeño valle que crea un efecto de inversión térmica).
+Nueve de las 200 observaciones superan el umbral de Cook. Debemos investigar si son errores de medición (registros erróneos de altitud) o si representan microclimas locales genuinamente inusuales (por ejemplo, un pequeño valle que crea un efecto de inversión térmica). Como veremos enseguida, la mayoría son estaciones de páramo con el registro mínimo de 2 °C.
 
 #### Interpretación de los 4 gráficos de diagnóstico
 
@@ -667,10 +683,10 @@ bptest(modelo_temp)
 	studentized Breusch-Pagan test
 
 data:  modelo_temp
-BP = 2.1847, df = 1, p-value = 0.1394
+BP = 36.171, df = 1, p-value = 1.807e-09
 ```
 
-p-valor = 0.139 > 0.05: **no se rechaza** la hipótesis de homocedasticidad. Los residuos tienen varianza constante — supuesto cumplido.
+Como `modelo_temp` es el mismo modelo que `modelo_simple`, obtenemos el mismo resultado: p-valor $= 1.8 \times 10^{-9} < 0.05$, *se rechaza* la hipótesis de homocedasticidad. La varianza de los residuos no es constante — el supuesto no se cumple.
 
 ```r
 # Identificar observaciones influyentes (Cook's Distance > 4/n)
@@ -686,10 +702,33 @@ if (length(influyentes) > 0) {
 
 **Resultado:**
 ```
-Observaciones influyentes: 0
+Observaciones influyentes: 10 
+Índices: 7 167 173 194 195 196 197 198 199 200 
+                     especie altura_msnm temperatura_C humedad_relativa
+7   Handroanthus chrysanthus          73          30.0             61.6
+167     Polylepis quadrijuga        3334           5.2             94.7
+173        Clusia multiflora        3779           3.0             92.9
+194   Paepalanthus karstenii        5226           2.0             76.4
+195         Werneria pygmaea        5231           2.0             77.0
+196          Puya goudotiana        5293           2.0             76.4
+197     Calamagrostis effusa        5305           2.0             86.7
+198             Draba litamo        5371           2.0             71.0
+199          Puya goudotiana        5382           2.0             79.0
+200             Draba litamo        5434           2.0             77.0
+               zona_vida
+7   Bosque Seco Tropical
+167       Bosque Nublado
+173       Bosque Nublado
+194               Paramo
+195               Paramo
+196               Paramo
+197               Paramo
+198               Paramo
+199               Paramo
+200               Paramo
 ```
 
-Ninguna observación tiene influencia desproporcionada. El modelo es robusto a puntos influyentes.
+Con el umbral más sencillo $4/n = 0.02$ aparecen 10 observaciones influyentes (el umbral $4/(n-p-1)$ de la sección 3.5 es ligeramente más exigente y por eso marcaba 9). Siete de ellas son estaciones de páramo por encima de 5.200 m con el registro mínimo de 2.0 °C: están en el extremo del rango de altitud (alto apalancamiento) y por encima de la recta (residuo grande). El diagnóstico de influencia, la prueba de Shapiro-Wilk y la de Breusch-Pagan apuntan al mismo problema: el piso de temperatura del páramo.
 
 ### 3.6 Transformaciones correctivas
 
@@ -707,7 +746,7 @@ library(MASS)
 boxcox(modelo_simple, lambda = seq(-2, 2, by = 0.1))
 ```
 
-Para los datos de temperatura en Sierra Nevada, el lambda óptimo cercano a 1 confirma que no se necesita transformación.
+Para los datos de temperatura en Sierra Nevada, el lambda óptimo es aproximadamente 0.7, con un intervalo de confianza del 95% entre 0.62 y 0.74 que no incluye a 1. Box-Cox sugiere entonces una transformación intermedia entre la raíz cuadrada ($\lambda = 0.5$) y ninguna transformación ($\lambda = 1$). En la práctica, como la causa de fondo es el piso de 2 °C del páramo, una transformación de $Y$ solo mitiga el problema; la decisión debe combinar el criterio estadístico con el conocimiento del fenómeno.
 
 ---
 
@@ -715,7 +754,7 @@ Para los datos de temperatura en Sierra Nevada, el lambda óptimo cercano a 1 co
 
 Ahora que dominamos el modelo simple, estamos listos para responder la pregunta de Fedepalma. La realidad agronómica del Cesar es más compleja que la física de la Sierra Nevada: el rendimiento de una finca palmera depende simultáneamente de la fertilización, la precipitación y la variedad cultivada. Para capturar esta complejidad multivariada necesitamos la **regresión lineal múltiple**.
 
-**Pregunta de investigación:** Una finca nueva de la cooperativa de Codazzi (Cesar) va a iniciar producción con variedad Ténera, planifica aplicar 185 kg/ha de fertilizante y el registro histórico de la zona muestra una precipitación anual promedio de 1.950 mm. ¿Cuántas toneladas por hectárea puede esperar cosechar?
+**Pregunta de investigación:** Una finca nueva de la cooperativa de Codazzi (Cesar) va a iniciar producción con variedad Ténera, planifica aplicar 300 kg/ha de fertilizante y el registro histórico de la zona muestra una precipitación anual promedio de 1.950 mm. ¿Cuántas toneladas por hectárea puede esperar cosechar?
 
 ### 4.1 El modelo de regresión múltiple
 
@@ -724,7 +763,7 @@ La **regresión lineal múltiple** extiende el modelo simple a $p$ variables ind
 $$Y_i = \beta_0 + \beta_1 X_{1i} + \beta_2 X_{2i} + \cdots + \beta_p X_{pi} + \varepsilon_i$$
 
 Para el caso de Fedepalma:
-$$\text{toneladas\_ha}_i = \beta_0 + \beta_1 \cdot \text{fertilizante\_kg}_i + \beta_2 \cdot \text{precipitacion\_mm}_i + \beta_3 \cdot D_{\text{Pisifera},i} + \beta_4 \cdot D_{\text{Tenera},i} + \varepsilon_i$$
+$$\text{toneladas\_ha}_i = \beta_0 + \beta_1 \cdot \text{fertilizante\_kg}_i + \beta_2 \cdot \text{precipitacion\_mm}_i + \beta_3 \cdot D_{\text{Hibrido OxG},i} + \beta_4 \cdot D_{\text{Tenera},i} + \varepsilon_i$$
 
 ### 4.2 Forma matricial: la gran idea
 
@@ -740,18 +779,19 @@ No necesitamos computar esto a mano — R lo hace automáticamente con `lm()`. L
 
 ### 4.3 Variables dummy: cómo R maneja las variedades de palma
 
-Cuando un predictor es **categórico** (como `variedad` con niveles "Dura", "Pisífera" y "Ténera"), no podemos incluirlo directamente en la ecuación — las categorías no tienen un orden numérico natural. La solución son las **variables dummy** (o variables indicadoras).
+Cuando un predictor es **categórico** (como `variedad` con niveles "Dura", "Hibrido OxG" y "Tenera"), no podemos incluirlo directamente en la ecuación — las categorías no tienen un orden numérico natural. La solución son las **variables dummy** (o variables indicadoras).
 
 R crea automáticamente $k-1$ variables dummy para una variable categórica con $k$ niveles, usando **codificación de referencia**:
-- La categoría "Dura" se convierte en la **categoría de referencia** (no crea dummy propia)
-- Se crean dos variables dummy: `variedadPisifera` (1 si es Pisífera, 0 si no) y `variedadTenera` (1 si es Ténera, 0 si no)
+
+- La categoría "Dura" se convierte en la **categoría de referencia** (no crea dummy propia), porque R toma como referencia el primer nivel en orden alfabético
+- Se crean dos variables dummy: `variedadHibrido OxG` (1 si es Híbrido OxG, 0 si no) y `variedadTenera` (1 si es Ténera, 0 si no)
 - Cuando ambas dummies son 0, el modelo interpreta que la finca es de variedad Dura
 
 **Interpretación de las dummies:** El coeficiente de `variedadTenera` no es la productividad absoluta de la Ténera, sino la **diferencia en productividad entre Ténera y Dura**, manteniendo constantes el fertilizante y la precipitación. Es el "bonus genético" de la Ténera respecto a la Dura en igualdad de condiciones agronómicas.
 
 ### 4.4 $R^2$ ajustado: la versión honesta del $R^2$
 
-El $R^2$ simple tiene un problema serio: **siempre aumenta cuando agregamos variables**, incluso si esas variables son completamente irrelevantes. Si añadimos el número de teléfono del agricultor como predictor, el $R^2$ subirá un poco — aunque esa variable no tenga ningún sentido.
+El $R^2$ simple tiene un problema serio: *siempre aumenta cuando agregamos variables*, incluso si esas variables son completamente irrelevantes. Si añadimos el número de teléfono del agricultor como predictor, el $R^2$ subirá un poco — aunque esa variable no tenga ningún sentido.
 
 El **$R^2$ ajustado** corrige este problema penalizando por el número de parámetros estimados:
 
@@ -770,6 +810,7 @@ $$VIF_j = \frac{1}{1 - R^2_j}$$
 donde $R^2_j$ es el $R^2$ de regredir $X_j$ sobre todos los demás predictores.
 
 Reglas de interpretación:
+
 - $VIF_j < 5$: multicolinealidad leve o nula — aceptable
 - $VIF_j \in [5, 10)$: multicolinealidad moderada — precaución
 - $VIF_j \geq 10$: multicolinealidad grave — considerar eliminar variables
@@ -780,7 +821,7 @@ Reglas de interpretación:
 # Visualización exploratoria: diagramas de dispersión por pares
 pairs(palma[, c("toneladas_ha", "fertilizante_kg", "precipitacion_mm")],
       pch  = 16,
-      col  = as.numeric(palma$variedad),
+      col  = as.numeric(palma$variedad),   # requiere que variedad sea factor
       main = "Palma de Aceite — Cesar: relaciones bivariadas")
 
 # Ajuste del modelo múltiple
@@ -793,43 +834,47 @@ summary(modelo_multi)
 **Resultado:**
 ```
 Call:
-lm(formula = toneladas_ha ~ fertilizante_kg + precipitacion_mm + variedad,
-   data = palma)
+lm(formula = toneladas_ha ~ fertilizante_kg + precipitacion_mm + 
+    variedad, data = palma)
 
 Residuals:
-    Min      1Q  Median      3Q     Max
--1.9832 -0.5124  0.0231  0.5341  2.1043
+    Min      1Q  Median      3Q     Max 
+-4.6168 -1.4058 -0.2285  1.3172  6.2899 
 
 Coefficients:
-                   Estimate  Std. Error  t value  Pr(>|t|)
-(Intercept)        1.842314    0.421532    4.370  2.43e-05 ***
-fertilizante_kg    0.032100    0.002140   15.001  < 2e-16  ***
-precipitacion_mm   0.001850    0.000312    5.929  1.18e-08 ***
-variedadPisifera  -0.821000    0.183200   -4.481  1.54e-05 ***
-variedadTenera     1.803000    0.175400   10.280  < 2e-16  ***
+                      Estimate Std. Error t value Pr(>|t|)    
+(Intercept)          8.0121433  1.4983037   5.347 3.40e-07 ***
+fertilizante_kg      0.0260980  0.0033587   7.770 1.31e-12 ***
+precipitacion_mm    -0.0015179  0.0007938  -1.912   0.0578 .  
+variedadHibrido OxG  6.4292773  0.8823624   7.286 1.88e-11 ***
+variedadTenera       3.8778644  0.6123465   6.333 2.84e-09 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-Residual standard error: 0.7821 on 145 degrees of freedom
-Multiple R-squared:  0.8734,    Adjusted R-squared:  0.8697
-F-statistic: 237.8 on 4 and 145 DF,  p-value: < 2.2e-16
+Residual standard error: 2.23 on 145 degrees of freedom
+Multiple R-squared:  0.5864,	Adjusted R-squared:  0.575 
+F-statistic:  51.4 on 4 and 145 DF,  p-value: < 2.2e-16
 ```
+
+> **Nota:** si `variedad` se dejó como texto (`chr`), `lm()` igual crea las dummies, pero `as.numeric(palma$variedad)` en `pairs()` produce el aviso *"NAs introducidos por coerción"* y los puntos quedan sin color. Por eso en la Sección 0 convertimos `variedad` a factor.
 
 ### 4.7 Interpretación de cada coeficiente del modelo palmero
 
-**Intercepto (1.842 ton/ha):** Cuando el fertilizante es 0 kg, la precipitación es 0 mm y la variedad es Dura (referencia), el modelo predice 1.842 ton/ha. En términos prácticos este valor no es directamente interpretable — ninguna finca del Cesar opera sin lluvia ni fertilizante — pero es el punto de anclaje matemático del modelo. Es estadísticamente significativo ($p = 2.43 \times 10^{-5}$).
+**Intercepto (8.012 ton/ha):** Cuando el fertilizante es 0 kg, la precipitación es 0 mm y la variedad es Dura (referencia), el modelo predice 8.01 ton/ha. En términos prácticos este valor no es directamente interpretable — ninguna finca del Cesar opera sin lluvia ni fertilizante — pero es el punto de anclaje matemático del modelo. Es estadísticamente significativo ($p = 3.40 \times 10^{-7}$).
 
-**fertilizante_kg (0.0321 ton/ha por kg):** Controlando por precipitación y variedad, cada kilogramo adicional de fertilizante por hectárea se asocia con un incremento de 0.032 ton/ha en el rendimiento. En términos agronómicos prácticos: una finca que aumenta su dosis de fertilizante en 50 kg/ha puede esperar **1.6 ton/ha adicionales** de fruto — equivalente a aproximadamente 320 kg de aceite crudo de palma, que a precios del mercado regional representa ingresos adicionales significativos para el productor cesarense. El estadístico $t = 15.0$ y $p < 2 \times 10^{-16}$ confirman que es el predictor más robusto del modelo.
+**fertilizante_kg (0.0261 ton/ha por kg):** Controlando por precipitación y variedad, cada kilogramo adicional de fertilizante por hectárea se asocia con un incremento de 0.026 ton/ha en el rendimiento. En términos agronómicos prácticos: una finca que aumenta su dosis de fertilizante en 50 kg/ha puede esperar *1.3 ton/ha adicionales* de fruto — equivalente a aproximadamente 260 kg de aceite crudo de palma (con una extracción del 20%). El estadístico $t = 7.77$ y $p = 1.31 \times 10^{-12}$ confirman que es uno de los predictores más robustos del modelo.
 
-**precipitacion_mm (0.00185 ton/ha por mm):** Controlando por fertilizante y variedad, cada milímetro adicional de precipitación anual se asocia con 0.00185 ton/ha más de rendimiento. En términos de temporadas de lluvia: un año con 200 mm adicionales respecto al promedio histórico rendiría aproximadamente **0.37 ton/ha adicionales** para la finca. Este efecto, aunque pequeño por mm, acumula importancia a escala de las variaciones interanuales del Cesar. El estadístico $t = 5.93$ y $p = 1.18 \times 10^{-8}$ confirman significancia alta.
+**precipitacion_mm (-0.00152 ton/ha por mm):** Controlando por fertilizante y variedad, cada milímetro adicional de precipitación anual se asocia con 0.0015 ton/ha *menos* de rendimiento; 200 mm adicionales equivaldrían a unas 0.30 ton/ha menos. Sin embargo, el efecto **no es estadísticamente significativo** al 5% ($t = -1.91$, $p = 0.058$): el intervalo de confianza del coeficiente incluye el cero, así que los datos no permiten afirmar que la lluvia aumente ni disminuya el rendimiento, una vez controlados fertilizante y variedad. Esto es coherente con la correlación casi nula ($r = 0.041$) que encontramos en la Sección 1. El código de significancia `.` señala precisamente un resultado marginal ($0.05 < p < 0.1$).
 
-**variedadPisifera (-0.821 ton/ha):** A igualdad de fertilizante y precipitación, una finca de variedad Pisífera produce en promedio 0.821 ton/ha **menos** que una de variedad Dura (la referencia). En la práctica, la Pisífera raramente se cultiva como variedad pura debido a su infertilidad masculina — se usa principalmente en programas de cruce con la Dura para producir la Ténera. El estadístico $t = -4.48$ confirma significancia estadística ($p = 1.54 \times 10^{-5}$).
+**variedadHibrido OxG (6.429 ton/ha):** A igualdad de fertilizante y precipitación, una finca con el híbrido OxG (Oleifera × Guineensis) produce en promedio *6.43 ton/ha más* que una de variedad Dura (la referencia). El híbrido OxG, desarrollado para resistir la Pudrición del Cogollo, resulta ser el material más productivo en estos datos. El estadístico $t = 7.29$ y $p = 1.88 \times 10^{-11}$ confirman que la diferencia es altamente significativa. Hay que interpretarlo con cautela: solo 14 de las 150 fincas tienen este híbrido.
 
-**variedadTenera (1.803 ton/ha):** A igualdad de fertilizante y precipitación, una finca de variedad Ténera produce en promedio **1.803 ton/ha más** que una de variedad Dura. Este es el "bonus genético" de la Ténera: el cruce entre Dura y Pisífera produce un híbrido con mayor contenido de aceite y mejor rendimiento — razón por la que la Ténera ha desplazado progresivamente a la Dura en las plantaciones del Caribe colombiano. El estadístico $t = 10.28$ y $p < 2 \times 10^{-16}$ confirman que esta diferencia es real y altamente significativa.
+**variedadTenera (3.878 ton/ha):** A igualdad de fertilizante y precipitación, una finca de variedad Ténera produce en promedio *3.88 ton/ha más* que una de variedad Dura. Este es el "bonus genético" de la Ténera: el cruce entre Dura y Pisífera produce una palma con mayor contenido de aceite y mejor rendimiento, razón por la que la Ténera ha desplazado progresivamente a la Dura en las plantaciones del Caribe colombiano (118 de las 150 fincas la cultivan). El estadístico $t = 6.33$ y $p = 2.84 \times 10^{-9}$ confirman que esta diferencia es real y altamente significativa.
 
-**$R^2_{adj} = 0.8697$:** El modelo explica el 87% de la variabilidad en rendimiento usando solo tres predictores (fertilizante, precipitación y variedad). El 13% restante corresponde a factores no medidos: calidad del suelo, prácticas de manejo post-cosecha, plagues, estado fitosanitario, año de la plantación, entre otros.
+**$R^2_{adj} = 0.575$:** El modelo explica el 57.5% de la variabilidad en rendimiento usando solo tres predictores (fertilizante, precipitación y variedad). El 42.5% restante corresponde a factores no medidos: calidad del suelo, edad de la plantación, prácticas de manejo, plagas, estado fitosanitario, entre otros. En datos agronómicos de campo, un $R^2$ de esta magnitud es habitual y útil.
 
-**F-statistic = 237.8 ($p < 2.2 \times 10^{-16}$):** El modelo en su conjunto es altamente significativo — los predictores explican colectivamente mucho más variabilidad que el azar.
+**Residual standard error = 2.23 ton/ha:** Las predicciones del modelo se equivocan típicamente en ±2.2 ton/ha, una dispersión considerable frente a un rendimiento medio de 18 ton/ha.
+
+**F-statistic = 51.4 ($p < 2.2 \times 10^{-16}$):** El modelo en su conjunto es altamente significativo — los predictores explican colectivamente mucho más variabilidad que el azar.
 
 ```r
 # Comparación de R² simple vs. ajustado
@@ -839,11 +884,11 @@ cat("R² ajustado: ", round(summary(modelo_multi)$adj.r.squared, 4), "\n")
 
 **Resultado:**
 ```
-R² simple:    0.8734
-R² ajustado:  0.8697
+R² simple:    0.5864 
+R² ajustado:  0.575 
 ```
 
-La diferencia entre ambos es pequeña (0.0037), lo que indica que los cuatro predictores incluidos son genuinamente informativos y no hay "inflado artificial" del $R^2$.
+La diferencia entre ambos es pequeña (0.0114), lo que indica que no hay un "inflado artificial" importante del $R^2$ por el número de predictores incluidos.
 
 ```r
 # Diagnóstico de multicolinealidad con VIF
@@ -856,17 +901,17 @@ vif(modelo_multi)
 **Resultado:**
 ```
                        GVIF Df GVIF^(1/(2*Df))
-fertilizante_kg    1.236842  1        1.112134
-precipitacion_mm   1.204531  1        1.097511
-variedad           1.089234  2        1.021624
+fertilizante_kg  1.257464  1        1.121367
+precipitacion_mm 1.036489  1        1.018081
+variedad         1.258884  2        1.059245
 ```
 
-Todos los VIF son cercanos a 1, muy por debajo del umbral de alerta de 5. La correlación moderada entre fertilizante y precipitación ($r = 0.41$) que observamos en la matriz de correlaciones no llega a comprometer la precisión de los estimadores. Los coeficientes del modelo son confiables.
+Todos los VIF son cercanos a 1, muy por debajo del umbral de alerta de 5. La correlación débil entre fertilizante y precipitación ($r = 0.157$) que observamos en la matriz de correlaciones no compromete la precisión de los estimadores. Cuando un predictor categórico tiene más de dos niveles, R reporta el GVIF; para compararlo con los umbrales usuales se usa la columna `GVIF^(1/(2*Df))`.
 
 ```r
 # Predicción para la finca de Codazzi con variedad Ténera
 nueva_finca <- data.frame(
-  fertilizante_kg  = 185,
+  fertilizante_kg  = 300,
   precipitacion_mm = 1950,
   variedad         = factor("Tenera", levels = levels(palma$variedad))
 )
@@ -883,11 +928,11 @@ print(round(pred_nueva_finca, 2))
 **Resultado:**
 ```
 Rendimiento predicho para la nueva finca de Codazzi:
-     fit   lwr   upr
-1  23.87  22.33  25.41
+    fit   lwr   upr
+1 16.76 12.28 21.24
 ```
 
-La nueva finca de Codazzi puede esperar un rendimiento de **23.87 ton/ha**, con un intervalo de predicción del 95% entre 22.33 y 25.41 ton/ha. Fedepalma puede usar este rango para planificar la logística de recolección y transporte hacia las plantas extractoras de aceite.
+La nueva finca de Codazzi puede esperar un rendimiento de *16.76 ton/ha*, con un intervalo de predicción del 95% entre 12.28 y 21.24 ton/ha. El intervalo es amplio (casi ±4.5 ton/ha) porque refleja el error residual del modelo ($\hat\sigma = 2.23$). Observe además que elegimos 300 kg/ha, una dosis dentro del rango observado (199 a 498 kg/ha): predecir con valores fuera de ese rango sería una *extrapolación*, y el modelo no garantiza que la relación lineal se mantenga allí. Fedepalma puede usar este rango para planificar la logística de recolección y transporte hacia las plantas extractoras de aceite.
 
 ```r
 # Diagnóstico completo del modelo múltiple
@@ -905,21 +950,21 @@ shapiro.test(residuals(modelo_multi))
 	studentized Breusch-Pagan test
 
 data:  modelo_multi
-BP = 3.1241, df = 4, p-value = 0.5372
+BP = 1.5278, df = 4, p-value = 0.8217
 
 	Shapiro-Wilk normality test
 
 data:  residuals(modelo_multi)
-W = 0.99012, p-value = 0.3841
+W = 0.9795, p-value = 0.02438
 ```
 
-Ambos p-values superan 0.05: no rechazamos ni la homocedasticidad ni la normalidad de residuos. Los supuestos MCO se cumplen para el modelo palmero.
+La prueba de Breusch-Pagan ($p = 0.822 > 0.05$) no rechaza la homocedasticidad: la varianza de los residuos es constante. En cambio, Shapiro-Wilk ($p = 0.024 < 0.05$) rechaza la normalidad de los residuos. El resumen de residuos ya lo anticipaba: el máximo (6.29) es mayor en valor absoluto que el mínimo (-4.62), señal de una ligera asimetría a la derecha. Con $n = 150$, el Teorema Central del Límite hace que las pruebas $t$ y $F$ sigan siendo aproximadamente válidas, pero conviene revisar el gráfico Q-Q y, si se quiere corregir, explorar una transformación de la respuesta (véase el Ejercicio 2, con $\ln(Y)$).
 
 ---
 
 ## Sección 5 — Selección de variables: la navaja de Occam en acción
 
-**Pregunta de investigación:** El equipo técnico de Fedepalma propone agregar el municipio como predictor adicional, argumentando que las diferencias microclimáticas entre Aguachica, Codazzi, La Jagua de Ibirico, Pailitas y Valledupar pueden influir en el rendimiento más allá de lo que capturan fertilizante y precipitación. ¿Mejora realmente el modelo al incluir el municipio?
+**Pregunta de investigación:** El equipo técnico de Fedepalma propone agregar el municipio como predictor adicional, argumentando que las diferencias microclimáticas entre los 12 municipios del dataset (Agustín Codazzi, San Martín, San Alberto, Chiriguaná, Becerril, La Jagua de Ibirico, Pailitas, Valledupar, entre otros) pueden influir en el rendimiento más allá de lo que capturan fertilizante y precipitación. ¿Mejora realmente el modelo al incluir el municipio?
 
 Esta pregunta encapsula la esencia de la selección de variables: ¿cuándo vale la pena añadir complejidad al modelo?
 
@@ -964,44 +1009,55 @@ summary(modelo_step)
 
 **Resultado:**
 ```
-Start:  AIC=334.21
-toneladas_ha ~ fertilizante_kg + precipitacion_mm + variedad + municipio
+Start:  AIC=257.78
+toneladas_ha ~ fertilizante_kg + precipitacion_mm + variedad + 
+    municipio
 
                    Df Sum of Sq    RSS    AIC
-<none>                          83.21  334.21
-- municipio         4     8.421  91.63  336.42
-- precipitacion_mm  1    21.543 104.75  358.92
-- variedad          2    65.212 148.42  398.74
-- fertilizante_kg   1   137.821 221.03  451.23
+- municipio        11    45.186 720.93 245.49
+- precipitacion_mm  1     0.387 676.13 255.86
+<none>                          675.74 257.78
+- variedad          2   281.659 957.40 306.04
+- fertilizante_kg   1   283.226 958.97 308.28
 
-Step:  AIC=334.21
-Formula: toneladas_ha ~ fertilizante_kg + precipitacion_mm + variedad + municipio
+Step:  AIC=245.49
+toneladas_ha ~ fertilizante_kg + precipitacion_mm + variedad
+
+                   Df Sum of Sq     RSS    AIC
+<none>                           720.93 245.49
+- precipitacion_mm  1    18.179  739.11 247.22
++ municipio        11    45.186  675.74 257.78
+- variedad          2   281.544 1002.47 290.94
+- fertilizante_kg   1   300.194 1021.12 295.70
 
 Call:
-lm(formula = toneladas_ha ~ fertilizante_kg + precipitacion_mm +
-   variedad + municipio, data = palma)
+lm(formula = toneladas_ha ~ fertilizante_kg + precipitacion_mm + 
+    variedad, data = palma)
 
 Residuals:
-    Min      1Q  Median      3Q     Max
--1.7821 -0.4832  0.0121  0.4912  1.8934
+    Min      1Q  Median      3Q     Max 
+-4.6168 -1.4058 -0.2285  1.3172  6.2899 
 
 Coefficients:
-                       Estimate  Std. Error  t value  Pr(>|t|)
-(Intercept)            1.543210    0.398100    3.877  0.000161 ***
-fertilizante_kg        0.031200    0.002090   14.930  < 2e-16  ***
-precipitacion_mm       0.001790    0.000301    5.946  1.05e-08 ***
-variedadTenera         1.821000    0.170100   10.706  < 2e-16  ***
-municipioValledupar    0.432000    0.143200    3.018  0.003014 **
-municipioCodazzi       0.219000    0.151000    1.450  0.149231
+                      Estimate Std. Error t value Pr(>|t|)    
+(Intercept)          8.0121433  1.4983037   5.347 3.40e-07 ***
+fertilizante_kg      0.0260980  0.0033587   7.770 1.31e-12 ***
+precipitacion_mm    -0.0015179  0.0007938  -1.912   0.0578 .  
+variedadHibrido OxG  6.4292773  0.8823624   7.286 1.88e-11 ***
+variedadTenera       3.8778644  0.6123465   6.333 2.84e-09 ***
 ---
-Residual standard error: 0.7541 on 144 degrees of freedom
-Multiple R-squared:  0.8823,    Adjusted R-squared:  0.8779
-F-statistic: 197.3 on 5 and 144 DF,  p-value: < 2.2e-16
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 2.23 on 145 degrees of freedom
+Multiple R-squared:  0.5864,	Adjusted R-squared:  0.575 
+F-statistic:  51.4 on 4 and 145 DF,  p-value: < 2.2e-16
 ```
 
-El algoritmo stepwise **retiene el municipio** en el modelo, pues su inclusión reduce el AIC de 341.8 a 334.21 — una mejora de 7.6 unidades. Por convención, diferencias de AIC mayores a 2 se consideran significativas; una diferencia de 7.6 es sustancial.
+**Cómo leer la salida de `step()`:** cada tabla muestra el AIC que tendría el modelo si se elimina (`-`) o se agrega (`+`) cada variable; `<none>` es el modelo actual. En el primer paso, eliminar `municipio` baja el AIC de 257.78 a 245.49, así que el algoritmo lo elimina. En el segundo paso ninguna modificación mejora el AIC de 245.49 (incluso volver a agregar `municipio` lo sube a 257.78), y el procedimiento se detiene.
 
-Interpretación del nuevo coeficiente: `municipioValledupar (0.432)` indica que las fincas de Valledupar producen en promedio 0.432 ton/ha más que las fincas del municipio de referencia (Aguachica), después de controlar por fertilizante, precipitación y variedad. Esto puede reflejar diferencias edáficas (suelos más fértiles o con mejor capacidad hídrica) o de infraestructura (mayor acceso a asistencia técnica) en la capital cesarense.
+El algoritmo stepwise *descarta el municipio*: su inclusión aumenta el AIC en 12.3 unidades. Por convención, diferencias de AIC mayores a 2 se consideran relevantes; una diferencia de 12.3 es sustancial. Agregar el municipio reduce la suma de cuadrados residual solo de 720.93 a 675.74 (45.2 unidades) a cambio de **11 parámetros adicionales** (una dummy por cada municipio distinto del de referencia), y esa pequeña mejora no compensa la complejidad.
+
+La respuesta a la pregunta de Fedepalma es entonces negativa: una vez controlados fertilizante, precipitación y variedad, el municipio no aporta información adicional relevante. Curiosamente, `step()` conserva `precipitacion_mm` aunque su $p = 0.058$ no alcance el 5%: eliminarla subiría el AIC de 245.49 a 247.22. El AIC y las pruebas $t$ son criterios distintos y no siempre coinciden en casos marginales.
 
 ```r
 # Selección forward desde el modelo nulo (complementaria)
@@ -1024,7 +1080,7 @@ comparacion <- data.frame(
                 "Multi (ferti + precip + variedad)",
                 "Completo (+ municipio)",
                 "Stepwise seleccionado"),
-  Param     = c(2, 6, 10, 7),
+  Param     = c(2, 6, 17, 6),   # coeficientes + la varianza del error
   AIC       = round(AIC(modelo_nulo, modelo_multi,
                         modelo_completo, modelo_step)$AIC, 1),
   BIC       = round(BIC(modelo_nulo, modelo_multi,
@@ -1040,13 +1096,15 @@ print(comparacion)
 **Resultado:**
 ```
                              Modelo Param   AIC   BIC R2_adj
-1            Nulo (solo intercepto)     2 612.3 618.5 0.0000
-2   Multi (ferti + precip + variedad)  6 341.8 358.2 0.8697
-3           Completo (+ municipio)    10 334.9 361.5 0.8779
-4            Stepwise seleccionado     7 334.2 353.7 0.8779
+1            Nulo (solo intercepto)     2 797.6 803.6 0.0000
+2 Multi (ferti + precip + variedad)     6 673.2 691.2 0.5750
+3            Completo (+ municipio)    17 685.5 736.6 0.5689
+4             Stepwise seleccionado     6 673.2 691.2 0.5750
 ```
 
-El modelo stepwise logra el mismo $R^2_{adj}$ que el completo (0.8779) pero con menos parámetros (7 vs. 10) y menor AIC (334.2 vs. 334.9) y BIC (353.7 vs. 361.5). Es la solución más parsimoniosa.
+El modelo stepwise coincide exactamente con `modelo_multi`: ambos tienen 6 parámetros, AIC = 673.2, BIC = 691.2 y $R^2_{adj} = 0.575$. El modelo completo, con 17 parámetros, tiene peor AIC (685.5), peor BIC (736.6) y hasta un $R^2_{adj}$ *menor* (0.5689): las 11 dummies de municipio penalizan más de lo que aportan. Es el principio de parsimonia en acción.
+
+> **Nota:** los valores de AIC de esta tabla (calculados con `AIC()`) son distintos de los que imprime `step()` (por ejemplo, 673.2 frente a 245.49). `step()` usa `extractAIC()`, que omite una constante que depende solo de $n$. Las *diferencias* entre modelos son las mismas con ambas funciones; lo que no se debe hacer es mezclar valores de una y otra.
 
 ### 5.4 Advertencia: las limitaciones del stepwise
 
@@ -1066,13 +1124,13 @@ La selección automática de variables es útil como herramienta exploratoria, p
 
 ## Sección 6 — Regresión logística: predecir si una operación será eficiente
 
-Hasta ahora hemos predicho **valores continuos**: temperatura en °C, toneladas por hectárea. Pero hay preguntas igualmente importantes donde la respuesta no es un número continuo sino una decisión binaria.
+Hasta ahora hemos predicho *valores continuos*: temperatura en °C, toneladas por hectárea. Pero hay preguntas igualmente importantes donde la respuesta no es un número continuo sino una decisión binaria.
 
-**Pregunta de investigación:** La Sociedad Portuaria de Barranquilla quiere anticipar, antes de iniciar cada operación logística, si alcanzará eficiencia superior al 80% (operación exitosa) o no. No les interesa predecir el porcentaje exacto — solo necesitan saber: ¿arriba o abajo del umbral? Esta pregunta binaria (sí/no, 1/0) requiere un modelo diferente.
+**Pregunta de investigación:** La Sociedad Portuaria de Barranquilla quiere anticipar, antes de iniciar cada operación logística, si alcanzará una eficiencia de al menos el 75% (operación exitosa) o no. No les interesa predecir el porcentaje exacto — solo necesitan saber: ¿arriba o abajo del umbral? Esta pregunta binaria (sí/no, 1/0) requiere un modelo diferente.
 
 ### 6.1 ¿Por qué no sirve la regresión lineal para respuestas binarias?
 
-Supón que ajustamos un modelo lineal donde $Y = 1$ si eficiencia > 80% y $Y = 0$ si no. El modelo predice valores del tipo $\hat{Y} = \hat{\beta}_0 + \hat{\beta}_1 X$. El problema: esta ecuación puede generar valores negativos o mayores que 1, que no tienen interpretación como probabilidad. Además, la varianza de una variable binaria Bernoulli no es constante — viola el supuesto de homocedasticidad de forma estructural.
+Supón que ajustamos un modelo lineal donde $Y = 1$ si la eficiencia es de al menos 75% y $Y = 0$ si no. El modelo predice valores del tipo $\hat{Y} = \hat{\beta}_0 + \hat{\beta}_1 X$. El problema: esta ecuación puede generar valores negativos o mayores que 1, que no tienen interpretación como probabilidad. Además, la varianza de una variable binaria Bernoulli no es constante — viola el supuesto de homocedasticidad de forma estructural.
 
 Necesitamos un modelo que genere predicciones siempre dentro del intervalo $[0, 1]$ y que respete la naturaleza discreta de la variable respuesta.
 
@@ -1102,13 +1160,17 @@ El OR responde: si $X_j$ aumenta en 1 unidad, ¿cuánto se multiplican los odds 
 - $OR < 1$: los odds disminuyen — la variable se asocia con menor probabilidad de éxito
 - $OR = 1$: la variable no tiene efecto sobre los odds
 
-**Ejemplo concreto para el Puerto de Barranquilla:** Un OR de 1.03 para `num_contenedores` significa que por cada contenedor adicional en una operación, los odds de lograr eficiencia superior al 80% se multiplican por 1.03 — aumentan un 3%. Si una operación pasa de manejar 80 a 130 contenedores (+50), sus odds se multiplican por $1.03^{50} \approx 4.4$, más que cuadruplicándose, reflejando las economías de escala en las terminales del río Magdalena.
+**Ejemplo ilustrativo:** si un modelo estimara un OR de 1.03 para `num_contenedores`, significaría que por cada contenedor adicional en una operación, los odds de lograr eficiencia alta se multiplican por 1.03 — aumentan un 3%. Si una operación pasara de manejar 80 a 130 contenedores (+50), sus odds se multiplicarían por $1.03^{50} \approx 4.4$. Los efectos multiplicativos se acumulan rápidamente. En la sección 6.6 veremos cuál es el OR que realmente se obtiene con los datos del puerto.
 
 ### 6.4 Código completo: modelo logístico para el Puerto de Barranquilla
 
+Antes de ajustar el modelo debemos fijar el umbral que define una operación "eficiente". Usaremos el 75%, un valor cercano a la mediana de la eficiencia observada (74.45%), de modo que las dos clases quedan prácticamente balanceadas.
+
+> **¿Por qué no el 80%?** Con un umbral del 80% solo 27 de las 100 operaciones serían "eficientes", y ninguna operación de Carga General ni de Carga Refrigerada lo alcanza. Cuando una categoría de un predictor tiene únicamente ceros (o únicamente unos), se produce **separación**: el coeficiente de esa categoría tiende a infinito, R muestra el aviso *"fitted probabilities numerically 0 or 1 occurred"* y los errores estándar se vuelven enormes. Elegir un umbral razonable y revisar las tablas de frecuencia antes de modelar evita este problema.
+
 ```r
-# Creamos la variable binaria: 1 = eficiencia alta (>80%), 0 = baja
-logistica$eficiencia_alta <- as.integer(logistica$eficiencia_porcentaje > 80)
+# Creamos la variable binaria: 1 = eficiencia alta (>= 75%), 0 = baja
+logistica$eficiencia_alta <- as.integer(logistica$eficiencia_porcentaje >= 75)
 
 # ¿Cuántas operaciones son de alta eficiencia?
 table(logistica$eficiencia_alta)
@@ -1118,14 +1180,14 @@ prop.table(table(logistica$eficiencia_alta))
 **Resultado:**
 ```
 
- 0  1
-58 42
+ 0  1 
+51 49 
 
-        0         1
-0.5800000 0.4200000
+   0    1 
+0.51 0.49 
 ```
 
-El 42% de las operaciones del Puerto de Barranquilla registradas superan el umbral del 80% de eficiencia. El modelo logístico nos ayudará a identificar qué condiciones operativas predicen el éxito.
+El 49% de las operaciones del Puerto de Barranquilla registradas alcanzan al menos el 75% de eficiencia. El modelo logístico nos ayudará a identificar qué condiciones operativas predicen el éxito.
 
 ```r
 # Modelo logístico simple: eficiencia ~ num_contenedores
@@ -1140,27 +1202,21 @@ summary(modelo_logit)
 **Resultado:**
 ```
 Call:
-glm(formula = eficiencia_alta ~ num_contenedores,
-    family = binomial(link = "logit"), data = logistica)
-
-Deviance Residuals:
-    Min       1Q   Median       3Q      Max
--2.1843  -0.8234   0.4312   0.8102   1.9234
+glm(formula = eficiencia_alta ~ num_contenedores, family = binomial(link = "logit"), 
+    data = logistica)
 
 Coefficients:
-                  Estimate  Std. Error  z value  Pr(>|z|)
-(Intercept)      -1.843200    0.423100   -4.356  1.33e-05 ***
-num_contenedores  0.029800    0.005410    5.509  3.61e-08 ***
----
-Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+                  Estimate Std. Error z value Pr(>|z|)
+(Intercept)      -0.154183   0.369333  -0.417    0.676
+num_contenedores  0.002145   0.005829   0.368    0.713
 
 (Dispersion parameter for binomial family taken to be 1)
 
-    Null deviance: 135.42  on 99  degrees of freedom
-Residual deviance:  98.76  on 98  degrees of freedom
-AIC: 102.76
+    Null deviance: 138.59  on 99  degrees of freedom
+Residual deviance: 138.45  on 98  degrees of freedom
+AIC: 142.45
 
-Number of Fisher Scoring iterations: 4
+Number of Fisher Scoring iterations: 3
 ```
 
 #### La curva sigmoide: por qué no usamos regresión lineal para Y binaria
@@ -1187,99 +1243,47 @@ abline(v = 0, lty = 2, col = "gray")
 
 #### Interpretación de coeficientes: odds ratio
 
-En regresión logística, los coeficientes **no** se interpretan directamente como cambios en probabilidad. Se interpretan como cambios en el *log-odds* (logaritmo de la razón de probabilidades):
+En regresión logística, los coeficientes *no* se interpretan directamente como cambios en probabilidad. Se interpretan como cambios en el *log-odds* (logaritmo de la razón de probabilidades):
 
 $$\text{log-odds} = \ln\left(\frac{P(Y=1)}{P(Y=0)}\right) = \beta_0 + \beta_1 X$$
 
-El **odds ratio** es $e^{\beta_1}$: el factor por el que se multiplican las probabilidades de éxito al aumentar X en 1 unidad.
-
-```r
-# Ajustar modelo logístico con dataset logístico
-# Variable respuesta: entrega_tiempo (1=a tiempo, 0=tardía)
-# Variable predictora: eficiencia_operativa
-logistica <- read_csv("data/logistica_puerto_baq.csv")
-
-# Crear variable binaria si no existe
-logistica <- logistica |>
-  mutate(a_tiempo = ifelse(eficiencia_operativa >= 75, 1, 0))
-
-modelo_log <- glm(a_tiempo ~ eficiencia_operativa,
-                  data   = logistica,
-                  family = binomial(link = "logit"))
-summary(modelo_log)
-```
-
-**Resultado:**
-```
-Call:
-glm(formula = a_tiempo ~ eficiencia_operativa, family = binomial(link = "logit"),
-    data = logistica)
-
-Coefficients:
-                     Estimate Std. Error z value Pr(>|z|)
-(Intercept)          -8.4231     1.8432  -4.571  < 0.001 ***
-eficiencia_operativa  0.1124     0.0243   4.625  < 0.001 ***
-
-(Dispersion parameter for binomial family taken to be 1)
-
-    Null deviance: 131.28  on 99  degrees of freedom
-Residual deviance:  98.14  on 98  degrees of freedom
-AIC: 102.14
-```
-
-```r
-# Odds ratios (exponencial de coeficientes)
-exp(coef(modelo_log))
-exp(confint(modelo_log))
-```
-
-**Resultado:**
-```
-         (Intercept) eficiencia_operativa
-        0.000219              1.1190
-
-                          2.5 %    97.5 %
-(Intercept)          0.0000047  0.00825
-eficiencia_operativa 1.0741     1.1694
-```
-
-**Interpretación del odds ratio = 1.119:** Por cada punto porcentual adicional en eficiencia operativa, las *probabilidades* de que el envío llegue a tiempo se multiplican por 1.119 — es decir, aumentan un 11.9%.
+El **odds ratio** es $e^{\beta_1}$: el factor por el que se multiplican los odds de éxito al aumentar X en 1 unidad.
 
 #### Probabilidades predichas
 
 ```r
 # Calcular probabilidades predichas para valores específicos
-nuevos_datos <- data.frame(eficiencia_operativa = c(60, 70, 75, 80, 90))
-predicciones <- predict(modelo_log, newdata = nuevos_datos, type = "response")
+nuevos_datos <- data.frame(num_contenedores = c(10, 50, 100, 140))
+predicciones <- predict(modelo_logit, newdata = nuevos_datos, type = "response")
 
-data.frame(eficiencia = nuevos_datos$eficiencia_operativa,
-           prob_a_tiempo = round(predicciones, 3))
+data.frame(contenedores    = nuevos_datos$num_contenedores,
+           prob_eficiencia = round(predicciones, 3))
 ```
 
 **Resultado:**
 ```
-  eficiencia prob_a_tiempo
-1         60         0.182
-2         70         0.451
-3         75         0.602
-4         80         0.742
-5         90         0.924
+  contenedores prob_eficiencia
+1           10           0.467
+2           50           0.488
+3          100           0.515
+4          140           0.536
 ```
 
-Con 75% de eficiencia operativa, la probabilidad de entrega a tiempo es del 60.2%. Con 90%, asciende al 92.4%.
+Las probabilidades predichas apenas cambian: pasar de 10 a 140 contenedores solo eleva la probabilidad de eficiencia alta de 46.7% a 53.6%. Todas quedan muy cerca del 49% global, otra señal de que el número de contenedores casi no informa sobre la eficiencia.
 
 #### Evaluación del modelo: matriz de confusión
 
-A diferencia de la regresión lineal, en la logística evaluamos la capacidad de **clasificar correctamente**:
+A diferencia de la regresión lineal, en la logística evaluamos la capacidad de *clasificar correctamente*:
 
 ```r
 # Clasificar usando umbral de probabilidad = 0.5
-prob_pred <- predict(modelo_log, type = "response")
-clase_pred <- ifelse(prob_pred >= 0.5, 1, 0)
+prob_pred  <- predict(modelo_logit, type = "response")
+clase_pred <- factor(ifelse(prob_pred >= 0.5, 1, 0), levels = c(0, 1))
 
-# Matriz de confusión
+# Matriz de confusión (factor con niveles 0 y 1 para que siempre sea 2x2)
 tabla_confusion <- table(Predicho = clase_pred,
-                         Real     = logistica$a_tiempo)
+                         Real     = factor(logistica$eficiencia_alta,
+                                           levels = c(0, 1)))
 tabla_confusion
 ```
 
@@ -1287,8 +1291,8 @@ tabla_confusion
 ```
         Real
 Predicho  0  1
-       0 28  9
-       1 12 51
+       0 41 31
+       1 10 18
 ```
 
 ```r
@@ -1296,9 +1300,9 @@ Predicho  0  1
 TN <- tabla_confusion[1, 1]; FP <- tabla_confusion[2, 1]
 FN <- tabla_confusion[1, 2]; TP <- tabla_confusion[2, 2]
 
-exactitud    <- (TP + TN) / sum(tabla_confusion)
-sensibilidad <- TP / (TP + FN)     # Recall: ¿qué % de envíos a tiempo detecta?
-especificidad <- TN / (TN + FP)    # ¿Qué % de tardíos detecta?
+exactitud     <- (TP + TN) / sum(tabla_confusion)
+sensibilidad  <- TP / (TP + FN)    # Recall: ¿qué % de operaciones eficientes detecta?
+especificidad <- TN / (TN + FP)    # ¿Qué % de operaciones deficientes detecta?
 
 cat("Exactitud:    ", round(exactitud, 3), "\n")
 cat("Sensibilidad: ", round(sensibilidad, 3), "\n")
@@ -1307,12 +1311,12 @@ cat("Especificidad:", round(especificidad, 3), "\n")
 
 **Resultado:**
 ```
-Exactitud:     0.790
-Sensibilidad:  0.850
-Especificidad: 0.700
+Exactitud:     0.59 
+Sensibilidad:  0.367 
+Especificidad: 0.804 
 ```
 
-El modelo clasifica correctamente el 79% de los casos. Detecta el 85% de los envíos que llegan a tiempo (sensibilidad) y el 70% de los que llegan tarde (especificidad).
+El modelo clasifica correctamente el 59% de los casos, apenas mejor que el 51% que se lograría prediciendo siempre la clase mayoritaria. Detecta solo el 36.7% de las operaciones eficientes (sensibilidad) y el 80.4% de las deficientes (especificidad). Con un único predictor sin poder explicativo, el modelo no es útil para clasificar.
 
 | Métrica | Fórmula | Cuándo priorizarla |
 |---------|---------|-------------------|
@@ -1323,15 +1327,15 @@ El modelo clasifica correctamente el 79% de los casos. Detecta el 85% de los env
 
 ### 6.5 Interpretación línea por línea del output logístico
 
-**Deviance Residuals:** En regresión logística, los "residuos de devianza" reemplazan a los residuos ordinarios. La distribución simétrica y la mediana cerca de cero sugieren un buen ajuste.
+**Intercepto (-0.154):** Cuando el número de contenedores es 0, el log-odds de eficiencia alta es -0.154. En términos de probabilidad: $p = 1/(1+e^{0.154}) = 1/(1+1.167) = 0.462$, es decir, un 46.2%. No es significativamente distinto de cero ($p = 0.676$), lo que equivale a una probabilidad cercana al 50%.
 
-**Intercepto (-1.843):** Cuando el número de contenedores es 0, el log-odds de eficiencia alta es -1.843. En términos de probabilidad: $p = 1/(1+e^{1.843}) = 1/(1+6.32) = 0.137$ — solo un 13.7% de probabilidad cuando no hay contenedores. Este es el punto de partida del modelo antes de considerar la actividad operativa.
+**num_contenedores (0.00215):** Por cada contenedor adicional en la operación, el log-odds de eficiencia alta aumenta en apenas 0.00215 unidades. En escala de odds ratio: $OR = e^{0.00215} = 1.002$, un aumento de solo 0.2% en los odds por contenedor. El estadístico $z = 0.37$ con $p = 0.713$ indica que **el efecto no es estadísticamente significativo**: en estos datos, el tamaño de la operación no predice si será eficiente.
 
-**num_contenedores (0.0298):** Por cada contenedor adicional en la operación, el log-odds de eficiencia alta aumenta en 0.0298 unidades. En escala de odds ratio: $OR = e^{0.0298} = 1.030$. Por cada contenedor adicional, los odds de eficiencia alta aumentan un 3%. El estadístico $z = 5.51$ y $p = 3.61 \times 10^{-8}$ confirman alta significancia.
+**Null deviance (138.59) vs. Residual deviance (138.45):** La devianza nula es la devianza del modelo con solo el intercepto (sin predictores). La devianza residual es la del modelo ajustado. La reducción es mínima (0.14 unidades, apenas un 0.1%), lo que confirma que `num_contenedores` no aporta poder explicativo. Esta reducción es análoga a la reducción de la $SCR$ en regresión lineal.
 
-**Null deviance (135.42) vs. Residual deviance (98.76):** La devianza nula es la devianza del modelo con solo el intercepto (sin predictores). La devianza residual es la del modelo ajustado. La reducción de 135.42 a 98.76 (un 27% de mejora) indica que `num_contenedores` aporta poder explicativo real. Esta reducción es análoga al $SCR$ en regresión lineal.
+**AIC = 142.45:** Servirá para comparar modelos logísticos alternativos — el modelo con menor AIC es preferido.
 
-**AIC = 102.76:** Servirá para comparar modelos logísticos alternativos — el modelo con menor AIC es preferido.
+Este resultado "negativo" es una lección valiosa: **un modelo bien ajustado técnicamente puede no tener ningún poder predictivo**. Antes de buscar predictores más complejos, conviene explorar qué variables realmente se asocian con la respuesta, como haremos en la sección 6.7.
 
 ### 6.6 Odds ratios con intervalos de confianza
 
@@ -1351,26 +1355,54 @@ print(round(IC_OR, 4))
 **Resultado:**
 ```
 Odds Ratios:
-     (Intercept) num_contenedores
-          0.1583           1.0302
+     (Intercept) num_contenedores 
+          0.8571           1.0021 
 
 IC 95% para Odds Ratios:
-                    2.5 %   97.5 %
-(Intercept)        0.0689   0.3421
-num_contenedores   1.0196   1.0414
+                  2.5 % 97.5 %
+(Intercept)      0.4124 1.7688
+num_contenedores 0.9907 1.0138
 ```
 
-El OR de `num_contenedores` = 1.030 con IC del 95% de [1.020, 1.041] confirma:
-- El efecto es positivo: más contenedores se asocia con mayor probabilidad de eficiencia alta.
-- El IC no incluye 1.0 (el valor nulo), por lo que el efecto es estadísticamente significativo.
-- Cuantitativamente: cada contenedor adicional multiplica los odds de eficiencia alta por 1.030.
+El OR de `num_contenedores` = 1.002 con IC del 95% de [0.991, 1.014] confirma:
+
+- El IC **incluye 1.0** (el valor nulo), por lo que el efecto no es estadísticamente significativo.
+- Los datos son compatibles tanto con un pequeño efecto negativo (cada contenedor multiplicaría los odds por 0.991) como con uno pequeño positivo (por 1.014).
+- Conclusión práctica: el volumen de la operación, por sí solo, no sirve para anticipar si será eficiente.
 
 ### 6.7 Modelo logístico múltiple
 
+Si el número de contenedores no explica la eficiencia, ¿qué la explica? Una tabla de frecuencias por tipo de carga da la pista:
+
 ```r
+table(logistica$tipo_carga, logistica$eficiencia_alta)
+```
+
+**Resultado:**
+```
+                   
+                     0  1
+  Carga General     13  2
+  Carga Refrigerada  8  0
+  Contenedor        16 26
+  Granel Liquido     2  9
+  Granel Solido     12 12
+```
+
+Las operaciones de Carga General y Carga Refrigerada casi nunca alcanzan el 75% (2 de 23), mientras que Contenedor y los graneles lo logran en alrededor del 60% de los casos. Como Carga Refrigerada no tiene ningún "1", usarla como categoría aparte volvería a causar separación; por eso agrupamos los cinco tipos en tres categorías con sentido operativo.
+
+Tampoco incluimos `tiempo_carga_horas`: su correlación con `num_contenedores` es $r = 0.981$ (el tiempo de carga es prácticamente proporcional al número de contenedores) y, con ambas en el modelo, sus VIF superan 30 — un caso claro de multicolinealidad grave, como vimos en la Sección 4.
+
+```r
+# Agrupamos el tipo de carga en tres categorías
+logistica$tipo_grupo <- ifelse(
+  logistica$tipo_carga %in% c("Granel Liquido", "Granel Solido"), "Granel",
+  ifelse(logistica$tipo_carga == "Contenedor", "Contenedor", "General"))
+logistica$tipo_grupo <- factor(logistica$tipo_grupo,
+                               levels = c("Contenedor", "Granel", "General"))
+
 # Modelo con múltiples predictores
-modelo_logit_multi <- glm(eficiencia_alta ~ num_contenedores +
-                            tiempo_carga_horas + tipo_carga,
+modelo_logit_multi <- glm(eficiencia_alta ~ num_contenedores + tipo_grupo,
                           data   = logistica,
                           family = binomial)
 
@@ -1385,48 +1417,52 @@ print(round(OR_multi, 3))
 **Resultado:**
 ```
 Call:
-glm(formula = eficiencia_alta ~ num_contenedores + tiempo_carga_horas +
-    tipo_carga, family = binomial, data = logistica)
+glm(formula = eficiencia_alta ~ num_contenedores + tipo_grupo, 
+    family = binomial, data = logistica)
 
 Coefficients:
-                       Estimate  Std. Error  z value  Pr(>|z|)
-(Intercept)            0.412000    0.821000    0.502   0.61582
-num_contenedores       0.031200    0.006100    5.115  3.13e-07 ***
-tiempo_carga_horas    -0.284000    0.087400   -3.249   0.00116 **
-tipo_cargaGranel      -0.731000    0.348200   -2.099   0.03574 *
-tipo_cargaRodante     -0.412000    0.381000   -1.081   0.27954
+                   Estimate Std. Error z value Pr(>|z|)    
+(Intercept)        1.227480   1.143044   1.074 0.282881    
+num_contenedores  -0.008543   0.012547  -0.681 0.495972    
+tipo_grupoGranel  -0.661435   0.981075  -0.674 0.500188    
+tipo_grupoGeneral -3.193593   0.967522  -3.301 0.000964 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-Residual deviance:  87.43  on 95  degrees of freedom
-AIC: 97.43
+(Dispersion parameter for binomial family taken to be 1)
 
-                          OR   2.5 %  97.5 %
-(Intercept)            1.510   0.301   7.912
-num_contenedores       1.032   1.020   1.044
-tiempo_carga_horas     0.753   0.636   0.891
-tipo_cargaGranel       0.481   0.244   0.948
-tipo_cargaRodante      0.662   0.316   1.396
+    Null deviance: 138.59  on 99  degrees of freedom
+Residual deviance: 116.05  on 96  degrees of freedom
+AIC: 124.05
+
+Number of Fisher Scoring iterations: 4
+
+                     OR 2.5 % 97.5 %
+(Intercept)       3.413 0.387 36.862
+num_contenedores  0.991 0.966  1.016
+tipo_grupoGranel  0.516 0.068  3.374
+tipo_grupoGeneral 0.041 0.005  0.233
 ```
 
 **Interpretación de los coeficientes del modelo múltiple:**
 
-- `num_contenedores (OR = 1.032)`: Controlando por tiempo de carga y tipo de carga, cada contenedor adicional multiplica los odds de eficiencia alta por 1.032 (+3.2%). El IC [1.020, 1.044] excluye 1, confirmando significancia.
+- `tipo_grupoGeneral (OR = 0.041)`: Controlando por el número de contenedores, las operaciones de carga general o refrigerada tienen odds de eficiencia alta un 95.9% menores que las de contenedor (referencia). El IC [0.005, 0.233] excluye claramente a 1 ($p = 0.001$). Es el hallazgo central del modelo: el **tipo de carga** es lo que determina la eficiencia.
 
-- `tiempo_carga_horas (OR = 0.753)`: Por cada hora adicional de tiempo de carga, los odds de eficiencia alta se multiplican por 0.753 — es decir, se **reducen un 24.7%**. Este efecto negativo tiene sentido operativo: operaciones que tardan más por unidad procesada son intrínsecamente menos eficientes. El IC [0.636, 0.891] excluye 1, confirmando significancia ($p = 0.0012$).
+- `tipo_grupoGranel (OR = 0.516)`: Las operaciones de granel tendrían odds menores que las de contenedor, pero el IC [0.068, 3.374] incluye 1 ($p = 0.500$): la diferencia no es estadísticamente significativa. Contenedor y granel tienen un desempeño similar (62% y 60% de operaciones eficientes).
 
-- `tipo_cargaGranel (OR = 0.481)`: Las operaciones de granel tienen odds de eficiencia alta un 51.9% menores que las de contenedor (referencia). El manejo de graneles implica tiempos de carga menos predecibles y mayor dependencia de condiciones del río Magdalena. IC [0.244, 0.948] excluye 1 marginalmente ($p = 0.036$).
+- `num_contenedores (OR = 0.991)`: Controlando por el tipo de carga, el número de contenedores sigue sin ser significativo (IC [0.966, 1.016], $p = 0.496$).
 
-- `tipo_cargaRodante (OR = 0.662)`: Las operaciones de carga rodante tienen odds menores que el contenedor, pero el IC [0.316, 1.396] incluye 1 ($p = 0.280$) — la diferencia no es estadísticamente significativa.
+El modelo múltiple reduce la devianza de 138.59 a 116.05 y su AIC (124.05) es mucho menor que el del modelo simple (142.45): incluir el tipo de carga mejora sustancialmente el modelo.
 
 ### 6.8 Predicción de probabilidades: escenarios del Puerto de Barranquilla
 
 ```r
 # Escenarios operativos concretos del Puerto de Barranquilla
+# (valores dentro del rango observado para cada tipo de carga)
 nuevas_op <- data.frame(
-  num_contenedores   = c(50, 100, 150, 200),
-  tiempo_carga_horas = c(4.0, 6.0, 8.0, 5.0),
-  tipo_carga         = factor(c("Contenedor", "Contenedor",
-                                "Granel", "Contenedor"),
-                              levels = levels(logistica$tipo_carga))
+  num_contenedores = c(15, 85, 140, 35),
+  tipo_grupo       = factor(c("Granel", "Contenedor", "Contenedor", "General"),
+                            levels = levels(logistica$tipo_grupo))
 )
 
 # type = "response" devuelve probabilidades (no log-odds)
@@ -1435,32 +1471,31 @@ prob_pred <- predict(modelo_logit_multi,
                      type    = "response")
 
 resultado_prob <- data.frame(
-  Contenedores       = nuevas_op$num_contenedores,
-  Horas_carga        = nuevas_op$tiempo_carga_horas,
-  Tipo               = nuevas_op$tipo_carga,
-  Prob_efic_alta     = round(prob_pred, 3),
-  Decision_umbral50  = ifelse(prob_pred >= 0.5, "Eficiente", "Deficiente")
+  Contenedores      = nuevas_op$num_contenedores,
+  Tipo              = nuevas_op$tipo_grupo,
+  Prob_efic_alta    = round(prob_pred, 3),
+  Decision_umbral50 = ifelse(prob_pred >= 0.5, "Eficiente", "Deficiente")
 )
 print(resultado_prob)
 ```
 
 **Resultado:**
 ```
-  Contenedores Horas_carga        Tipo Prob_efic_alta Decision_umbral50
-1           50         4.0  Contenedor          0.312         Deficiente
-2          100         6.0  Contenedor          0.587          Eficiente
-3          150         8.0      Granel          0.412         Deficiente
-4          200         5.0  Contenedor          0.891          Eficiente
+  Contenedores       Tipo Prob_efic_alta Decision_umbral50
+1           15     Granel          0.608         Eficiente
+2           85 Contenedor          0.623         Eficiente
+3          140 Contenedor          0.508         Eficiente
+4           35    General          0.094        Deficiente
 ```
 
-Los resultados son intuitivos: la operación con 200 contenedores y solo 5 horas de tiempo tiene una probabilidad de 89.1% de ser eficiente — es la operación de mayor escala y mayor velocidad de procesamiento. La operación de granel con 8 horas solo tiene 41.2% de probabilidad de éxito, reflejando la penalización combinada del tipo de carga y el tiempo elevado.
+Los resultados confirman lo anterior: las operaciones de granel y de contenedor tienen probabilidades similares de ser eficientes (alrededor del 50–62%), mientras que una operación de carga general solo tiene un 9.4% de probabilidad. El número de contenedores mueve poco la probabilidad: entre 85 y 140 contenedores (ambos de tipo Contenedor) la probabilidad baja de 62.3% a 50.8%, pero ese efecto no es estadísticamente significativo.
 
 ### 6.9 Evaluación del modelo: curva ROC y AUC
 
 ```r
 # Matriz de confusión con umbral 0.5
 prob_train <- fitted(modelo_logit_multi)
-pred_clase  <- as.integer(prob_train >= 0.5)
+pred_clase <- as.integer(prob_train >= 0.5)
 
 tabla_conf <- table(Real = logistica$eficiencia_alta, Predicho = pred_clase)
 print(tabla_conf)
@@ -1481,15 +1516,14 @@ cat("Especificidad:  ", round(especificidad, 4), "\n")
 ```
     Predicho
 Real  0  1
-   0 48 10
-   1  8 34
-
-Accuracy global:  0.82
-Sensibilidad:     0.8095
-Especificidad:    0.8276
+   0 21 30
+   1  2 47
+Accuracy global: 0.68 
+Sensibilidad:    0.9592 
+Especificidad:   0.4118 
 ```
 
-El modelo clasifica correctamente el 82% de las operaciones. La sensibilidad de 0.81 indica que detecta el 81% de las operaciones genuinamente eficientes. La especificidad de 0.83 indica que detecta el 83% de las operaciones genuinamente deficientes.
+El modelo clasifica correctamente el 68% de las operaciones (frente al 59% del modelo simple). La sensibilidad de 0.96 indica que detecta el 96% de las operaciones genuinamente eficientes, pero la especificidad de 0.41 muestra que solo identifica el 41% de las deficientes. Esto ocurre porque el modelo clasifica como "eficiente" casi toda operación de contenedor o granel, y solo marca como deficientes las de carga general.
 
 ```r
 # Curva ROC: evalúa el modelo en todos los umbrales posibles
@@ -1508,10 +1542,10 @@ cat("AUC:", round(auc(roc_obj), 4), "\n")
 
 **Resultado:**
 ```
-AUC: 0.8734
+AUC: 0.6973
 ```
 
-El **AUC (Area Under the Curve) = 0.873** indica que el modelo tiene buen poder discriminativo. Interpretación: si tomamos al azar una operación eficiente y una deficiente, el modelo asigna mayor probabilidad de eficiencia a la primera en el 87.3% de los casos. Un AUC de 0.5 equivale al azar puro; un AUC de 1.0 es la clasificación perfecta. Con 0.873, el modelo es útil para la toma de decisiones operativas en el Puerto de Barranquilla.
+El **AUC (Area Under the Curve) = 0.697** indica un poder discriminativo modesto. Interpretación: si tomamos al azar una operación eficiente y una deficiente, el modelo asigna mayor probabilidad de eficiencia a la primera en el 69.7% de los casos. Un AUC de 0.5 equivale al azar puro y uno de 1.0 a la clasificación perfecta; como regla práctica, valores entre 0.7 y 0.8 se consideran aceptables. El modelo identifica bien el factor de riesgo principal (carga general o refrigerada), pero para anticipar con precisión la eficiencia de cada operación harían falta otras variables (por ejemplo, condiciones del río, turno o equipo asignado).
 
 ---
 
@@ -1519,7 +1553,7 @@ El **AUC (Area Under the Curve) = 0.873** indica que el modelo tiene buen poder 
 
 Hemos recorrido un largo camino en este capítulo. Empezamos con una pregunta simple sobre física atmosférica en la Sierra Nevada — ¿cómo cambia la temperatura con la altitud? — y construimos paso a paso las herramientas para responder preguntas complejas de política agronómica y logística.
 
-La correlación nos mostró que las relaciones existen y son fuertes. La regresión lineal simple nos enseñó a cuantificarlas y predecir con ellas. El diagnóstico nos enseñó a verificar que el modelo es confiable. La regresión múltiple nos permitió capturar la complejidad real del Cesar palmero — donde el rendimiento depende simultáneamente de la fertilización, el clima y la genética de la planta. La selección de variables nos enseñó a encontrar el equilibrio entre simplicidad y poder explicativo. Y la regresión logística nos abrió las puertas a las preguntas binarias del mundo real: ¿operación exitosa o no exitosa?
+La correlación nos mostró cuáles relaciones existen y cuáles no: la altitud explica casi toda la temperatura, mientras que la lluvia apenas se asocia con el rendimiento palmero. La regresión lineal simple nos enseñó a cuantificarlas y predecir con ellas. El diagnóstico nos enseñó a verificar que el modelo es confiable. La regresión múltiple nos permitió capturar la complejidad real del Cesar palmero — donde el rendimiento depende simultáneamente de la fertilización, el clima y la genética de la planta. La selección de variables nos enseñó a encontrar el equilibrio entre simplicidad y poder explicativo. Y la regresión logística nos abrió las puertas a las preguntas binarias del mundo real: ¿operación exitosa o no exitosa?
 
 Cada técnica fue una respuesta a una limitación de la anterior. Ese es el verdadero aprendizaje estadístico: no memorizar fórmulas, sino entender cuándo cada herramienta es la adecuada.
 
@@ -1527,7 +1561,7 @@ Cada técnica fue una respuesta a una limitación de la anterior. Ese es el verd
 
 ## Ejercicios prácticos
 
-Los siguientes ejercicios proponen situaciones reales del **Caribe colombiano** que integran los tres datasets del libro. Se espera que apliques el flujo completo: motivación, exploración, modelización, diagnóstico e interpretación.
+Los siguientes ejercicios proponen situaciones reales del **Caribe colombiano** que integran los tres datasets del libro. Se espera que apliques el flujo completo: motivación, exploración, modelización, diagnóstico e interpretación. Asegúrate de tener cargados los datasets antes de comenzar.
 
 ---
 
@@ -1550,6 +1584,30 @@ e) Realiza el diagnóstico completo: prueba de Shapiro-Wilk, Breusch-Pagan, y lo
 
 f) Añade `temperatura_C` como segundo predictor (regresión múltiple). Compara los AIC del modelo simple y el múltiple. ¿Mejora el ajuste al incluir temperatura?
 
+```r
+# ── Inicio de solución — literales a) y c) ───────────────────────────────────
+
+# a) Hipótesis: la humedad relativa aumenta con la altitud en la Sierra Nevada
+# (mayor altitud → mayor cobertura nubosa y menor temperatura → más humedad)
+
+# Ajustar modelo de regresión lineal simple
+mod_e1 <- lm(humedad_relativa ~ altura_msnm, data = biodiversidad)
+summary(mod_e1)    # Coeficientes, R², F-estadístico, p-valores
+
+# c) Interpretar intercepto y pendiente
+coefs <- coef(mod_e1)
+cat("Intercepto (β₀) =", round(coefs[1], 3),
+    "— Humedad estimada a nivel del mar (0 m)\n")
+cat("Pendiente  (β₁) =", round(coefs[2], 5),
+    "— Cambio en humedad por cada metro de ascenso\n")
+cat("Cambio por cada 100 m:", round(coefs[2] * 100, 3), "puntos porcentuales\n")
+
+# Significancia de β₁
+p_beta1 <- summary(mod_e1)$coefficients["altura_msnm", "Pr(>|t|)"]
+cat("¿Pendiente significativa (α=0.05)?", ifelse(p_beta1 < 0.05, "SÍ", "NO"),
+    " — p =", round(p_beta1, 4), "\n")
+```
+
 ---
 
 ### Ejercicio 2 — Productividad de palma: transformación logarítmica
@@ -1569,6 +1627,29 @@ c) Calcula los VIF del modelo log-transformado. ¿Hay problemas de multicolineal
 d) Usando el modelo log-transformado, predice el rendimiento esperado para una finca de variedad Ténera en Valledupar con 200 kg de fertilizante y 2.000 mm de precipitación. Recuerda retransformar: $\hat{y} = e^{\hat{\ln(y)}}$.
 
 e) Aplica selección stepwise (AIC, direction = "both") incluyendo `municipio` como predictor adicional. ¿Qué municipios del Cesar muestran diferencias significativas en rendimiento después de controlar por fertilizante y precipitación?
+
+```r
+# ── Inicio de solución — literales a) y c) ───────────────────────────────────
+
+# a) Regresión con log(toneladas_ha) como variable respuesta
+palma$log_ton <- log(palma$toneladas_ha)   # Transformación logarítmica
+
+mod_log <- lm(log_ton ~ fertilizante_kg + precipitacion_mm, data = palma)
+summary(mod_log)
+
+# Interpretación del coeficiente de fertilizante_kg:
+beta_fert <- coef(mod_log)["fertilizante_kg"]
+cat("Un aumento de 1 kg/ha en fertilizante se asocia con un factor multiplicativo\n")
+cat("de exp(β₁) =", round(exp(beta_fert), 5),
+    "en el rendimiento de palma.\n")
+
+# c) Calcular VIF para detectar multicolinealidad
+library(car)
+vif_log <- vif(mod_log)
+cat("\nVIF del modelo log-transformado:\n")
+print(round(vif_log, 3))
+cat("Regla: VIF < 5 → sin multicolinealidad significativa\n")
+```
 
 ---
 
@@ -1590,6 +1671,30 @@ d) Evalúa el modelo logístico con: (i) matriz de confusión con umbral 0.5; (i
 
 e) Propón un umbral de clasificación alternativo al 0.5 que maximice la sensibilidad (capacidad de detectar operaciones realmente eficientes). Justifica tu elección en términos del costo operativo de los errores en el contexto portuario.
 
+```r
+# ── Inicio de solución — literales a) y c) ───────────────────────────────────
+
+# a) Regresión lineal múltiple con eficiencia_porcentaje continua
+mod_lin_e3 <- lm(eficiencia_porcentaje ~ num_contenedores +
+                   tiempo_carga_horas + tipo_carga,
+                 data = logistica)
+summary(mod_lin_e3)
+
+# Interpretar el coeficiente de tiempo_carga_horas
+beta_tiempo <- coef(mod_lin_e3)["tiempo_carga_horas"]
+cat("Por cada hora adicional de carga, la eficiencia cambia en",
+    round(beta_tiempo, 3), "puntos porcentuales\n")
+
+# c) Odds ratio para num_contenedores en el modelo logístico
+logistica$alta_eficiencia <- as.integer(logistica$eficiencia_porcentaje > 75)
+mod_log_e3 <- glm(alta_eficiencia ~ num_contenedores + tipo_carga,
+                  data = logistica, family = binomial)
+or_contenedores <- exp(coef(mod_log_e3)["num_contenedores"])
+cat("Odds ratio de num_contenedores:", round(or_contenedores, 4), "\n")
+cat("Por cada contenedor adicional, el odds de alta eficiencia se multiplica por",
+    round(or_contenedores, 4), "\n")
+```
+
 ---
 
 ### Ejercicio 4 — Análisis de sensibilidad del modelo palmero
@@ -1600,13 +1705,13 @@ e) Propón un umbral de clasificación alternativo al 0.5 que maximice la sensib
 
 a) Ajusta el modelo completo `toneladas_ha ~ fertilizante_kg + precipitacion_mm + variedad`. Extrae los coeficientes con `coef()` y sus intervalos de confianza con `confint()`. Presenta una tabla con tres columnas: Estimado, LI 95%, LS 95%.
 
-b) Construye una tabla de escenarios para una finca de variedad Ténera, variando `fertilizante_kg` de 100 a 300 kg en pasos de 25 kg y manteniendo `precipitacion_mm` fijo en 2.000 mm. Grafica el rendimiento predicho con su banda de predicción al 95%.
+b) Construye una tabla de escenarios para una finca de variedad Ténera, variando `fertilizante_kg` de 200 a 450 kg en pasos de 25 kg (dentro del rango observado) y manteniendo `precipitacion_mm` fijo en 1.550 mm (el promedio de las fincas). Grafica el rendimiento predicho con su banda de predicción al 95%.
 
-c) Repite el análisis del punto b) variando `precipitacion_mm` de 1.400 a 2.800 mm (pasos de 200 mm) con `fertilizante_kg` fijo en 200 kg. Compara: ¿cuál variable tiene mayor impacto marginal sobre el rendimiento?
+c) Repite el análisis del punto b) variando `precipitacion_mm` de 900 a 2.100 mm (pasos de 200 mm) con `fertilizante_kg` fijo en 330 kg. Compara: ¿cuál variable tiene mayor impacto marginal sobre el rendimiento?
 
 d) Calcula el retorno económico esperado por kg de fertilizante adicional, asumiendo que el precio del aceite crudo de palma es de 3.200 pesos/kg, el rendimiento de aceite es del 20% de las toneladas de fruto, y el costo del fertilizante es 1.500 pesos/kg. ¿Se justifica económicamente aumentar la dosis en 50 kg/ha?
 
-e) Identifica las tres observaciones con mayor residuo absoluto en el modelo. ¿Comparten características comunes (municipio, variedad, año)? Formula una hipótesis sobre qué variable omitida podría estar generando esos residuos grandes.
+e) Identifica las tres observaciones con mayor residuo absoluto en el modelo. ¿Comparten características comunes (municipio, variedad)? Formula una hipótesis sobre qué variable omitida podría estar generando esos residuos grandes.
 
 ---
 
@@ -1627,6 +1732,27 @@ c) Compara el AIC del modelo cuadrático con el modelo lineal simple (solo `prec
 d) Grafica la curva cuadrática ajustada junto con los datos observados. Incluye la banda de confianza al 95%. ¿La curva captura bien la nube de puntos?
 
 e) Reflexiona: si el término cuadrático es significativo estadísticamente pero el máximo cae fuera del rango observado de precipitación en el Cesar, ¿tiene sentido biológico/agronómico incluirlo en el modelo? ¿Qué diferencia hay entre significancia estadística y relevancia práctica?
+
+```r
+# ── Inicio de solución — literales a) y c) ───────────────────────────────────
+
+# a) Modelo cuadrático: agregar el término precip²
+palma$precip2 <- palma$precipitacion_mm^2   # Término cuadrático
+
+mod_cuad <- lm(toneladas_ha ~ precipitacion_mm + precip2, data = palma)
+summary(mod_cuad)
+
+# ¿Es β₂ (precip²) significativo?
+p_cuad <- summary(mod_cuad)$coefficients["precip2", "Pr(>|t|)"]
+cat("p-valor del término cuadrático:", round(p_cuad, 4), "\n")
+cat("¿Significativo al 5%?", ifelse(p_cuad < 0.05, "SÍ", "NO"), "\n")
+
+# c) Comparar AIC: modelo cuadrático vs modelo lineal simple
+mod_lin_prec <- lm(toneladas_ha ~ precipitacion_mm, data = palma)
+cat("\nAIC modelo lineal   :", round(AIC(mod_lin_prec), 2), "\n")
+cat("AIC modelo cuadrático:", round(AIC(mod_cuad), 2), "\n")
+cat("El modelo con menor AIC es preferido.\n")
+```
 
 ---
 
@@ -1656,7 +1782,7 @@ e) Un colega argumenta: "Siempre que hago selección stepwise obtengo el modelo 
 
 a) **Eje agropecuario:** Ajusta el modelo de regresión múltiple más adecuado para predecir `toneladas_ha`, incluyendo la interacción `fertilizante_kg:variedad`. ¿El efecto del fertilizante difiere según la variedad de palma? Interpreta la interacción en lenguaje técnico pero comprensible.
 
-b) **Eje logístico:** Aplica regresión logística para predecir si una operación portuaria alcanzará eficiencia superior al 80%. Presenta la ecuación del modelo ajustado en términos de probabilidad:
+b) **Eje logístico:** Aplica regresión logística para predecir si una operación portuaria alcanzará una eficiencia de al menos el 75% (recuerda revisar la separación descrita en la Sección 6.4). Presenta la ecuación del modelo ajustado en términos de probabilidad:
 $$\hat{p} = \frac{1}{1 + e^{-(\hat{\beta}_0 + \hat{\beta}_1 x_1 + \hat{\beta}_2 x_2)}}$$
 
 c) Redacta en no más de 200 palabras las **conclusiones integradas** de los dos modelos, como si fuera el resumen ejecutivo de un informe técnico para tomadores de decisiones no estadísticos de la Gobernación del Cesar. Usa lenguaje claro, sin jerga técnica, pero con cifras precisas de los modelos.
@@ -1670,17 +1796,62 @@ e) Como estadístico consultor, elabora una **lista de tres recomendaciones conc
 **Ejercicio 1 — Correlación**
 Con el dataset `palma_cesar.csv`, calcule las correlaciones de Pearson y Spearman entre `fertilizante_kg` y `toneladas_ha`, y entre `precipitacion_mm` y `toneladas_ha`. ¿Cuál predictor tiene mayor asociación con el rendimiento? Visualice ambas relaciones con un diagrama de dispersión.
 
+```r
+# ── Inicio de solución ────────────────────────────────────────────────────────
+cor_pears_fert  <- cor(palma$fertilizante_kg,  palma$toneladas_ha)
+cor_pears_prec  <- cor(palma$precipitacion_mm, palma$toneladas_ha)
+cor_spear_fert  <- cor(palma$fertilizante_kg,  palma$toneladas_ha, method = "spearman")
+cor_spear_prec  <- cor(palma$precipitacion_mm, palma$toneladas_ha, method = "spearman")
+
+cat("Correlaciones con toneladas_ha:\n")
+cat("  fertilizante_kg  — Pearson:", round(cor_pears_fert, 3),
+    "| Spearman:", round(cor_spear_fert, 3), "\n")
+cat("  precipitacion_mm — Pearson:", round(cor_pears_prec, 3),
+    "| Spearman:", round(cor_spear_prec, 3), "\n")
+```
+
 **Ejercicio 2 — Regresión lineal simple**
 Usando `palma_cesar.csv`, ajuste el modelo `toneladas_ha ~ fertilizante_kg`. Interprete el intercepto, la pendiente y el R². ¿Cuál sería el rendimiento predicho para una finca que aplica 350 kg/ha de fertilizante? Calcule el intervalo de predicción al 95%.
 
 **Ejercicio 3 — Regresión múltiple**
 Con `palma_cesar.csv`, ajuste el modelo `toneladas_ha ~ fertilizante_kg + precipitacion_mm`. Compare el R² ajustado con el del modelo simple. Calcule el VIF de los predictores y determine si existe multicolinealidad problemática. ¿Cuál predictor contribuye más al modelo?
 
+```r
+# ── Inicio de solución ────────────────────────────────────────────────────────
+mod_simple   <- lm(toneladas_ha ~ fertilizante_kg, data = palma)
+mod_multiple <- lm(toneladas_ha ~ fertilizante_kg + precipitacion_mm, data = palma)
+
+cat("R² ajustado — modelo simple:  ", round(summary(mod_simple)$adj.r.squared, 4), "\n")
+cat("R² ajustado — modelo múltiple:", round(summary(mod_multiple)$adj.r.squared, 4), "\n")
+
+library(car)
+cat("\nVIF del modelo múltiple:\n")
+print(round(vif(mod_multiple), 3))   # VIF < 5: sin multicolinealidad grave
+```
+
 **Ejercicio 4 — Diagnóstico de supuestos**
 Para el modelo del Ejercicio 3, realice un diagnóstico completo: (a) gráfico de residuos vs valores ajustados para verificar homocedasticidad, (b) gráfico Q-Q de residuos para verificar normalidad, (c) prueba de Breusch-Pagan. ¿Se cumplen los supuestos de MCO?
 
 **Ejercicio 5 — Regresión logística**
 Con `logistica_puerto_baq.csv`, cree la variable binaria `eficiente` (1 si `eficiencia_porcentaje` ≥ 75, 0 si no). Ajuste un modelo logístico `eficiente ~ tiempo_carga_horas + num_contenedores`. Interprete los odds-ratio. ¿Cuál es la probabilidad predicha de eficiencia para una operación de 20 horas con 60 contenedores?
+
+```r
+# ── Inicio de solución ────────────────────────────────────────────────────────
+logistica$eficiente <- as.integer(logistica$eficiencia_porcentaje >= 75)
+
+mod_logit <- glm(eficiente ~ tiempo_carga_horas + num_contenedores,
+                 data = logistica, family = binomial(link = "logit"))
+summary(mod_logit)
+
+# Odds ratios con IC al 95%
+or <- exp(cbind(OR = coef(mod_logit), confint(mod_logit)))
+print(round(or, 4))
+
+# Probabilidad predicha para 20 horas y 60 contenedores
+nueva_op <- data.frame(tiempo_carga_horas = 20, num_contenedores = 60)
+prob_pred <- predict(mod_logit, newdata = nueva_op, type = "response")
+cat("Probabilidad de eficiencia (20 h, 60 cont.):", round(prob_pred, 4), "\n")
+```
 
 **Ejercicio 6 — Selección de variables**
 Con `biodiversidad_sierra.csv`, ajuste el modelo `temperatura_C ~ altura_msnm + humedad_relativa`. Use `step()` con criterio AIC para selección automática de variables. ¿El modelo bivariado mejora al simple? Compare con el modelo que solo usa `altura_msnm`.
@@ -1757,6 +1928,17 @@ Los modelos de este capítulo son **supervisados**: aprendemos la relación entr
 3. **Sobre VIF:** En un modelo múltiple, encuentras VIF = 15 para una variable. ¿Qué implica eso para los coeficientes estimados? ¿Qué harías?
 
 4. **Sobre regresión logística vs. lineal:** Un investigador quiere predecir si un cliente pagará su crédito (1=paga, 0=no paga) a partir de su ingreso. Propone usar regresión lineal porque "es más simple". ¿Cuál es el problema fundamental de esta elección? ¿Qué garantiza la regresión logística que la lineal no puede?
+
+---
+
+## Referencias
+
+- Fedepalma (2022). *Anuario Estadístico: La agroindustria de la palma de aceite en Colombia*. Federación Nacional de Cultivadores de Palma de Aceite.
+- Hosmer, D. W., Lemeshow, S., & Sturdivant, R. X. (2013). *Applied Logistic Regression* (3rd ed.). Wiley.
+- James, G., Witten, D., Hastie, T., & Tibshirani, R. (2021). *An Introduction to Statistical Learning with Applications in R* (2nd ed.). Springer.
+- Montgomery, D. C., Peck, E. A., & Vining, G. G. (2021). *Introduction to Linear Regression Analysis* (6th ed.). Wiley.
+- R Core Team (2024). *R: A Language and Environment for Statistical Computing*. R Foundation for Statistical Computing, Viena, Austria.
+- Wickham, H., & Grolemund, G. (2017). *R for Data Science*. O'Reilly.
 
 ---
 

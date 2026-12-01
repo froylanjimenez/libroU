@@ -1,0 +1,213 @@
+% =============================================================================
+% Guía de uso del libro — Introducción al Lenguaje de Programación Estadístico
+% Compilar con: lualatex Guia_de_uso_del_libro.tex
+% =============================================================================
+\documentclass[11pt,letterpaper]{article}
+\usepackage[spanish,es-noquoting]{babel}
+\usepackage{fontspec}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{tabularx,booktabs,array}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage[htt]{hyphenat}
+\emergencystretch=3em
+\usepackage{titlesec}
+\usepackage[colorlinks=true,linkcolor=azul,urlcolor=azul]{hyperref}
+
+\definecolor{azul}{HTML}{1F4E79}
+\definecolor{gris}{HTML}{F2F4F7}
+\definecolor{texto2}{HTML}{555555}
+
+\newcommand{\repo}{https://github.com/froylanjimenez/libroU}
+\newcommand{\blob}[2]{\href{\repo/blob/main/\detokenize{#1}}{#2}}
+\newcommand{\tree}[2]{\href{\repo/tree/main/\detokenize{#1}}{#2}}
+\newcommand{\raw}[2]{\href{https://raw.githubusercontent.com/froylanjimenez/libroU/main/\detokenize{#1}}{#2}}
+
+\titleformat{\section}{\Large\bfseries\color{azul}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries\color{azul}}{\thesubsection}{0.5em}{}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist{itemsep=0.15em,topsep=0.3em}
+
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{gris},frame=single,
+  rulecolor=\color{gris},breaklines=true,columns=fullflexible,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1}
+
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{texto2}Guía de uso del libro}
+\fancyhead[R]{\small\color{texto2}Universidad de Sucre}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Bloque por capítulo
+\newcolumntype{B}{>{\bfseries}p{3.6cm}}
+\newenvironment{recursos}{\par\noindent\tabularx{\linewidth}{@{}BX@{}}\toprule}{\bottomrule\endtabularx\par}
+
+\begin{document}
+
+\begin{center}
+{\small\color{texto2}GUÍA DE USO}\\[0.4em]
+{\LARGE\bfseries\color{azul} Introducción al Lenguaje de Programación Estadístico}\\[0.3em]
+{\large\itshape Aplicado a Estadística Descriptiva e Inferencial}\\[0.8em]
+Liliana Margarita Vitola Garrido \quad$\cdot$\quad Froylan José Jiménez Sánchez\\
+{\small Universidad de Sucre $\cdot$ Primera edición 2026}\\[0.6em]
+{\small Repositorio: \url{\repo}}
+\end{center}
+
+\section{Qué encontrará en el repositorio}
+
+Todo el material del libro está publicado en GitHub y es de libre acceso. No necesita
+una cuenta de GitHub para descargarlo. Cada enlace de esta guía abre el archivo
+correspondiente en el repositorio.
+
+\begin{recursos}
+Libro completo & \blob{libro/Introduccion_Lenguaje_Estadistico_libro_completo.pdf}{Libro completo en PDF} (324 páginas, con índice e hipervínculos) \\
+Capítulos sueltos & \tree{libro/capitulos}{Carpeta \texttt{libro/capitulos}}: un PDF por capítulo \\
+Texto fuente & \tree{capitulos}{Carpeta \texttt{capitulos}}: cada capítulo en Markdown, legible en el navegador, con el código R listo para copiar \\
+Bases de datos & \tree{data}{Carpeta \texttt{data}}: los tres conjuntos de datos en CSV \\
+Diapositivas & \tree{diapositivas}{Carpeta \texttt{diapositivas}}: presentaciones en PDF (capítulos 1 a 3) \\
+Scripts de R & \tree{scripts}{Carpeta \texttt{scripts}}: generación de datos, figuras y ejemplos completos \\
+Curso interactivo & \tree{swirl_course}{Carpeta \texttt{swirl\_course}}: lecciones de \emph{swirl} para practicar R dentro de la consola \\
+Guías & \tree{guias}{Carpeta \texttt{guias}}: esta guía y la de instalación de \emph{swirl} \\
+\end{recursos}
+
+\textbf{Descargar todo de una vez.} En la página del repositorio pulse el botón verde
+\textbf{Code} y luego \textbf{Download ZIP}, o use el enlace directo
+\href{\repo/archive/refs/heads/main.zip}{\texttt{libroU-main.zip}}. Con Git instalado:
+\begin{lstlisting}
+git clone https://github.com/froylanjimenez/libroU.git
+\end{lstlisting}
+
+\section{Antes de empezar}
+
+\begin{enumerate}
+\item Instale \href{https://cran.r-project.org}{R} (versión 4.2 o superior) y
+  \href{https://posit.co/download/rstudio-desktop/}{RStudio Desktop}. El Capítulo 1 explica la instalación paso a paso.
+\item Instale los paquetes que usa el libro (una sola vez):
+\begin{lstlisting}
+install.packages(c("tidyverse", "moments", "psych", "car",
+                   "lmtest", "corrplot", "swirl"))
+\end{lstlisting}
+\item Cada capítulo empieza con una \textbf{Sección 0: Preparación del entorno}.
+  Ejecútela al iniciar cada sesión de trabajo: carga los paquetes y los tres datasets
+  directamente desde GitHub, sin descargar nada a mano.
+\end{enumerate}
+
+\section{Las bases de datos}
+
+Los tres datasets acompañan todo el libro. Así cada técnica nueva se aplica a datos que el
+estudiante ya conoce. Use el enlace \emph{Ver} para consultarlos en el navegador o
+\emph{Descargar} para obtener el CSV.
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.3cm}X>{\raggedright\arraybackslash}p{2.3cm}@{}}
+\toprule
+\textbf{Archivo} & \textbf{Contenido y variables} & \textbf{Enlaces} \\
+\midrule
+\texttt{biodiversidad\_sierra.csv} & 200 registros de la Sierra Nevada de Santa Marta: \texttt{especie}, \texttt{altura\_msnm}, \texttt{temperatura\_C}, \texttt{humedad\_relativa}, \texttt{zona\_vida} & \blob{data/biodiversidad_sierra.csv}{Ver} $\cdot$ \raw{data/biodiversidad_sierra.csv}{Descargar} \\
+\addlinespace
+\texttt{palma\_cesar.csv} & 150 fincas de palma de aceite en el Cesar: \texttt{municipio}, \texttt{variedad}, \texttt{toneladas\_ha}, \texttt{fertilizante\_kg}, \texttt{precipitacion\_mm} & \blob{data/palma_cesar.csv}{Ver} $\cdot$ \raw{data/palma_cesar.csv}{Descargar} \\
+\addlinespace
+\texttt{logistica\_puerto\_baq.csv} & 100 operaciones del Puerto de Barranquilla: \texttt{fecha}, \texttt{tipo\_carga}, \texttt{num\_contenedores}, \texttt{tiempo\_carga\_horas}, \texttt{eficiencia\_porcentaje} & \blob{data/logistica_puerto_baq.csv}{Ver} $\cdot$ \raw{data/logistica_puerto_baq.csv}{Descargar} \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+Para cargarlos en R sin descargarlos (es lo mismo que hace la Sección 0 de cada capítulo):
+\begin{lstlisting}
+library(readr)
+repo <- "https://raw.githubusercontent.com/froylanjimenez/libroU/main/data/"
+biodiversidad <- read_csv(paste0(repo, "biodiversidad_sierra.csv"))
+palma         <- read_csv(paste0(repo, "palma_cesar.csv"))
+logistica     <- read_csv(paste0(repo, "logistica_puerto_baq.csv"))
+\end{lstlisting}
+Los scripts que generaron los datos están en
+\blob{scripts/generar_todos_datasets.R}{\texttt{scripts/generar\_todos\_datasets.R}}.
+
+\section{Ruta de trabajo sugerida por capítulo}
+
+Para cada capítulo se recomienda este orden:
+(1) revisar las diapositivas como introducción;
+(2) leer el capítulo ejecutando en RStudio cada bloque de código;
+(3) resolver los ejercicios prácticos del final y comparar con las soluciones incluidas;
+(4) responder las preguntas de reflexión conceptual.
+
+% ---------------------------------------------------------------------------
+\subsection*{Capítulo 1. Introducción a R para el análisis estadístico}
+Por qué usar R, instalación de R y RStudio, primeros pasos, tipos de objetos (vectores,
+matrices, data frames, listas, factores), lógica de programación, funciones y una
+aplicación práctica integrada.
+
+\begin{recursos}
+Capítulo en PDF & \blob{libro/capitulos/Cap01_Introduccion_a_R.pdf}{Cap01\_Introduccion\_a\_R.pdf} (págs.\ 21--83 del libro) \\
+Texto y código & \blob{capitulos/cap01_introduccion_r.md}{cap01\_introduccion\_r.md} \\
+Diapositivas & \blob{diapositivas/slides_cap01_parte1.pdf}{Parte 1}: ¿Por qué R?, entorno y primeros pasos \\
+ & \blob{diapositivas/slides_cap01_parte2.pdf}{Parte 2}: objetos avanzados, lógica, funciones y aplicación \\
+Datos & Los tres datasets (sección 3) \\
+Scripts & \blob{scripts/graficos_cap1.R}{graficos\_cap1.R} \\
+Práctica interactiva & \tree{swirl_course/Estadistica_con_R_UniSucre}{Curso swirl} (5 lecciones) y \blob{guias/guia_instalacion_swirl.pdf}{guía de instalación} \\
+\end{recursos}
+
+% ---------------------------------------------------------------------------
+\subsection*{Capítulo 2. Estadística descriptiva}
+Tipos de variables y escalas, distribuciones de frecuencia, medidas de tendencia central,
+dispersión, forma y posición relativa, visualización con \texttt{ggplot2} y un análisis
+descriptivo completo.
+
+\begin{recursos}
+Capítulo en PDF & \blob{libro/capitulos/Cap02_Estadistica_Descriptiva.pdf}{Cap02\_Estadistica\_Descriptiva.pdf} (págs.\ 84--161) \\
+Texto y código & \blob{capitulos/cap02_estadistica_descriptiva.md}{cap02\_estadistica\_descriptiva.md} \\
+Diapositivas & \blob{diapositivas/slides_cap02_parte1.pdf}{Parte 1}: conceptos, frecuencias y tendencia central \\
+ & \blob{diapositivas/slides_cap02_parte2.pdf}{Parte 2}: dispersión, forma, posición y \texttt{ggplot2} \\
+Datos & \texttt{biodiversidad\_sierra}, \texttt{palma\_cesar}, \texttt{logistica\_puerto\_baq} \\
+Scripts & \blob{scripts/graficos_cap2.R}{graficos\_cap2.R}, \blob{scripts/generar_figuras.R}{generar\_figuras.R} \\
+Paquetes & \texttt{tidyverse}, \texttt{ggplot2}, \texttt{moments}, \texttt{psych}, \texttt{readr} \\
+\end{recursos}
+
+% ---------------------------------------------------------------------------
+\subsection*{Capítulo 3. Inferencia estadística}
+Muestreo y distribuciones muestrales, teorema central del límite, estimación puntual e
+intervalos de confianza, pruebas de hipótesis paramétricas (\emph{t}, ANOVA) y no
+paramétricas, bondad de ajuste y normalidad, tamaño de muestra y potencia.
+
+\begin{recursos}
+Capítulo en PDF & \blob{libro/capitulos/Cap03_Inferencia_Estadistica.pdf}{Cap03\_Inferencia\_Estadistica.pdf} (págs.\ 162--224) \\
+Texto y código & \blob{capitulos/cap03_inferencia_estadistica.md}{cap03\_inferencia\_estadistica.md} \\
+Diapositivas & \blob{diapositivas/slides_cap03_parte1.pdf}{Parte 1}: distribuciones muestrales, TCL e intervalos \\
+ & \blob{diapositivas/slides_cap03_parte2.pdf}{Parte 2}: pruebas de hipótesis, ANOVA y no paramétricas \\
+Datos & \texttt{biodiversidad\_sierra}, \texttt{palma\_cesar}, \texttt{logistica\_puerto\_baq} \\
+Scripts & \blob{scripts/graficos_cap3.R}{graficos\_cap3.R} \\
+Paquetes & \texttt{tidyverse}, \texttt{car} \\
+\end{recursos}
+
+% ---------------------------------------------------------------------------
+\subsection*{Capítulo 4. Regresión y modelos estadísticos}
+Correlación (Pearson y Spearman), regresión lineal simple, diagnóstico del modelo,
+regresión múltiple, selección de variables y regresión logística.
+
+\begin{recursos}
+Capítulo en PDF & \blob{libro/capitulos/Cap04_Regresion_y_Modelos.pdf}{Cap04\_Regresion\_y\_Modelos.pdf} (págs.\ 225--306) \\
+Texto y código & \blob{capitulos/cap04_regresion_modelos.md}{cap04\_regresion\_modelos.md} \\
+Diapositivas & Este capítulo no tiene diapositivas. Use el PDF del capítulo. \\
+Datos & \texttt{biodiversidad\_sierra} (regresión simple), \texttt{palma\_cesar} (múltiple), \texttt{logistica\_puerto\_baq} (logística) \\
+Scripts & \blob{scripts/cap04_modelo_multiple_palma.R}{cap04\_modelo\_multiple\_palma.R}: reproduce la regresión múltiple de las secciones 4.6 y 4.7; \blob{scripts/graficos_cap4.R}{graficos\_cap4.R} \\
+Paquetes & \texttt{tidyverse}, \texttt{corrplot}, \texttt{car}, \texttt{lmtest} \\
+\end{recursos}
+
+% ---------------------------------------------------------------------------
+\subsection*{Apéndices}
+\begin{recursos}
+PDF & \blob{libro/capitulos/Apendices_Tablas_Referencias_Glosario.pdf}{Apéndices} (págs.\ 307--324): tablas estadísticas, referencia rápida de R, bibliografía y glosario bilingüe \\
+Texto & \blob{capitulos/apendice_bibliografia.md}{Bibliografía} $\cdot$ \blob{capitulos/apendice_glosario.md}{Glosario} \\
+\end{recursos}
+
+\section{Problemas frecuentes}
+\begin{description}
+\item[\texttt{could not find function}] Falta cargar un paquete. Ejecute de nuevo la Sección 0 del capítulo.
+\item[\texttt{cannot open URL}] No hay conexión a internet. Descargue los CSV (sección 3), guárdelos en su carpeta de trabajo y use \texttt{read\_csv("palma\_cesar.csv")}.
+\item[\texttt{NAs introducidos por coerción}] Convierta las variables categóricas a factor, por ejemplo \texttt{palma\$variedad <- factor(palma\$variedad)}.
+\item[Caracteres extraños (tildes, ñ)] En RStudio, abra el archivo con \emph{File → Reopen with Encoding → UTF-8}.
+\end{description}
+
+\end{document}

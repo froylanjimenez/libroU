@@ -1,0 +1,960 @@
+% ============================================================
+% SLIDES — Capítulo 1 (Segunda Mitad)
+% Introducción a R para el Análisis Estadístico
+% Profesora: Liliana Vitola Garrido
+% Universidad de Sucre
+% ============================================================
+\documentclass[10pt, aspectratio=169]{beamer}
+
+% ---------- Tema y colores ----------
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+
+\definecolor{sucreazul}{RGB}{0,56,120}
+\definecolor{sucreverde}{RGB}{0,120,60}
+\definecolor{sucregris}{RGB}{80,80,80}
+
+\setbeamercolor{frametitle}{bg=sucreazul, fg=white}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{subtitle}{fg=white!80!sucreazul}
+\setbeamercolor{author}{fg=white}
+\setbeamercolor{institute}{fg=white!80}
+\setbeamercolor{date}{fg=white!80}
+\setbeamercolor{titlelike}{parent=structure, fg=sucreazul}
+\setbeamercolor{block title}{bg=sucreazul!90, fg=white}
+\setbeamercolor{block body}{bg=sucreazul!8}
+\setbeamercolor{block title alerted}{bg=sucreverde!80, fg=white}
+\setbeamercolor{block body alerted}{bg=sucreverde!8}
+\setbeamercolor{palette primary}{bg=sucreazul}
+\setbeamercolor{palette secondary}{bg=sucreazul!80}
+\setbeamercolor{palette tertiary}{bg=sucreazul!60}
+
+% ---------- Fuentes ----------
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont[Scale=0.88]{Courier New}
+
+% ---------- Idioma ----------
+\usepackage[spanish, es-tabla]{babel}
+
+% ---------- Paquetes ----------
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fontawesome5}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{amsmath}
+
+% ---------- Estilo de código R ----------
+\lstdefinestyle{Rstyle}{
+  language=R,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{sucreazul}\bfseries,
+  commentstyle=\color{sucregris}\itshape,
+  stringstyle=\color{sucreverde},
+  numbers=none,
+  backgroundcolor=\color{black!5},
+  frame=single,
+  rulecolor=\color{black!20},
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=2,
+  morekeywords={library, c, seq, rep, print, cat, class, length,
+                sqrt, abs, log, log10, round, sum, mean, max, min,
+                matrix, data.frame, factor, list, tapply, sapply,
+                lapply, apply, str, summary, nrow, ncol, dim,
+                filter, select, mutate, group_by, summarise, arrange,
+                pivot_wider, ifelse, is.na, complete.cases, set.seed,
+                function, return, stop, if, else, for, while,
+                colSums, table, levels, nlevels, cor, glimpse,
+                map_dbl, diff, identical, sample, rnorm, runif}
+}
+\lstset{style=Rstyle}
+
+\newtcolorbox{Routput}{
+  colback=black!4, colframe=black!25,
+  boxrule=0.4pt, arc=2pt,
+  fontupper=\ttfamily\scriptsize,
+  left=4pt, right=4pt, top=2pt, bottom=2pt
+}
+
+% ---------- Navegación ----------
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.33\paperwidth, ht=2.25ex, dp=1ex, center]{author in head/foot}%
+      \usebeamerfont{author in head/foot}\insertshortauthor
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.34\paperwidth, ht=2.25ex, dp=1ex, center]{title in head/foot}%
+      \usebeamerfont{title in head/foot}\insertshorttitle
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.33\paperwidth, ht=2.25ex, dp=1ex, right]{date in head/foot}%
+      \usebeamerfont{date in head/foot}\insertframenumber{} / \inserttotalframenumber\hspace*{2ex}
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% ============================================================
+\title[Cap. 1: Introducción a R]{Capítulo 1\\Introducción a R para el\\Análisis Estadístico}
+\subtitle{Segunda parte: Objetos avanzados, lógica, funciones y aplicación}
+\author[L. Vitola Garrido]{Mg. Liliana Vitola Garrido}
+\institute[UniSucre]{Universidad de Sucre\\Facultad de Ciencias Exactas y Naturales}
+\date{2026}
+
+% ============================================================
+\begin{document}
+
+% ---- PORTADA ----
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+}
+
+% ---- TABLA DE CONTENIDOS ----
+\begin{frame}{Contenido — Segunda parte}
+  \tableofcontents
+\end{frame}
+
+% ============================================================
+\section{Data Frames, NA y Factores}
+% ============================================================
+
+\begin{frame}[fragile]{Data Frames — La estructura central de R}
+  \begin{columns}[T]
+    \column{0.54\textwidth}
+      \begin{lstlisting}
+parcelas <- data.frame(
+  id            = 1:5,
+  zona_vida     = c("Seco","Humedo",
+       "Montano","Nublado","Paramo"),
+  altura_msnm   = c(400,1200,2200,3200,4100),
+  temperatura_C = c(26.9,20.7,14.2,8.0,2.0),
+  humedad_relativa = c(68,82,91,96,81)
+)
+str(parcelas)
+      \end{lstlisting}
+      \begin{Routput}
+'data.frame': 5 obs. of 5 variables:\\
+\ \$ id\ \ \ \ \ \ \ \ \ \ \ \ : int  1 2 3 4 5\\
+\ \$ zona\_vida\ \ \ \ : chr  "Seco" "Humedo"...\\
+\ \$ altura\_msnm\ \ : num  400 1200 2200...\\
+\ \$ temperatura\_C : num  26.9 20.7 14.2 8 2\\
+\ \$ humedad\_relativa: num  68 82 91 96 81
+      \end{Routput}
+    \column{0.43\textwidth}
+      \begin{block}{¿Por qué data frame?}
+        \begin{itemize}
+          \item Tipos \textbf{mixtos} por columna.
+          \item Filas = observaciones.
+          \item Columnas = variables.
+          \item Estructura de todo CSV importado.
+        \end{itemize}
+      \end{block}
+      \begin{lstlisting}
+# 3 formas de acceder a columnas:
+parcelas$temperatura_C
+parcelas[["temperatura_C"]]
+parcelas[, "temperatura_C"]
+      \end{lstlisting}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Filtrar, agregar y usar dplyr}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+      \begin{block}{Base R}
+        \begin{lstlisting}
+# Filtrar por altitud
+parcelas[parcelas$altura_msnm > 2000, ]
+# Agregar columna
+parcelas$temp_F <-
+  parcelas$temperatura_C * 9/5 + 32
+        \end{lstlisting}
+        \begin{Routput}
+  id zona\_vida  alt  temp  hum\\
+3  3   Montano 2200  14.2   91\\
+4  4   Nublado 3200   8.0   96\\
+5  5    Paramo 4100   2.0   81
+        \end{Routput}
+      \end{block}
+    \column{0.45\textwidth}
+      \begin{block}{Tidyverse (más legible)}
+        \begin{lstlisting}
+library(dplyr)
+parcelas |>
+  filter(altura_msnm > 1000) |>
+  select(zona_vida,
+         temperatura_C,
+         humedad_relativa) |>
+  arrange(desc(altura_msnm))
+        \end{lstlisting}
+        \begin{Routput}
+  zona\_vida   temp\_C  hum\\
+1  Paramo       2.0   81\\
+2  Nublado      8.0   96\\
+3  Montano     14.2   91\\
+4  Humedo      20.7   82
+        \end{Routput}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Explorando el dataset real: \texttt{summary()}}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+      \begin{lstlisting}
+# biodiversidad_sierra.csv (200 obs)
+summary(biodiversidad)
+      \end{lstlisting}
+      \begin{Routput}
+altura\_msnm\ \ \ \ \ temperatura\_C\ \ humedad\\
+Min.\ \ \ :\ \ 2.0\ \ Min.\ \ :1.80\ \ \ Min.\ \ :55.1\\
+Median:1731.0\ \ \ Median :15.50\ \ \ Median:80.1\\
+Mean\ \ :1968.3\ \ \ Mean\ \ :16.23\ \ \ Mean\ \ :79.1\\
+Max.\ \ :5434.0\ \ \ Max.\ \ :30.00\ \ \ Max.\ \ :99.1\\[4pt]
+zona\_vida\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ n\\
+Bosque Humedo Trop.\ \ \ \ \ \ \ \ 56\\
+Bosque Muy Humedo Mont.\ \ \ \ 43\\
+Bosque Nublado\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ 26\\
+Bosque Seco Trop.\ \ \ \ \ \ \ \ \ \ \ \ \ 49\\
+Paramo\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ 26
+      \end{Routput}
+    \column{0.45\textwidth}
+      \begin{block}{\texttt{summary()}: primer vistazo obligatorio}
+        \begin{itemize}\small
+          \item Min/mediana/media/max de cada variable numérica.
+          \item Frecuencias de cada nivel de las variables categóricas.
+          \item Detecta rangos imposibles (ej. humedad $>100\%$) sin necesidad de graficar.
+        \end{itemize}
+      \end{block}
+      \begin{alertblock}{Lectura rápida}
+        Altitud entre 2 y 5434 msnm: cubre casi todo el gradiente de la Sierra Nevada. Mayor representación en zonas bajas y medias (49–56 parcelas) que en zonas altas (26).
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Datos faltantes: el valor \texttt{NA}}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+      \begin{lstlisting}
+# Detectar NA
+sum(is.na(biodiversidad))
+colSums(is.na(biodiversidad))
+      \end{lstlisting}
+      \begin{Routput}
+[1] 0\\
+especie zona\_vida altura temp hum\\
+      0         0      0    0   0
+      \end{Routput}
+      \begin{lstlisting}
+# NA contamina calculos
+x <- c(15.2, 18.3, NA, 12.1, 20.5)
+mean(x)                 # NA — trampa!
+mean(x, na.rm = TRUE)   # correcto
+      \end{lstlisting}
+      \begin{Routput}
+[1] NA\\{}
+[1] 16.525
+      \end{Routput}
+    \column{0.45\textwidth}
+      \begin{alertblock}{\faExclamationTriangle\ Regla práctica}
+        Antes de \textbf{cualquier} análisis:\\[4pt]
+        \texttt{colSums(is.na(datos))}\\[6pt]
+        Si hay NA, decidir:\\
+        \begin{enumerate}\small
+          \item \textbf{Error de captura} → corregir
+          \item \textbf{Valor imposible} → eliminar
+          \item \textbf{Obs. incompleta} → imputar o excluir (documentar)
+        \end{enumerate}
+      \end{alertblock}
+      \begin{lstlisting}
+# Eliminar filas con NA
+datos_limpios <- biodiversidad |>
+  filter(complete.cases(
+         biodiversidad))
+      \end{lstlisting}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Factores — Variables categóricas en R}
+  \begin{columns}[T]
+    \column{0.54\textwidth}
+      \begin{lstlisting}
+# Factor nominal: zonas de vida
+# (orden ecologico, no alfabetico)
+zona <- factor(
+  c("Paramo","Bosque Seco Tropical",
+    "Bosque Humedo Tropical",
+    "Bosque Seco Tropical",
+    "Bosque Nublado","Paramo"),
+  levels = c("Bosque Seco Tropical",
+    "Bosque Humedo Tropical",
+    "Bosque Muy Humedo Montano",
+    "Bosque Nublado","Paramo"))
+
+table(zona)
+      \end{lstlisting}
+      \begin{Routput}
+Bosque Seco Tropical : 2\\
+Bosque Humedo Tropical : 1\\
+Bosque Muy Humedo Montano : 0\\
+Bosque Nublado : 1\\
+Paramo : 2
+      \end{Routput}
+    \column{0.43\textwidth}
+      \begin{block}{Factor \textit{ordinal}}
+        \begin{lstlisting}
+tamano <- factor(
+  c("Mediana","Grande",
+    "Pequena","Grande"),
+  levels = c("Pequena",
+             "Mediana","Grande"),
+  ordered = TRUE)
+tamano[1] < tamano[2]  # TRUE
+        \end{lstlisting}
+      \end{block}
+      \begin{alertblock}{}
+        Sin factores, R ordena las categorías \textbf{alfabéticamente}. Los factores dan \textbf{orden estadístico} a las categorías.
+      \end{alertblock}
+      \small Esenciales para ANOVA, regresión logística y \texttt{ggplot2}.
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Listas — El contenedor más flexible}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+# Lista: tipos y tamanios mixtos
+estacion_minca <- list(
+  nombre      = "Estacion Minca",
+  coordenadas = c(lat=11.15, lon=-74.12),
+  altura_msnm = 650,
+  variables   = c("temperatura",
+                  "humedad","precip"),
+  datos_recientes = data.frame(
+    mes   = c("Enero","Feb","Marzo"),
+    temp  = c(24.1, 24.8, 25.3),
+    precip_mm = c(45, 38, 62)
+  )
+)
+# Acceder
+estacion_minca$nombre
+estacion_minca[["altura_msnm"]]
+      \end{lstlisting}
+      \begin{Routput}
+[1] "Estacion Minca"\\{}
+[1] 650
+      \end{Routput}
+    \column{0.42\textwidth}
+      \begin{block}{¿Por qué importan las listas?}
+        \textbf{Los modelos estadísticos devuelven listas.}
+        \begin{lstlisting}
+modelo <- lm(temperatura_C ~
+             altura_msnm,
+             data = biodiversidad)
+class(modelo)   # "lm"
+is.list(modelo) # TRUE
+names(modelo)
+modelo$coefficients
+        \end{lstlisting}
+        \begin{Routput}
+(Intercept) altura\_msnm\\
+  28.6371    -0.0064
+        \end{Routput}
+      \end{block}
+      \small -0.0064°C/m = \textbf{-6.4°C/km}: confirma el gradiente adiabático desde 200 observaciones reales.
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Lógica de programación}
+% ============================================================
+
+\begin{frame}[fragile]{Operadores relacionales y lógicos}
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+      \begin{block}{Operadores relacionales}
+        \begin{lstlisting}
+5 > 3          # TRUE
+5 == 5         # TRUE  (doble =)
+5 != 4         # TRUE
+"a" < "b"      # TRUE (alfabetico)
+        \end{lstlisting}
+      \end{block}
+      \begin{block}{Operadores lógicos}
+        \begin{lstlisting}
+TRUE & FALSE   # AND: FALSE
+TRUE | FALSE   # OR:  TRUE
+!TRUE          # NOT: FALSE
+# Pertenencia:
+"Paramo" %in% c("Seco","Paramo")
+# TRUE
+        \end{lstlisting}
+      \end{block}
+    \column{0.47\textwidth}
+      \begin{block}{Vectorizados}
+        \begin{lstlisting}
+alturas <- c(200, 1500, 3000, 4500)
+alturas > 2000
+alturas[alturas > 2000]
+which(alturas > 2000)  # indices
+any(alturas > 4000)
+all(alturas > 100)
+        \end{lstlisting}
+        \begin{Routput}
+[1] FALSE FALSE  TRUE  TRUE\\{}
+[1] 3000 4500\\{}
+[1] 3 4\\{}
+[1] TRUE\\{}
+[1] TRUE
+        \end{Routput}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Estructuras condicionales: \texttt{if / else}}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+# Clasificacion Holdridge
+clasificar_zona <- function(altura) {
+  if (altura < 800) {
+    return("Bosque Seco Tropical")
+  } else if (altura < 1800) {
+    return("Bosque Humedo Tropical")
+  } else if (altura < 2800) {
+    return("Bosque Muy Humedo Montano")
+  } else if (altura < 3800) {
+    return("Bosque Nublado")
+  } else {
+    return("Paramo")
+  }
+}
+clasificar_zona(1200)
+clasificar_zona(4100)
+      \end{lstlisting}
+      \begin{Routput}
+[1] "Bosque Humedo Tropical"\\{}
+[1] "Paramo"
+      \end{Routput}
+    \column{0.42\textwidth}
+      \begin{block}{\texttt{ifelse()} vectorizado}
+        \begin{lstlisting}
+biodiversidad$es_paramo <-
+  ifelse(
+    biodiversidad$altura_msnm >= 3800,
+    "Si", "No")
+table(biodiversidad$es_paramo)
+        \end{lstlisting}
+        \begin{Routput}
+ No  Si\\
+174  26
+        \end{Routput}
+      \end{block}
+      \begin{alertblock}{}
+        26 de 200 parcelas (13\%) están en zona de páramo — regulan el agua de Valledupar y Santa Marta.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Bucles: \texttt{for} y \texttt{while}}
+  \begin{columns}[T]
+    \column{0.54\textwidth}
+      \begin{lstlisting}
+# for: conteo por zona de vida
+zonas_vida <- c("Bosque Seco Tropical",
+  "Bosque Humedo Tropical",
+  "Bosque Muy Humedo Montano",
+  "Bosque Nublado","Paramo")
+
+for (zona in zonas_vida) {
+  n <- sum(biodiversidad$zona_vida == zona)
+  cat(sprintf("%-30s: %d obs\n", zona, n))
+}
+      \end{lstlisting}
+      \begin{Routput}
+Bosque Seco Tropical          : 49 obs\\
+Bosque Humedo Tropical        : 56 obs\\
+Bosque Muy Humedo Montano     : 43 obs\\
+Bosque Nublado                : 26 obs\\
+Paramo                        : 26 obs
+      \end{Routput}
+    \column{0.43\textwidth}
+      \begin{block}{\faLightbulb\ Alternativa más eficiente}
+        \begin{lstlisting}
+# tapply: mas rapido que for
+tapply(biodiversidad$altura_msnm,
+       biodiversidad$zona_vida,
+       length)
+        \end{lstlisting}
+        \small Mismo resultado, menos código.
+      \end{block}
+      \begin{alertblock}{Regla}
+        En R, preferir \textbf{operaciones vectorizadas} sobre bucles \texttt{for} siempre que sea posible. Los bucles son lentos en R — reservarlos para lógica compleja o reportes iterativos.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Familia \texttt{apply}}
+  \begin{columns}[T]
+    \column{0.54\textwidth}
+      \begin{lstlisting}
+datos_num <- biodiversidad[,
+  c("altura_msnm","temperatura_C",
+    "humedad_relativa")]
+
+# apply: filas(1) o columnas(2)
+apply(datos_num, 2, mean)
+apply(datos_num, 2, sd)
+      \end{lstlisting}
+      \begin{Routput}
+altura\_msnm  temp\_C  humedad\\
+    1968.3   16.23     79.09\\
+\\
+altura\_msnm  temp\_C  humedad\\
+    1445.6    8.35     11.25
+      \end{Routput}
+      \begin{lstlisting}
+# sapply: devuelve vector/matriz
+sapply(datos_num, range)
+      \end{lstlisting}
+      \begin{Routput}
+     altura  temp  humedad\\{}
+{[}1,{]}     2   1.8     55.1\\{}
+{[}2,{]}  5434  30.0     99.1
+      \end{Routput}
+    \column{0.43\textwidth}
+      \begin{block}{Resumen de la familia}
+        \begin{tabular}{ll}
+          \texttt{apply()} & filas/cols de matriz \\
+          \texttt{sapply()} & resultado simplificado \\
+          \texttt{lapply()} & siempre lista \\
+          \texttt{map\_*()} & Tidyverse (más legible) \\
+        \end{tabular}
+      \end{block}
+      \begin{lstlisting}
+# purrr: mas legible
+library(purrr)
+map_dbl(datos_num, mean)
+      \end{lstlisting}
+      \begin{Routput}
+altura\_msnm  temp\_C  humedad\\
+    1968.3   16.23     79.09
+      \end{Routput}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Funciones en R}
+% ============================================================
+
+\begin{frame}[fragile]{Anatomía de una función}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{lstlisting}
+# Estructura general
+nombre_funcion <- function(arg1, arg2,
+                           opt = valor) {
+  # Cuerpo: lo que hace la funcion
+  resultado <- arg1 + arg2
+  return(resultado)
+  # return() es opcional: R devuelve
+  # la ultima expresion evaluada
+}
+      \end{lstlisting}
+      \begin{block}{Buenas prácticas}
+        \begin{itemize}
+          \item Nombre en \texttt{snake\_case} + \textbf{verbo}
+          \item Argumentos claros y auto-explicativos
+          \item Valores por defecto para parámetros opcionales
+          \item Validar entradas con \texttt{stop()}
+        \end{itemize}
+      \end{block}
+    \column{0.42\textwidth}
+      \begin{alertblock}{Principio clave}
+        Una función debe hacer \textbf{una sola cosa} y hacerla bien.\\[6pt]
+        Si copias y pegas el mismo código más de dos veces, \textbf{conviértelo en función}.
+      \end{alertblock}
+      \vspace{6pt}
+      \small Convenciones de nombres:
+      \begin{itemize}
+        \item Variables: \texttt{snake\_case}\\
+              \texttt{temp\_promedio}, \texttt{altura\_msnm}
+        \item Funciones: verbos\\
+              \texttt{calcular\_media()}
+        \item Constantes: \texttt{MAYUSCULAS}\\
+              \texttt{ALPHA <- 0.05}
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Función \texttt{shannon\_diversity}: índice ecológico}
+  \begin{columns}[T]
+    \column{0.54\textwidth}
+      \begin{block}{Fórmula de Shannon-Wiener}
+        \[H' = -\sum_{i=1}^{S} p_i \ln(p_i)\]
+        \small $p_i = n_i/N$: proporción de la especie $i$.\\
+        Mide \textbf{riqueza} + \textbf{equitatividad}.
+      \end{block}
+      \begin{lstlisting}
+shannon_diversity <- function(conteos,
+                              base = exp(1)){
+  if (!is.numeric(conteos))
+    stop("'conteos' debe ser numerico")
+  if (any(conteos < 0))
+    stop("Conteos no pueden ser negativos")
+  conteos <- conteos[conteos > 0]
+  p <- conteos / sum(conteos)
+  H <- -sum(p * log(p, base = base))
+  return(round(H, 4))
+}
+conteos_zona <- table(biodiversidad$zona_vida)
+shannon_diversity(as.numeric(conteos_zona))
+      \end{lstlisting}
+    \column{0.43\textwidth}
+      \begin{Routput}
+[1] 1.5618
+      \end{Routput}
+      \begin{alertblock}{Interpretación}
+        $H' = 1.56$ nats para las 5 zonas de vida. Máximo teórico: $\ln(5) \approx 1.609$.\\[4pt]
+        La ligera asimetría refleja que Bosque Seco y Humedo Tropical tienen más parcelas que las zonas altas.
+      \end{alertblock}
+      \begin{lstlisting}
+# En bits (base 2):
+shannon_diversity(
+  as.numeric(conteos_zona), base = 2)
+# [1] 2.2534
+      \end{lstlisting}
+      \small 2.25 preguntas binarias para predecir la zona de vida de una parcela aleatoria.
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Función \texttt{temp\_por\_altitud} y funciones de orden superior}
+  \begin{columns}[T]
+    \column{0.54\textwidth}
+      \begin{lstlisting}
+# Gradiente adiabático empaquetado
+temp_por_altitud <- function(altura_m,
+   temp_costa = 28.5, gradiente = 6.5) {
+  if (any(altura_m < 0))
+    stop("Altitud no puede ser negativa")
+  T <- temp_costa - (altura_m/1000)*gradiente
+  return(round(T, 2))
+}
+temp_por_altitud(c(0, 650, 2000, 4000))
+# Vertiente seca (gradiente 7.2°C/km):
+temp_por_altitud(2000, gradiente = 7.2)
+      \end{lstlisting}
+      \begin{Routput}
+[1] 28.50 24.28 15.50  2.50\\{}
+[1] 14.10
+      \end{Routput}
+    \column{0.43\textwidth}
+      \begin{block}{Función de orden superior}
+        \begin{lstlisting}
+# Recibe otra funcion como argumento
+resumen_por_zona <- function(datos,
+    variable, estadistico = mean) {
+  tapply(datos[[variable]],
+         datos$zona_vida, estadistico)
+}
+resumen_por_zona(biodiversidad,
+                 "temperatura_C")
+        \end{lstlisting}
+        \begin{Routput}
+Bosque Seco Tropical    : 27.1\\
+Bosque Humedo Tropical  : 21.8\\
+Bosque Muy Humedo Mont. : 14.2\\
+Bosque Nublado          :  7.8\\
+Paramo                  :  2.1
+        \end{Routput}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Análisis reproducible: \texttt{set.seed()}}
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+      \begin{lstlisting}
+# Sin semilla: resultado diferente
+# cada vez
+muestra1 <- sample(1:100, 10)
+muestra2 <- sample(1:100, 10)
+identical(muestra1, muestra2) # FALSE
+
+# Con semilla: resultado identico
+set.seed(2026)
+muestra1 <- sample(1:100, 10)
+set.seed(2026)
+muestra2 <- sample(1:100, 10)
+identical(muestra1, muestra2) # TRUE
+muestra1
+      \end{lstlisting}
+      \begin{Routput}
+[1] FALSE\\{}
+[1] TRUE\\{}
+[1] 68 39 42 87 56 14 73 21 95  3
+      \end{Routput}
+    \column{0.47\textwidth}
+      \begin{block}{Estructura de un script reproducible}
+        \begin{lstlisting}
+# ============================
+# Titulo: Análisis Sierra Nevada
+# Autor:  Tu nombre
+# Fecha:  2026-03-01
+# ============================
+
+# 1. Paquetes
+library(tidyverse)
+
+# 2. Semilla
+set.seed(2026)
+
+# 3. Datos (repo = URL definida antes)
+biodiversidad <- read_csv(paste0(repo,
+  "biodiversidad_sierra.csv"))
+
+# 4. Exploración
+glimpse(biodiversidad)
+
+# 5. Analisis ...
+# 6. Visualizacion ...
+        \end{lstlisting}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Aplicación práctica integrada}
+% ============================================================
+
+\begin{frame}[fragile]{Aplicación 1: Biodiversidad Sierra Nevada}
+  \begin{columns}[T]
+    \column{0.54\textwidth}
+      \begin{lstlisting}
+# Resumen por zona de vida
+biodiversidad |>
+  group_by(zona_vida) |>
+  summarise(
+    n            = n(),
+    altura_media = round(mean(altura_msnm),0),
+    temp_media   = round(mean(temperatura_C),1),
+    temp_sd      = round(sd(temperatura_C),2),
+    humedad_media= round(mean(humedad_relativa),1)
+  ) |>
+  arrange(altura_media)
+      \end{lstlisting}
+      \begin{Routput}
+zona\_vida\ \ \ \ \ \ \ \ \ \ \ n  alt  temp sd hum\\
+Bosque Seco Trop.\ \  49  353  27.1 1.42 62.8\\
+Bosque Humedo Trop. 56 1105  21.8 1.51 74.6\\
+Bosque Muy Hum.Mon. 43 2435  14.2 1.48 85.3\\
+Bosque Nublado\ \ \  26 3798   7.8 1.52 92.1\\
+Paramo\ \ \ \ \ \ \ \ \ 26 5021   2.1 0.41 85.4
+      \end{Routput}
+    \column{0.43\textwidth}
+      \begin{alertblock}{Correlación altitud–temperatura}
+        \begin{lstlisting}
+r <- cor(biodiversidad$altura_msnm,
+         biodiversidad$temperatura_C)
+cat(sprintf("r = %.4f\n", r))
+        \end{lstlisting}
+        \begin{Routput}
+r = -0.9812
+        \end{Routput}
+        \textbf{r = −0.98}: correlación casi perfecta. El 96\% de la variabilidad en temperatura se explica por la altitud.
+      \end{alertblock}
+      \small La SD interna de cada zona ($\approx$1.5°C) es muy pequeña — confirma que la altitud discrimina bien las zonas climáticas.
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Aplicación 2: Productividad palmera en el Cesar}
+  \begin{columns}[T]
+    \column{0.54\textwidth}
+      \begin{lstlisting}
+# Clasificar por estandares Fedepalma
+palma$categoria <- ifelse(
+  palma$toneladas_ha < 14, "Baja",
+  ifelse(palma$toneladas_ha < 20,
+         "Media", "Alta"))
+
+palma$categoria <- factor(
+  palma$categoria,
+  levels = c("Baja","Media","Alta"),
+  ordered = TRUE)
+
+# Reporte por municipio
+palma |>
+  group_by(municipio) |>
+  summarise(media = mean(toneladas_ha),
+            n = n()) |>
+  arrange(desc(media))
+      \end{lstlisting}
+    \column{0.43\textwidth}
+      \begin{Routput}
+municipio\ \ \ \ \ \ \ \ media\ \  n\\
+El Copey\ \ \ \ \ \ \ \ 22.3\ \ \ 35\\
+Codazzi\ \ \ \ \ \ \ \ \ 20.1\ \ \ 41\\
+La Paz\ \ \ \ \ \ \ \ \ \ 17.8\ \ \ 38\\
+Becerril\ \ \ \ \ \ \ \ 16.2\ \ \ 36\\
+Aguachica\ \ \ \ \ \ \ 14.9\ \ \ 30
+      \end{Routput}
+      \begin{block}{Contexto}
+        \begin{itemize}\small
+          \item El Copey lidera: 22.3 ton/ha\\
+                (media nacional Tenera: 18-20).
+          \item Aguachica (14.9): posible impacto de Pudrición del Cogollo.
+          \item Variedades: Tenera (118), Dura (18), Híbrido OxG (14).
+        \end{itemize}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Aplicación 3: Puerto de Barranquilla}
+  \begin{columns}[T]
+    \column{0.54\textwidth}
+      \begin{lstlisting}
+# Clasificar nivel de eficiencia
+clasificar_eficiencia <- function(pct) {
+  if      (pct >= 90) return("Excelente")
+  else if (pct >= 75) return("Buena")
+  else if (pct >= 60) return("Regular")
+  else                return("Deficiente")
+}
+logistica$nivel <- sapply(
+  logistica$eficiencia_porcentaje,
+  clasificar_eficiencia)
+
+# Eficiencia mensual por tipo de carga
+logistica |>
+  mutate(mes = format(fecha, "%Y-%m")) |>
+  group_by(mes, tipo_carga) |>
+  summarise(efic = round(
+              mean(eficiencia_porcentaje),1),
+            .groups = "drop") |>
+  pivot_wider(names_from = tipo_carga,
+              values_from = efic)
+      \end{lstlisting}
+    \column{0.43\textwidth}
+      \begin{Routput}
+mes\ \ \ \ \ Contenedor Gran.Liq. Gran.Sol.\\
+2023-01\ \ \  81.2\ \ \ \  74.3\ \ \ \   78.6\\
+2023-02\ \ \  83.4\ \ \ \  76.1\ \ \ \   79.2\\
+2023-03\ \ \  84.7\ \ \ \  75.8\ \ \ \   80.1\\
+...
+      \end{Routput}
+      \begin{block}{Hallazgo}
+        Contenedores \faArrowRight\ mayor eficiencia (más automatizado).\\[4pt]
+        Gráneles líquidos \faArrowRight\ menor eficiencia (procesos manuales).\\[4pt]
+        Estas diferencias serán objeto de pruebas estadísticas formales en el Cap. 3.
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Ejercicios prácticos}
+% ============================================================
+
+\begin{frame}{Preguntas de reflexión conceptual}
+  \footnotesize Antes de programar, pensemos estadísticamente. No requieren código.
+  \begin{block}{1. Correlación y causalidad}
+    Un colega afirma: \textit{«Encontré $r=0.97$ entre helados vendidos y ahogamientos en playas. Por lo tanto, comer helado causa ahogamientos.»} ¿Qué error comete? ¿Cómo responderías?
+  \end{block}
+  \begin{block}{2. Sobre \texttt{NA}}
+    Un dataset de 1000 obs. tiene 50 con \texttt{NA} en \texttt{temperatura}. Un analista elimina esas 50 filas. ¿Cuándo es correcto? ¿Cuándo podría sesgar los resultados?
+  \end{block}
+  \begin{block}{3. Sobre \texttt{set.seed()}}
+    Dos analistas usan \texttt{set.seed(123)} y \texttt{set.seed(456)} en la misma simulación. ¿Obtendrán resultados idénticos? ¿Por qué?
+  \end{block}
+  \begin{block}{4. Vector vs. factor}
+    ¿Cuál es la diferencia entre \texttt{c("Bosque","Paramo")} y \texttt{factor(c("Bosque","Paramo"))}? ¿Cuándo importa esa diferencia?
+  \end{block}
+\end{frame}
+
+\begin{frame}{Ejercicios prácticos — Cap. 1}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \begin{block}{Ej. 1 — Vectores (Sierra Nevada)}
+        \begin{enumerate}\small
+          \item[a)] Vector de altitudes: 0 a 5000 (cada 500 m).
+          \item[b)] Calcular vector de temperaturas con $T(h)=28.5-6.5h/1000$.
+          \item[c)] ¿Cuántas altitudes tienen $T > 15$°C?
+          \item[d)] Tasa de cambio promedio cada 500 m.
+          \item[e)] Crear data frame con ambas variables.
+        \end{enumerate}
+      \end{block}
+      \begin{block}{Ej. 2 — Funciones (Palma Cesar)}
+        \small Escribir \texttt{clasificar\_palma(ton\_ha)} con 5 categorías (Crítica/Baja/Media/Alta/Excepcional). Aplicar con \texttt{sapply()} y calcular \% de fincas Alta o Excepcional.
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{block}{Ej. 3 — Bucles y apply}
+        \small Crear lista con los 3 datasets. Usar \texttt{for} para imprimir estructura de cada uno. Con \texttt{lapply()}, calcular media de todas las columnas numéricas.
+      \end{block}
+      \begin{block}{Ej. 4 — dplyr (Puerto Barranquilla)}
+        \small Filtrar 2° semestre 2023. Calcular eficiencia promedio por \texttt{tipo\_carga}. Crear \texttt{carga\_por\_hora}. Identificar las 5 operaciones más eficientes.
+      \end{block}
+      \begin{block}{Ej. 5 — Función completa}
+        \small \texttt{resumen\_estadistico(datos, variable, grupo=NULL)}: calcular $\bar{x}$, $s$, $CV$, $IQR$, con opción \texttt{verbose=TRUE}.
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section*{Cierre del capítulo}
+% ============================================================
+
+\begin{frame}{Resumen — Todo el Capítulo 1}
+  \centering\small
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Concepto} & \textbf{Función(es) clave} \\
+    \midrule
+    Instalar y cargar paquetes       & \texttt{install.packages()}, \texttt{library()} \\
+    Tipos de objetos                 & vectores, matrices, data frames, listas, factores \\
+    Importar datos                   & \texttt{read\_csv()}, \texttt{glimpse()}, \texttt{str()} \\
+    Datos faltantes                  & \texttt{is.na()}, \texttt{na.rm=TRUE}, \texttt{complete.cases()} \\
+    Control de flujo                 & \texttt{if/else}, \texttt{for}, \texttt{while}, \texttt{ifelse()} \\
+    Funciones propias                & \texttt{function(x) \{ ... \}}, \texttt{stop()} \\
+    Programación funcional           & \texttt{apply()}, \texttt{sapply()}, \texttt{lapply()}, \texttt{map\_*()} \\
+    Manipulación Tidyverse           & \texttt{filter()}, \texttt{mutate()}, \texttt{summarise()}, \texttt{group\_by()} \\
+    Análisis reproducible            & \texttt{set.seed()}, estructura de scripts \\
+    \bottomrule
+  \end{tabular}
+  \vfill
+  \begin{alertblock}{La pregunta que motiva el Capítulo 2}
+    Ya puedes cargar y manipular los datos de biodiversidad.\\
+    \textbf{¿Cómo describes numéricamente lo que ves? ¿Cuál es la temperatura ``típica''? ¿Qué tanta variación hay entre zonas de vida?}\\
+    → \textbf{Capítulo 2: Estadística Descriptiva}
+  \end{alertblock}
+\end{frame}
+
+% ---- CIERRE ----
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \centering
+  \vfill
+  {\Large\color{sucreazul}\textbf{¡Gracias!}}\\[12pt]
+  {\large Mg. Liliana Vitola Garrido}\\[4pt]
+  {\normalsize Universidad de Sucre}\\[16pt]
+  \begin{tcolorbox}[colback=sucreazul!10, colframe=sucreazul, width=0.75\textwidth,
+      arc=4pt, boxrule=0.8pt]
+    \centering\small
+    \textit{«R no es simplemente un lenguaje de programación:\\
+    es un ecosistema estadístico. Donde otros lenguajes añaden estadística, R \textbf{es} estadística.»}\\
+    \hfill— Wickham \& Gentleman
+  \end{tcolorbox}
+  \vfill
+\end{frame}
+}
+
+\end{document}

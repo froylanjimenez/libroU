@@ -1,0 +1,98 @@
+- Class: meta
+  Course: Estadistica_con_R_UniSucre
+  Lesson: Vectores y Matrices
+  Author: Liliana Vitola Garrido
+  Type: Standard
+  Organization: Universidad de Sucre
+  Version: 1.0.0
+
+- Class: text
+  Output: "En esta lección trabajarás con vectores y matrices usando datos reales del gradiente altitudinal de la Sierra Nevada de Santa Marta — la montaña costera más alta del mundo, que se eleva desde el mar hasta 5775 m en solo 42 km. Se han cargado dos objetos: alturas_msnm y temperatura."
+
+- Class: text
+  Output: "Un vector en R es una secuencia ordenada de valores del MISMO tipo. Se crea con c() (de 'combine'). Todo en R es un vector: un número solitario es simplemente un vector de longitud 1. Por eso los resultados siempre muestran [1] al inicio."
+
+- Class: cmd_question
+  Output: "Crea un vector llamado zonas con los textos: 'Seco', 'Humedo', 'Montano', 'Nublado', 'Paramo'. Usa c() con comillas."
+  CorrectAnswer: "zonas <- c('Seco', 'Humedo', 'Montano', 'Nublado', 'Paramo')"
+  AnswerTests: omnitest(correctExpr="zonas <- c('Seco', 'Humedo', 'Montano', 'Nublado', 'Paramo')")
+  Hint: "Usa c() y escribe cada texto entre comillas separado por comas."
+
+- Class: cmd_question
+  Output: "Usa length() para saber cuántos elementos tiene el vector alturas_msnm."
+  CorrectAnswer: "length(alturas_msnm)"
+  AnswerTests: omnitest(correctVal=7)
+  Hint: "length(nombre_vector) devuelve el número de elementos."
+
+- Class: cmd_question
+  Output: "Calcula la altitud media del vector alturas_msnm usando mean()."
+  CorrectAnswer: "mean(alturas_msnm)"
+  AnswerTests: omnitest(correctVal=1607.143, tol=0.01)
+  Hint: "mean(vector) calcula el promedio de todos los elementos."
+
+- Class: cmd_question
+  Output: "Crea una secuencia de altitudes de 0 a 5000 metros, de 500 en 500, usando seq(). Guárdala en altitudes_gradiente."
+  CorrectAnswer: "altitudes_gradiente <- seq(0, 5000, by = 500)"
+  AnswerTests: expr_creates_var('altitudes_gradiente')
+  Hint: "La sintaxis de seq es: seq(from = inicio, to = fin, by = paso)"
+
+- Class: text
+  Output: "Indexación en R: los vectores se indexan con corchetes []. R usa base 1 (el primer elemento es [1], no [0] como en Python). Puedes usar un número, un vector de índices, índices negativos (para excluir) o un vector lógico (para filtrar)."
+
+- Class: cmd_question
+  Output: "Extrae el primer elemento del vector alturas_msnm usando corchetes []."
+  CorrectAnswer: "alturas_msnm[1]"
+  AnswerTests: omnitest(correctVal=0)
+  Hint: "En R el primer elemento tiene índice 1. Escribe: alturas_msnm[1]"
+
+- Class: cmd_question
+  Output: "Extrae los elementos de alturas_msnm con índices 2 y 5 usando c() dentro de los corchetes."
+  CorrectAnswer: "alturas_msnm[c(2, 5)]"
+  AnswerTests: omnitest(correctVal=c(650, 2800))
+  Hint: "Usa alturas_msnm[c(2, 5)] para seleccionar el 2do y 5to elemento."
+
+- Class: cmd_question
+  Output: "Filtra las altitudes mayores a 2000 metros usando un operador lógico dentro de los corchetes."
+  CorrectAnswer: "alturas_msnm[alturas_msnm > 2000]"
+  AnswerTests: omnitest(correctVal=c(2800, 3800, 5000))
+  Hint: "Escribe: alturas_msnm[alturas_msnm > 2000]"
+
+- Class: text
+  Output: "Vectorización: en R puedes aplicar una operación matemática a TODOS los elementos de un vector a la vez, sin necesidad de un bucle. Esto es fundamental para el análisis estadístico eficiente."
+
+- Class: cmd_question
+  Output: "El gradiente adiabático de temperatura dice que por cada km de altitud, la temperatura baja 6.5°C. Usando el vector alturas_msnm y la fórmula T = 28.5 - (h/1000)*6.5, calcula el vector de temperaturas. Guárdalo en temp_gradiente."
+  CorrectAnswer: "temp_gradiente <- 28.5 - (alturas_msnm / 1000) * 6.5"
+  AnswerTests: expr_creates_var('temp_gradiente')
+  Hint: "La fórmula vectorizada es: temp_gradiente <- 28.5 - (alturas_msnm / 1000) * 6.5"
+
+- Class: cmd_question
+  Output: "Redondea el vector temp_gradiente a 1 decimal usando round()."
+  CorrectAnswer: "round(temp_gradiente, 1)"
+  AnswerTests: omnitest(correctVal=c(28.5, 24.3, 20.7, 15.5, 10.3, 3.2, -4.0))
+  Hint: "round(vector, digits = 1) redondea todos los elementos a 1 decimal."
+
+- Class: text
+  Output: "Matrices: son vectores bidimensionales donde TODOS los elementos son del mismo tipo. Se crean con matrix(). Se indexan con [fila, columna]. Son el lenguaje del álgebra lineal en estadística."
+
+- Class: cmd_question
+  Output: "Crea una matriz 2x2 llamada A con los valores c(2, 1, 1, 3), llenada por filas (byrow=TRUE)."
+  CorrectAnswer: "A <- matrix(c(2, 1, 1, 3), nrow = 2, byrow = TRUE)"
+  AnswerTests: omnitest(correctExpr='A <- matrix(c(2, 1, 1, 3), nrow = 2, byrow = TRUE)')
+  Hint: "Usa: A <- matrix(c(2, 1, 1, 3), nrow = 2, byrow = TRUE)"
+
+- Class: cmd_question
+  Output: "Calcula el determinante de la matriz A usando det()."
+  CorrectAnswer: "det(A)"
+  AnswerTests: omnitest(correctVal=5)
+  Hint: "det(A) calcula el determinante. Para A = matrix(c(2,1,1,3), 2, byrow=TRUE): det = 2*3 - 1*1 = 5."
+
+- Class: mult_question
+  Output: "¿Cuál es la diferencia entre una matriz y un vector en R?"
+  AnswerChoices: "La matriz tiene filas y columnas; el vector solo tiene longitud;La matriz puede tener tipos mixtos; el vector no;La matriz es más lenta que el vector;No hay diferencia, son lo mismo"
+  CorrectAnswer: "La matriz tiene filas y columnas; el vector solo tiene longitud"
+  AnswerTests: omnitest(correctVal='La matriz tiene filas y columnas; el vector solo tiene longitud')
+  Hint: "Una matriz es un vector bidimensional. Ambos requieren que todos los elementos sean del mismo tipo."
+
+- Class: text
+  Output: "¡Excelente trabajo! Dominaste vectores, indexación, vectorización y matrices. La Sierra Nevada tiene 7 zonas de temperatura que van desde 28.5°C en la costa hasta -4°C en las nieves perpetuas. En la próxima lección aprenderás Data Frames, valores NA y Factores — las estructuras para análisis de datos reales."
